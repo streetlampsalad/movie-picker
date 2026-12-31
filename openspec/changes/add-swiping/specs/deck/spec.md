@@ -41,6 +41,8 @@ The system SHALL suggest only movies with at least 200 votes, a TMDB score of at
 
 Source: C9.
 
+A movie a person added as "Want to watch" is exempt, as set out in the movie search rules.
+
 #### Scenario: Too new or too little known
 
 - **WHEN** a matching movie was released 30 days ago or has 50 votes

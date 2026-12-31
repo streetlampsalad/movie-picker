@@ -44,10 +44,12 @@ The system SHALL show every shared yes from the session on both phones, with det
 
 Source: brief.
 
+The only other movies on the list are those a Super Yes puts there, as set out in the Super Yes rules.
+
 #### Scenario: One match
 
 - **WHEN** a batch ends with one movie both said yes to
-- **THEN** both phones show a list containing that movie and no movie only one person said yes to
+- **THEN** both phones show a list containing that movie, and no movie that got one yes and one no without a Super Yes
 
 #### Scenario: Looking at a match
 
