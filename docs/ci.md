@@ -27,7 +27,7 @@ To bill an API key instead, save it as `ANTHROPIC_API_KEY` and swap the `claude_
 
 ## Pull requests from forks
 
-Forks get no secrets, so `claude-review` fails on them. A fork can also change the workflow files its own pull request runs, so a green check there proves little. Agents never merge a fork pull request without Jack's approval.
+Forks get no secrets, so `claude-review` fails on them. A fork can also change the workflow files its own pull request runs, so a green check there proves little. Agents never merge a fork pull request without the repository owner's approval.
 
 ## Adding app checks
 
