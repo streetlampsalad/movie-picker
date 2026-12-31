@@ -1,0 +1,5 @@
+schema: spec-driven
+context: |
+  Movie Picker: an app for two people to pick a movie together, each on their own phone.
+  Read docs/product-spec.md before writing or changing a requirement.
+  Every requirement ends with a "Source:" line. Keep it accurate.
