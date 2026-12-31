@@ -34,7 +34,7 @@ Every requirement ends with a `Source:` line.
 | C4 | The whole poster is shown, never cropped | Fill the screen with a cropped image |
 | C5 | No "Seen it" button. Among equally good matches, pick at random instead of by popularity | Add a "Seen it" button |
 | C6 | Batches of 10, with 20 selectable before starting | Start at 20, or offer only one size |
-| C7 | "Want to watch" movies are in the first batch and you still answer them. At most 5 each | Count as your yes already, or have no limit |
+| C7 | "Want to watch" movies are in the first batch (or the next, if added later) and you still answer them. At most 5 each, so two full lists fill a batch of 10 | Count as your yes already, or have no limit |
 | C8 | "Something like this" movies only guide the suggestions | Also appear in the batch |
 | C9 | Suggest only movies with 200+ votes, a score of 6.0+ and at least 90 days old. "Want to watch" ignores this | Looser or stricter limits |
 | C10 | One session at a time, joined with one tap, with a QR code to open the app | A room code each time |
