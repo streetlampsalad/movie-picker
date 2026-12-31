@@ -74,7 +74,7 @@ SQLite through `node:sqlite` ([0004](decisions/0004-storage.md)). Times are UTC 
 | --- | --- | --- |
 | `meta` | `key`, `value`: schema version, `store_id`, `rev` | |
 | `session` | `id`, `status`, `phase`, `batch_size` (10 or 20), `seed`, `created_at`, `last_activity_at`, `ended_reason`, `more_asked_by`, `stay_notice_for`, `no_more_movies` | A unique index over open sessions: at most one |
-| `participant` | `id`, `session_id`, `device_hash`, `name`, `seat` (1 or 2), `picks_done`, `next_ready`, `last_seq` | Unique (`session_id`, `seat`): at most two |
+| `participant` | `id`, `session_id`, `device_hash`, `name`, `seat` (1 or 2), `picks_done`, `next_ready`, `last_seq` | Unique (`session_id`, `seat`): at most two. Unique (`session_id`, `device_hash`) |
 | `pick` | `participant_id`, `kind` (genre or theme), `ref` | Primary key over all three |
 | `added_movie` | `participant_id`, `movie_id`, `tag` (want or like), `title`, `year`, `poster_path`, `genre_ids` | One tag per person and movie |
 | `batch` | `id`, `session_id`, `number`, `created_at` | Unique (`session_id`, `number`) |

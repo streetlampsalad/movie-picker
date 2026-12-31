@@ -214,6 +214,8 @@ These are parts of requirements that the scenarios above do not exercise. They a
 | swiping: Card facts and details content | browser | Year, runtime, rating, genres; director, cast, score, trailer link |
 | movie-search: Remove an added movie | browser | Removed before finishing |
 | movie-search: Want to watch at random positions | unit | Positions differ between seeds |
+| movie-search: One character is not searched | browser | No request is sent |
+| movie-service: The list stays usable while more are fetched | api, browser | With the fake TMDB down, `backToList` returns both to the list |
 
 ## Staying under TMDB's limits
 
@@ -261,6 +263,7 @@ Jack asked for these too. They test the rules in [optimistic updates](technical-
 | Test | Level | Passes when |
 | --- | --- | --- |
 | views: Nothing leaks | unit | Over many random sessions, a view holds none of the partner's picks, answers or Super Yes before the list |
+| views: Another web page cannot act | api | A wrong `Origin` or content type is refused |
 
 ## Speed
 
