@@ -1,6 +1,6 @@
 # 0005: Plain HTTP on the home Wi-Fi to start
 
-Status: Proposed. Jack has been asked whether the limits below matter.
+Status: Accepted by Jack on 31 December 2026 (UTC).
 
 ## Context
 
