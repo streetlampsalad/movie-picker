@@ -51,9 +51,7 @@ Source: brief (genres and themes). Recommendations are a small default.
 
 ### Requirement: Want to watch movies are in the next batch
 
-The system SHALL put every "Want to watch" movie not yet shown into the next batch it prepares, once each and at random positions, even if it is below the quality floor. Any places left are filled as usual. The limit of five each means these movies never outnumber a batch, though with a batch of 10 they can fill it.
-
-That next batch is the first one, or a later one for a movie added after the first.
+The system SHALL put every "Want to watch" movie not yet shown into the next batch it prepares, once each and at random positions, even if it is below the quality floor. That is the first batch unless the movie was added later. Any places left are filled as usual.
 
 Source: the brief says they appear in the suggestions. The first batch is C7 and skipping the floor is C9.
 
