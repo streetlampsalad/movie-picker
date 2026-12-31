@@ -194,7 +194,7 @@ Why this layout, using 60 popular movies (500+ votes) from TMDB on 2026-12-31:
 The poster takes whatever height is left after the text and buttons, and is never cropped. Posters are 2:3 and
 usually carry their own title art, which a full-screen crop would cut. Request `w780` for the card and
 `w185` or `w342` for lists, and preload the next two or three.
-[TMDB image sizes](https://developer.themoviedb.org/docs/image-basics).
+(TMDB's configuration call lists these sizes; see [image basics](https://developer.themoviedb.org/docs/image-basics).)
 
 ### 7. Movie details
 
