@@ -14,6 +14,27 @@ Jack has a key for The Movie Database (TMDB). Use is free for non-commercial pro
 - Themes are a short, hand-picked list, each mapped to one TMDB keyword.
 - Requests use `language=en-AU` and `region=AU`.
 
+## Rate limits
+
+TMDB's limit is ["somewhere in the 40 requests per second range"](https://developer.themoviedb.org/docs/rate-limiting) and can change. The app stays well under it, and copes if it is limited anyway.
+
+Staying under it:
+
+- One server module makes every TMDB API call.
+- It starts at most 20 requests a second, with at most 4 in progress. The rest wait in a queue. Both numbers are settings.
+- Identical requests made at the same time are sent once, and responses are cached on the server for up to a day, so repeats cost nothing.
+- Movie search waits until typing pauses for 300 ms and needs at least 2 characters.
+- Extra details are fetched only for an opened card and the next one or two.
+
+If TMDB answers 429 (too many requests):
+
+- The whole queue pauses, not only the refused request.
+- The server waits as long as `Retry-After` says. Without it, it waits about 1, 2 and then 4 seconds, with a little randomness.
+- After 3 retries, or if the wait asked for is over 10 seconds, it gives up and reports that the movie service is busy.
+- The session and votes are kept, and stored batches can still be swiped. A half-built batch is discarded, so trying again is safe.
+
+Tests use a fake TMDB that returns 429, and check the cap, the pause, the retries and giving up. What the two people see is set by the product spec.
+
 ## What follows
 
 - The app needs an About screen with an approved TMDB logo and the line "This product uses the TMDB API but is not endorsed or certified by TMDB."
