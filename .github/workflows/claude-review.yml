@@ -10,14 +10,19 @@ concurrency:
 
 jobs:
   claude-review:
-    # Fork pull requests get no secrets, so there is nothing to run them with.
-    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
       pull-requests: write
     steps:
+      # Fail rather than skip: GitHub counts a skipped job as a passed required check.
+      - name: Refuse fork pull requests
+        if: github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "::error::Fork pull requests get no secrets, so they cannot be reviewed here."
+          exit 1
+
       # A missing secret must fail the gate, not pass it quietly.
       - name: Require the Claude token
         env:

@@ -25,7 +25,9 @@ The review needs one repository secret, `CLAUDE_CODE_OAUTH_TOKEN`, which uses a 
 
 To bill an API key instead, save it as `ANTHROPIC_API_KEY` and swap the `claude_code_oauth_token` input in `.github/workflows/claude-review.yml` for `anthropic_api_key`.
 
-Pull requests from forks are not reviewed.
+## Pull requests from forks
+
+Forks get no secrets, so `claude-review` fails on them. A fork can also change the workflow files its own pull request runs, so a green check there proves little. Agents never merge a fork pull request without Jack's approval.
 
 ## Adding app checks
 
