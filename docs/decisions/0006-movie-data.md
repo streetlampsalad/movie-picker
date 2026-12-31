@@ -1,6 +1,6 @@
 # 0006: TMDB, called only by the server and kept under its rate limit
 
-Status: Proposed
+Status: Accepted by Jack on 31 December 2026 (UTC).
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0001: A web app in TypeScript, using React, Vite and Motion
 
-Status: Proposed
+Status: Accepted by Jack on 31 December 2026 (UTC).
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0002: A Node and Hono server in one Docker container
 
-Status: Proposed
+Status: Accepted by Jack on 31 December 2026 (UTC).
 
 ## Context
 

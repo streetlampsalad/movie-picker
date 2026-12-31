@@ -6,15 +6,15 @@ A record is **Proposed** until Jack approves it, then **Accepted**. To change an
 
 | Record | Decision | Status |
 | --- | --- | --- |
-| [0001](0001-web-app-and-frontend.md) | A web app in TypeScript, using React, Vite and Motion | Proposed |
-| [0002](0002-server-and-docker.md) | A Node and Hono server in one Docker container | Proposed |
-| [0003](0003-phone-sync.md) | The server holds all state; phones use HTTP requests and Server-Sent Events | Proposed |
-| [0004](0004-storage.md) | SQLite on a named Docker volume | Proposed |
+| [0001](0001-web-app-and-frontend.md) | A web app in TypeScript, using React, Vite and Motion | Accepted |
+| [0002](0002-server-and-docker.md) | A Node and Hono server in one Docker container | Accepted |
+| [0003](0003-phone-sync.md) | The server holds all state; phones use HTTP requests and Server-Sent Events | Accepted |
+| [0004](0004-storage.md) | SQLite on a named Docker volume | Accepted |
 | [0005](0005-plain-http-on-home-wifi.md) | Plain HTTP on the home Wi-Fi to start | Accepted |
-| [0006](0006-movie-data.md) | TMDB, called only by the server and kept under its rate limit | Proposed |
-| [0007](0007-specs.md) | Specs written with OpenSpec | Proposed |
-| [0008](0008-quality-gates.md) | One check script, named merge gates and speed targets | Proposed |
-| [0009](0009-data-on-the-phone.md) | TanStack Query on the phone, with optimistic updates | Proposed |
+| [0006](0006-movie-data.md) | TMDB, called only by the server and kept under its rate limit | Accepted |
+| [0007](0007-specs.md) | Specs written with OpenSpec | Accepted |
+| [0008](0008-quality-gates.md) | One check script, named merge gates and speed targets | Accepted |
+| [0009](0009-data-on-the-phone.md) | TanStack Query on the phone, with optimistic updates | Accepted |
 
 ## Decided elsewhere
 

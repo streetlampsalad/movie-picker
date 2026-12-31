@@ -1,6 +1,6 @@
 # 0004: SQLite on a named Docker volume
 
-Status: Proposed
+Status: Accepted by Jack on 31 December 2026 (UTC).
 
 ## Context
 

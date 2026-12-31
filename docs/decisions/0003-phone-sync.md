@@ -1,6 +1,6 @@
 # 0003: The server holds all state; phones use HTTP requests and Server-Sent Events
 
-Status: Proposed
+Status: Accepted by Jack on 31 December 2026 (UTC).
 
 ## Context
 
@@ -14,7 +14,8 @@ Two phones must see the same deck and the same results, and either may lock or l
 - One person's votes are never sent to the other person's phone before the shared list allows it.
 - Each phone is identified by a random token in an `HttpOnly` cookie, so a refresh or locked screen keeps the same seat.
 - Each batch is built once and stored. A unique (session, batch number) stops two being created.
-- The server creates all IDs, because `crypto.randomUUID()` is missing over plain HTTP.
+- The server creates session, participant and batch IDs, because `crypto.randomUUID()` is missing over plain HTTP.
+- No action needs an ID made on the phone. Each has a natural key, so sending it twice is harmless: (session, batch, movie) for an answer or undo, the TMDB ID for a chosen movie, and a flag for "send" and "ready". One open session and a unique (session, batch number) stop repeats creating a second one.
 
 ## Not chosen
 

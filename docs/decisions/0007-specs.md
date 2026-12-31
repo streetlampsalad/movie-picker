@@ -1,6 +1,6 @@
 # 0007: Specs written with OpenSpec
 
-Status: Proposed
+Status: Accepted by Jack on 31 December 2026 (UTC).
 
 ## Context
 

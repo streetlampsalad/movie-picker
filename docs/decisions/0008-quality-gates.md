@@ -1,6 +1,6 @@
 # 0008: One check script, named merge gates and speed targets
 
-Status: Proposed
+Status: Accepted by Jack on 31 December 2026 (UTC).
 
 ## Context
 

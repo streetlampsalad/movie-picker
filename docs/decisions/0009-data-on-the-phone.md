@@ -1,6 +1,6 @@
 # 0009: TanStack Query on the phone, with optimistic updates
 
-Status: Proposed
+Status: Accepted by Jack on 31 December 2026 (UTC).
 
 ## Context
 
