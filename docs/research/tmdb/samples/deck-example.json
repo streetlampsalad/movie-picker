@@ -1,0 +1,244 @@
+{
+  "captured": "2026-12-31",
+  "person_a": {
+    "genres": [
+      35,
+      12
+    ],
+    "themes": [
+      "Time travel"
+    ],
+    "movies": [
+      [
+        "Knives Out",
+        "like"
+      ],
+      [
+        "Dune: Part Two",
+        "want"
+      ]
+    ]
+  },
+  "person_b": {
+    "genres": [
+      10749,
+      18
+    ],
+    "themes": [],
+    "movies": [
+      [
+        "About Time",
+        "like"
+      ]
+    ]
+  },
+  "stats": {
+    "candidates_a": 89,
+    "candidates_b": 88,
+    "candidates_both": 20
+  },
+  "batch_1": [
+    {
+      "id": 693134,
+      "title": "Dune: Part Two",
+      "why": "want to watch"
+    },
+    {
+      "id": 157336,
+      "title": "Interstellar",
+      "why": "fits both"
+    },
+    {
+      "id": 127585,
+      "title": "X-Men: Days of Future Past",
+      "why": "fits both"
+    },
+    {
+      "id": 299534,
+      "title": "Avengers: Endgame",
+      "why": "fits both"
+    },
+    {
+      "id": 673,
+      "title": "Harry Potter and the Prisoner of Azkaban",
+      "why": "fits both"
+    },
+    {
+      "id": 105,
+      "title": "Back to the Future",
+      "why": "fits both"
+    },
+    {
+      "id": 372058,
+      "title": "Your Name.",
+      "why": "fits both"
+    },
+    {
+      "id": 1101383,
+      "title": "The End of Oak Street",
+      "why": "fits both"
+    },
+    {
+      "id": 278,
+      "title": "The Shawshank Redemption",
+      "why": "fits both"
+    },
+    {
+      "id": 238,
+      "title": "The Godfather",
+      "why": "fits both"
+    },
+    {
+      "id": 13,
+      "title": "Forrest Gump",
+      "why": "fits both"
+    },
+    {
+      "id": 438631,
+      "title": "Dune",
+      "why": "fits A"
+    },
+    {
+      "id": 1100099,
+      "title": "We Live in Time",
+      "why": "fits B"
+    },
+    {
+      "id": 447365,
+      "title": "Guardians of the Galaxy Vol. 3",
+      "why": "fits A"
+    },
+    {
+      "id": 42188,
+      "title": "Never Let Me Go",
+      "why": "fits B"
+    },
+    {
+      "id": 695721,
+      "title": "The Hunger Games: The Ballad of Songbirds & Snakes",
+      "why": "fits A"
+    },
+    {
+      "id": 23169,
+      "title": "Remember Me",
+      "why": "fits B"
+    },
+    {
+      "id": 559,
+      "title": "Spider-Man 3",
+      "why": "fits A"
+    },
+    {
+      "id": 24420,
+      "title": "The Time Traveler's Wife",
+      "why": "fits B"
+    },
+    {
+      "id": 841,
+      "title": "Dune",
+      "why": "fits A"
+    }
+  ],
+  "batch_2": [
+    {
+      "id": 181812,
+      "title": "Star Wars: The Rise of Skywalker",
+      "why": "fits A"
+    },
+    {
+      "id": 37950,
+      "title": "Charlie St. Cloud",
+      "why": "fits B"
+    },
+    {
+      "id": 661374,
+      "title": "Glass Onion: A Knives Out Mystery",
+      "why": "fits A"
+    },
+    {
+      "id": 8293,
+      "title": "Howards End",
+      "why": "fits B"
+    },
+    {
+      "id": 580489,
+      "title": "Venom: Let There Be Carnage",
+      "why": "fits A"
+    },
+    {
+      "id": 239571,
+      "title": "The Best of Me",
+      "why": "fits B"
+    },
+    {
+      "id": 10528,
+      "title": "Sherlock Holmes",
+      "why": "fits A"
+    },
+    {
+      "id": 47760,
+      "title": "Restless",
+      "why": "fits B"
+    },
+    {
+      "id": 1895,
+      "title": "Star Wars: Episode III - Revenge of the Sith",
+      "why": "fits A"
+    },
+    {
+      "id": 447362,
+      "title": "Life in a Year",
+      "why": "fits B"
+    },
+    {
+      "id": 188927,
+      "title": "Star Trek Beyond",
+      "why": "fits A"
+    },
+    {
+      "id": 353577,
+      "title": "Love at First Sight",
+      "why": "fits B"
+    },
+    {
+      "id": 262504,
+      "title": "Allegiant",
+      "why": "fits A"
+    },
+    {
+      "id": 470610,
+      "title": "Endless",
+      "why": "fits B"
+    },
+    {
+      "id": 9543,
+      "title": "Prince of Persia: The Sands of Time",
+      "why": "fits A"
+    },
+    {
+      "id": 965,
+      "title": "The Magnificent Ambersons",
+      "why": "fits B"
+    },
+    {
+      "id": 412656,
+      "title": "Chaos Walking",
+      "why": "fits A"
+    },
+    {
+      "id": 745376,
+      "title": "Hello, Goodbye, and Everything in Between",
+      "why": "fits B"
+    },
+    {
+      "id": 744653,
+      "title": "The Thursday Murder Club",
+      "why": "fits A"
+    },
+    {
+      "id": 141,
+      "title": "Donnie Darko",
+      "why": "fits B"
+    }
+  ]
+}

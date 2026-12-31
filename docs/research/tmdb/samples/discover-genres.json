@@ -1,0 +1,72 @@
+{
+  "request": "GET /3/discover/movie?language=en-AU&region=AU&include_adult=false&sort_by=popularity.desc&vote_count.gte=200&vote_average.gte=6.0&primary_release_date.lte=2026-10-02&with_genres=35%7C10749",
+  "captured": "2026-12-31",
+  "response": {
+    "page": 1,
+    "results": [
+      {
+        "adult": false,
+        "backdrop_path": "/pZAcSPLxpYN42kCHUD8rpyyotRC.jpg",
+        "genre_ids": [
+          35,
+          18
+        ],
+        "id": 1248832,
+        "title": "Digger",
+        "original_language": "en",
+        "original_title": "Digger",
+        "overview": "The most powerful man in the world embarks on a frantic mission to prove he is humanity's savior before the disaster he's unleashed destroys everything.",
+        "popularity": 155.1491,
+        "poster_path": "/1ATXKrIPJyKNwnJ6lcG088Sa6zi.jpg",
+        "release_date": "2026-10-01",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.368,
+        "vote_count": 709
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/ih2xVgeMS8R5WUetYE8Mr9hVTlB.jpg",
+        "genre_ids": [
+          35,
+          10751
+        ],
+        "id": 771,
+        "title": "Home Alone",
+        "original_language": "en",
+        "original_title": "Home Alone",
+        "overview": "Eight-year-old Kevin McCallister makes the most of the situation after his family unwittingly leaves him behind when they go on Christmas vacation. When thieves try to break into his home, he puts up a fight like no other.",
+        "popularity": 147.0738,
+        "poster_path": "/onTSipZ8R3bliBdKfPtsDuHTdlL.jpg",
+        "release_date": "1990-12-11",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.494,
+        "vote_count": 13572
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/o8d54pvtPMYQdR5uPSYaMzKZJdB.jpg",
+        "genre_ids": [
+          878,
+          12,
+          35
+        ],
+        "id": 687163,
+        "title": "Project Hail Mary",
+        "original_language": "en",
+        "original_title": "Project Hail Mary",
+        "overview": "Science teacher Ryland Grace wakes up on a spaceship light years from home with no recollection of who he is or how he got there. As his memory returns, he begins to uncover his mission: solve the riddle of the mysterious substance causing the sun to die out. He must call on his scientific knowledge and unorthodox ideas to save everything on Earth from extinction.",
+        "popularity": 111.828,
+        "poster_path": "/kWZ7RkvFqxjgmSzveIF4NwOG9qW.jpg",
+        "release_date": "2026-03-19",
+        "softcore": false,
+        "video": false,
+        "vote_average": 8.594,
+        "vote_count": 9562
+      }
+    ],
+    "total_pages": 254,
+    "total_results": 5063
+  }
+}

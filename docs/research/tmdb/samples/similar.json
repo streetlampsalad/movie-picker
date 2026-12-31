@@ -1,0 +1,71 @@
+{
+  "request": "GET /3/movie/546554/similar?language=en-AU",
+  "captured": "2026-12-31",
+  "response": {
+    "page": 1,
+    "results": [
+      {
+        "adult": false,
+        "backdrop_path": "/vK0KkUP57W4N8CtbSaRlqXXjXIz.jpg",
+        "genre_ids": [
+          35
+        ],
+        "id": 1583,
+        "title": "Lammbock",
+        "original_language": "de",
+        "original_title": "Lammbock",
+        "overview": "Stefan and Kai run a thriving business: a home-grown cannabis trade disguised as a pizza delivery service. For now they just have to fight aphids.",
+        "popularity": 1.7413,
+        "poster_path": "/z1AeFrBKkdZBUi4YvP7TsaQ7zoe.jpg",
+        "release_date": "2001-08-23",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.9,
+        "vote_count": 247
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/dBSYDUZpps3LWru7ofUZAYoFgUj.jpg",
+        "genre_ids": [
+          9648,
+          53
+        ],
+        "id": 1586,
+        "title": "Secret Window",
+        "original_language": "en",
+        "original_title": "Secret Window",
+        "overview": "Mort Rainey, a writer just emerging from a painful divorce with his ex-wife, is stalked at his remote lake house by a psychotic stranger and would-be scribe who claims Rainey swiped his best story idea. But as Rainey endeavors to prove his innocence, he begins to question his own sanity.",
+        "popularity": 6.6593,
+        "poster_path": "/hvzw4wufKZkDCTPVeG71Z7pGfZh.jpg",
+        "release_date": "2004-03-12",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.562,
+        "vote_count": 4144
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/lMSlZxJp43HR81XacWh75w3hW2l.jpg",
+        "genre_ids": [
+          35,
+          18,
+          10749
+        ],
+        "id": 1599,
+        "title": "I ♥ Huckabees",
+        "original_language": "en",
+        "original_title": "I ♥ Huckabees",
+        "overview": "A husband-and-wife team play detective, but not in the traditional sense. Instead, the happy duo helps others solve their existential issues, the kind that keep you up at night, wondering what it all means.",
+        "popularity": 4.4115,
+        "poster_path": "/h27ytqXyOrAB6KmRx2abOp8p2W.jpg",
+        "release_date": "2004-09-10",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.318,
+        "vote_count": 759
+      }
+    ],
+    "total_pages": 1001,
+    "total_results": 20001
+  }
+}

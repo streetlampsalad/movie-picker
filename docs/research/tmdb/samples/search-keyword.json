@@ -1,0 +1,23 @@
+{
+  "request": "GET /3/search/keyword?query=heist",
+  "captured": "2026-12-31",
+  "response": {
+    "page": 1,
+    "results": [
+      {
+        "id": 10051,
+        "name": "heist"
+      },
+      {
+        "id": 191845,
+        "name": "bank heist"
+      },
+      {
+        "id": 250043,
+        "name": "art heist"
+      }
+    ],
+    "total_pages": 2,
+    "total_results": 22
+  }
+}

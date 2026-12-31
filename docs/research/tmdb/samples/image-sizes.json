@@ -1,0 +1,30 @@
+{
+  "request": "GET https://image.tmdb.org/t/p/<size>/pThyQovXQrw2m0s9x82twj48Jq4.jpg",
+  "captured": "2026-12-31",
+  "response": {
+    "w342": {
+      "bytes": 50026,
+      "type": "image/webp",
+      "cache_control": "public, max-age=31919000",
+      "allow_origin": "*"
+    },
+    "w500": {
+      "bytes": 68286,
+      "type": "image/webp",
+      "cache_control": "public, max-age=31919000",
+      "allow_origin": "*"
+    },
+    "w780": {
+      "bytes": 139638,
+      "type": "image/webp",
+      "cache_control": "public, max-age=31919000",
+      "allow_origin": "*"
+    },
+    "original": {
+      "bytes": 556134,
+      "type": "image/webp",
+      "cache_control": "public, max-age=31919000",
+      "allow_origin": "*"
+    }
+  }
+}
