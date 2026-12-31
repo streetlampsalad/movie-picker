@@ -1,8 +1,8 @@
 # Product spec
 
-What Movie Picker does, for task S2 of the build plan. **Status: waiting for Jack's approval.**
+What Movie Picker does, for task S2 of the build plan. **Status: approved by Jack on 31 December 2026 (UTC), including choices C1 to C11.**
 
-The detailed rules, each with scenarios that become tests, are in [`openspec/changes/`](../openspec/changes/), one change for each prototype slice. This page covers how it fits together and what still needs a decision.
+The detailed rules, each with scenarios that become tests, are in [`openspec/changes/`](../openspec/changes/), one change for each prototype slice. This page covers how it fits together and the choices made.
 
 ## Where each rule comes from
 
@@ -11,7 +11,7 @@ Every requirement ends with a `Source:` line.
 | Source | Meaning |
 | --- | --- |
 | Brief, Jack's answers, Jack's request, build plan | Asked for by Jack |
-| C1 to C11 | A proposal for Jack to decide, listed below |
+| C1 to C11 | Proposed by the agent and approved by Jack, listed below |
 | Small default | A detail filled in by the agent. Change any of them by saying so |
 | TMDB terms | Required for using TMDB |
 
@@ -28,9 +28,9 @@ Every requirement ends with a `Source:` line.
 
 The app stays under TMDB's rate limit and waits when told to. A short delay shows "still getting movies" and sorts itself out. After 30 seconds it says what is wrong and offers to try again, without losing anything. You can still finish the current batch and use the shared list.
 
-## Choices to decide
+## Approved choices
 
-| # | Proposal | Instead, it could |
+| # | Choice | Alternative not taken |
 | --- | --- | --- |
 | C1 | Matches show when both finish a batch. Until then answers are private | Pop up as soon as both say yes |
 | C2 | Yes and No buttons as well as swipes, undo within the batch, and a send step at the end | Swipe only, with each answer final |
