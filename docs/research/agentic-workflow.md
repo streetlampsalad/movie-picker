@@ -7,8 +7,8 @@ written.
 
 - **Specs:** use [OpenSpec](https://github.com/Fission-AI/OpenSpec). Specs live in the repository, each rule
   has testable scenarios, and a command checks their structure.
-- **Self-validation:** one command, `npm run check`, runs the same checks locally, in a cloud thread and in
-  GitHub Actions. An agent is not done until it passes.
+- **Self-validation:** one script, `scripts/check.sh`, runs the same checks locally, in a cloud thread and in
+  GitHub Actions. It needs only Docker and git. An agent is not done until it passes.
 - **Merging:** an agent merges only when every named check passed on the exact commit being merged. A Claude
   review is one of those checks.
 - **One gap:** on a private repository without a paid plan, GitHub does not enforce any of this. See
@@ -119,8 +119,9 @@ Each gate is a GitHub Actions job with a stable name. The names are what the mer
 | `browser` | Two-phone journeys, screenshots, accessibility and blocking speed targets pass | F2, D2 |
 | `build` | The Docker image builds, starts and answers its health check, within the bundle budget | F1, F2 |
 
-The CI checks Jack asked for, including the review, are being set up in a separate thread. Where its names
-differ from the first four rows, its names win.
+The first four are being set up with these names in [pull request 4](https://github.com/streetlampsalad/movie-picker/pull/4),
+which adds `scripts/check.sh` and `docs/ci.md`. F1 and F2 add the rest as new cases in that script. The review
+runs only in GitHub and needs a `CLAUDE_CODE_OAUTH_TOKEN` repository secret.
 
 Rules for the gates:
 
@@ -157,7 +158,7 @@ Pro or make this repository public". So the gates above rely on agents following
 
 | Option | Effect |
 |---|---|
-| Keep it as is | Free. The rule is written in `CLAUDE.md` and in the merge script, but nothing stops a bad merge. |
+| Keep it as is | Free. The rule is written in `CLAUDE.md` and in a merge script, but nothing stops a bad merge. |
 | GitHub Pro, [$4 a month](https://docs.github.com/en/get-started/learning-about-github/faq-about-changes-to-githubs-plans) | GitHub blocks merges until the required checks pass. **Recommended** once F2 adds real tests. |
 | Make the repository public | Same protection for free, but anyone can read the code and these reports. |
 
@@ -170,7 +171,7 @@ Actions on a free private repository includes about
   below. Project threads [load it](https://code.claude.com/docs/en/claude-projects) when they start.
 - Skills under `.claude/skills/` (OpenSpec installs its own) are also loaded.
 - Project threads **do not run** `.claude/settings.json` hooks or permission rules. Do not rely on a hook as a
-  gate. Put the gate in `npm run check` and CI.
+  gate. Put the gate in `scripts/check.sh` and CI.
 
 ### Cloud thread notes (tested today)
 
@@ -208,7 +209,7 @@ A throwaway two-phone page in the Playwright 1.63.0 Docker image, and OpenSpec 2
 - The screenshot settings on real screens with posters and web fonts. A toy page is easier to keep stable.
 - A newer Playwright than 1.63.0 (R3 lists 1.66.1).
 - `docker compose build` behind the cloud proxy.
-- How the Claude review action reports blocking findings, and its cost. The CI thread covers this.
+- The Claude review running for real. It had no repository secret when this was written.
 - OpenSpec's agent commands on a real feature. Only its `init`, `validate` and `archive` were run.
 
 ## Sources
