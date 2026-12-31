@@ -9,7 +9,7 @@ Two phones must see the same deck and the same results, and either may lock or l
 ## Decision
 
 - The server is the only source of truth. It applies every rule: votes, the Super Yes limit, the end of a batch and the shared list.
-- A phone sends each action as an idempotent HTTP request and retries it if it fails.
+- A phone sends each action as an idempotent HTTP request and retries it if it fails. The reply carries the new view. [0009](0009-data-on-the-phone.md) sets how the phone does this.
 - Each phone holds one Server-Sent Events stream. Every message is that person's full current view with a version number, so reconnecting needs no replay.
 - One person's votes are never sent to the other person's phone before the shared list allows it.
 - Each phone is identified by a random token in an `HttpOnly` cookie, so a refresh or locked screen keeps the same seat.

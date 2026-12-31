@@ -1,4 +1,4 @@
-# 0006: TMDB, called only by the server
+# 0006: TMDB, called only by the server and kept under its rate limit
 
 Status: Proposed
 

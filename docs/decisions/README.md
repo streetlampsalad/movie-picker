@@ -1,6 +1,6 @@
 # Decision records
 
-These record the stack and key choices for Movie Picker (task S1). Each comes from the four research reports in [`../research/`](../research/).
+These record the stack and key choices for Movie Picker (task S1). Each comes from the research reports in [`../research/`](../research/).
 
 A record is **Proposed** until Jack approves it, then **Accepted**. To change an accepted decision, add a new record and mark the old one **Superseded**.
 
@@ -14,6 +14,7 @@ A record is **Proposed** until Jack approves it, then **Accepted**. To change an
 | [0006](0006-movie-data.md) | TMDB, called only by the server and kept under its rate limit | Proposed |
 | [0007](0007-specs.md) | Specs written with OpenSpec | Proposed |
 | [0008](0008-quality-gates.md) | One check script, named merge gates and speed targets | Proposed |
+| [0009](0009-data-on-the-phone.md) | TanStack Query on the phone, with optimistic updates | Proposed |
 
 ## Decided elsewhere
 
