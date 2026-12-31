@@ -1,0 +1,10 @@
+{
+  "config": {
+    // Prose is not hard-wrapped, so line length is not checked.
+    "MD013": false,
+    // Code fences also hold wireframes and diagrams, which have no language.
+    "MD040": false,
+    // Table pipe spacing is cosmetic.
+    "MD060": false
+  }
+}
