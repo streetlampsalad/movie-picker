@@ -48,7 +48,7 @@ C5 has no "Seen it" button because the first version remembers nothing between s
 - More than two people, or use away from home.
 - Showing or filtering where to stream.
 - Choosing the final movie in the app. You pick from the list together.
-- Keeping the screen on, working offline, or a full home-screen install. This depends on the HTTP choice in the tech decisions (S1).
+- Keeping the screen on, working offline, or a full home-screen install. Jack chose plain HTTP for now, to revisit after the movie night trial.
 
 ## Changing a rule
 
