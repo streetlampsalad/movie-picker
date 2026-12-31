@@ -10,7 +10,7 @@ Every requirement ends with a `Source:` line.
 
 | Source | Meaning |
 | --- | --- |
-| Brief, Jack's answers, build plan | Asked for by Jack |
+| Brief, Jack's answers, Jack's request, build plan | Asked for by Jack |
 | C1 to C11 | A proposal for Jack to decide, listed below |
 | Small default | A detail filled in by the agent. Change any of them by saying so |
 | TMDB terms | Required for using TMDB |
@@ -23,6 +23,10 @@ Every requirement ends with a `Source:` line.
 4. When both have sent their answers, the app looks for a shared yes: a movie both said yes or Super Yes to.
 5. With none, another batch follows. With at least one, both phones show the list.
 6. From the list, the two can agree to find more.
+
+## When TMDB is busy or down
+
+The app stays under TMDB's rate limit and waits when told to. A short delay shows "still getting movies" and sorts itself out. After 30 seconds it says what is wrong and offers to try again, without losing anything. You can still finish the current batch and use the shared list.
 
 ## Choices to decide
 

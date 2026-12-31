@@ -27,6 +27,27 @@ Source: brief.
 - **WHEN** a person has added a movie and picked no genre or theme
 - **THEN** they can finish picking
 
+### Requirement: Search is gentle on TMDB
+
+The system SHALL search only once typing pauses, show results only for the latest text, and say when search is busy or unavailable, keeping added movies.
+
+Source: Jack's request.
+
+#### Scenario: Typing a title
+
+- **WHEN** a person types a title without pausing
+- **THEN** one search is sent, for the whole title
+
+#### Scenario: A late answer
+
+- **WHEN** the answer for earlier text arrives after the answer for the latest text
+- **THEN** the latest results stay on screen
+
+#### Scenario: Search limited
+
+- **WHEN** TMDB refuses a search as "too many requests"
+- **THEN** the phone says search is busy, keeps the added movies and searches again after the wait
+
 ### Requirement: Each added movie is tagged
 
 Each added movie SHALL be tagged "Want to watch" or "Something like this", and the person SHALL be able to change the tag or remove the movie before finishing.

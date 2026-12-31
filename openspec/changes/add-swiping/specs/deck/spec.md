@@ -85,14 +85,3 @@ Source: small default.
 
 - **WHEN** no unshown movie matches
 - **THEN** both phones say there are no more movies for these picks and offer to change them
-
-### Requirement: The movie service failing
-
-The system SHALL say so and offer to try again when movies cannot be fetched, without losing picks or answers.
-
-Source: small default.
-
-#### Scenario: Fetch fails
-
-- **WHEN** TMDB cannot be reached while a batch is being prepared and then recovers
-- **THEN** trying again produces the batch with the session unchanged

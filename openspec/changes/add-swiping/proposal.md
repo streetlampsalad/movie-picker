@@ -8,6 +8,7 @@ This is the heart of the app: both people answer the same movies, one card at a 
 
 - How a batch of movies is chosen.
 - The movie card, swiping, buttons, details, undo and sending a batch.
+- What people see when TMDB is slow, limited or down.
 
 ## Capabilities
 
@@ -15,6 +16,7 @@ This is the heart of the app: both people answer the same movies, one card at a 
 
 - `deck`: which movies are in a batch.
 - `swiping`: how a person answers them.
+- `movie-service`: behaviour when TMDB is slow, limited or down.
 
 ### Modified Capabilities
 
