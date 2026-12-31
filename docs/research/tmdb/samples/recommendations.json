@@ -1,0 +1,76 @@
+{
+  "request": "GET /3/movie/546554/recommendations?language=en-AU",
+  "captured": "2026-12-31",
+  "response": {
+    "page": 1,
+    "results": [
+      {
+        "adult": false,
+        "backdrop_path": "/vpqh9HXaadKp7RBIxphzeaTbdfW.jpg",
+        "genre_ids": [
+          9648,
+          80,
+          35
+        ],
+        "id": 42228,
+        "title": "The Late Show",
+        "original_language": "en",
+        "original_title": "The Late Show",
+        "overview": "An over-the-hill gumshoe in Los Angeles seeks to avenge the killing of an old pal, another detective who was involved in a case concerning a murdered broad, stolen stamps, a nickel-plated handgun, a cheating dolly, and a kidnapped pussycat.",
+        "popularity": 1.6158,
+        "poster_path": "/qii8jbAjid9MzBx7tUJf7URf8LO.jpg",
+        "release_date": "1977-02-10",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.3,
+        "vote_count": 72,
+        "media_type": "movie"
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/px0d4Kzn9683SHLMS9K3e5OHk2H.jpg",
+        "genre_ids": [
+          35,
+          9648
+        ],
+        "id": 10440,
+        "title": "Manhattan Murder Mystery",
+        "original_language": "en",
+        "original_title": "Manhattan Murder Mystery",
+        "overview": "A middle-aged couple suspects foul play when their neighbor's wife suddenly drops dead.",
+        "popularity": 2.3638,
+        "poster_path": "/zrzBIlMyAP7Ac9W5qAy5ssAUdK4.jpg",
+        "release_date": "1993-05-02",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.256,
+        "vote_count": 1238,
+        "media_type": "movie"
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/pR2UeB0QXN1n8Rs68ryMHDgEibq.jpg",
+        "genre_ids": [
+          35,
+          80,
+          9648
+        ],
+        "id": 11718,
+        "title": "Who's Harry Crumb?",
+        "original_language": "en",
+        "original_title": "Who's Harry Crumb?",
+        "overview": "Harry Crumb is a bumbling and inept private investigator who is hired to solve the kidnapping of a young heiress which he's not expected to solve because his employer is the mastermind behind the kidnapping.",
+        "popularity": 1.965,
+        "poster_path": "/6iUoyyaMklULVoGJDyHcN4nGgSX.jpg",
+        "release_date": "1989-02-03",
+        "softcore": false,
+        "video": false,
+        "vote_average": 5.955,
+        "vote_count": 386,
+        "media_type": "movie"
+      }
+    ],
+    "total_pages": 8,
+    "total_results": 151
+  }
+}
