@@ -2,4 +2,4 @@
 
 An app for two people to pick a movie together, each on their own phone.
 
-Research reports are in `docs/research/`. The pull request checks are described in [docs/ci.md](docs/ci.md).
+What the app does is in the [product spec](docs/product-spec.md), how it is built in the [technical spec](docs/technical-spec.md) and how it is tested in the [test plan](docs/test-plan.md). Research reports are in `docs/research/`. The pull request checks are described in [docs/ci.md](docs/ci.md).

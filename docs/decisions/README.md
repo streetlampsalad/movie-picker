@@ -21,6 +21,6 @@ A record is **Proposed** until Jack approves it, then **Accepted**. To change an
 | Topic | Where |
 | --- | --- |
 | Screens and rules, including joining, batch size, when matches show and what goes in a deck | Product spec (S2) |
-| Data model, API routes, deck scoring and test strategy | Technical spec (S3) |
+| Data model, API routes, deck scoring and test strategy | [Technical spec](../technical-spec.md) and [test plan](../test-plan.md) (S3) |
 | Formatter and package manager | Foundations (F1, F2) |
 | Styling approach and component gallery tool (not covered by the research) | Design system (D1, D2) |
