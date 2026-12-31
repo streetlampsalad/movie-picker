@@ -1,0 +1,96 @@
+{
+  "request": "GET /3/movie/546554/watch/providers",
+  "captured": "2026-12-31",
+  "response": {
+    "id": 546554,
+    "results": {
+      "AU": {
+        "link": "https://www.themoviedb.org/movie/546554-knives-out/watch?locale=AU",
+        "buy": [
+          {
+            "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+            "provider_id": 2,
+            "provider_name": "Apple TV Store",
+            "display_priority": 18
+          },
+          {
+            "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+            "provider_id": 10,
+            "provider_name": "Amazon Video",
+            "display_priority": 19
+          },
+          {
+            "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+            "provider_id": 192,
+            "provider_name": "YouTube",
+            "display_priority": 26
+          },
+          {
+            "logo_path": "/wNzq7CWaebUAv2IJRIrMm35GSXO.png",
+            "provider_id": 436,
+            "provider_name": "Fetch TV",
+            "display_priority": 34
+          }
+        ],
+        "flatrate": [
+          {
+            "logo_path": "/jvYIjHi8mqH7jKWeWQiABjkbg8o.png",
+            "provider_id": 385,
+            "provider_name": "BINGE",
+            "display_priority": 8
+          },
+          {
+            "logo_path": "/pu83aolnbPFJWDqWAdAdA3yRaHC.png",
+            "provider_id": 134,
+            "provider_name": "Foxtel Now",
+            "display_priority": 13
+          },
+          {
+            "logo_path": "/vpjHQjh2FVeRQtS3FVTcfxoNmD8.png",
+            "provider_id": 21,
+            "provider_name": "Stan",
+            "display_priority": 17
+          },
+          {
+            "logo_path": "/bhXs9YrSuFexFmbL0OncOEi7s5K.png",
+            "provider_id": 2804,
+            "provider_name": "Binge Amazon Channel",
+            "display_priority": 111
+          }
+        ],
+        "rent": [
+          {
+            "logo_path": "/yaG1B5qWFg0ieYuX7MJIpOLnWjq.png",
+            "provider_id": 2784,
+            "provider_name": "JustWatch TV Store",
+            "display_priority": 10
+          },
+          {
+            "logo_path": "/r2TvTKOnkn3zNco2GsmR1IcvUdK.png",
+            "provider_id": 2,
+            "provider_name": "Apple TV Store",
+            "display_priority": 18
+          },
+          {
+            "logo_path": "/yWBzCH5EICpJ10dOl5iyg6uEthy.png",
+            "provider_id": 10,
+            "provider_name": "Amazon Video",
+            "display_priority": 19
+          },
+          {
+            "logo_path": "/azVokk6IrHkDzb0HdxP8Hv2UdRL.png",
+            "provider_id": 192,
+            "provider_name": "YouTube",
+            "display_priority": 26
+          },
+          {
+            "logo_path": "/wNzq7CWaebUAv2IJRIrMm35GSXO.png",
+            "provider_id": 436,
+            "provider_name": "Fetch TV",
+            "display_priority": 34
+          }
+        ]
+      }
+    }
+  }
+}

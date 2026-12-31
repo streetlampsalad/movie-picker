@@ -1,0 +1,26 @@
+{
+  "request": "GET /3/discover/movie?language=en-AU&region=AU&include_adult=false&sort_by=popularity.desc&vote_count.gte=200&vote_average.gte=6.0&primary_release_date.lte=2026-10-02&with_keywords=%3Cid%3E",
+  "captured": "2026-12-31",
+  "response": {
+    "Heist": 107,
+    "Time travel": 164,
+    "Time loop": 29,
+    "True story": 741,
+    "Based on a book": 1479,
+    "Whodunit": 73,
+    "Spy": 130,
+    "Courtroom": 48,
+    "Revenge": 406,
+    "Survival": 163,
+    "Road trip": 141,
+    "Coming of age": 304,
+    "Christmas": 205,
+    "Sport": 225,
+    "Superhero": 253,
+    "Space": 69,
+    "Dystopia": 228,
+    "Zombie": 116,
+    "Martial arts": 268,
+    "Australia": 61
+  }
+}
