@@ -15,7 +15,7 @@ Build a **web app**, served by **one Docker container** on the home computer and
 | Server | Node 26 (LTS) + Hono; also serves the built frontend |
 | Keeping phones in sync | Server holds all state. Phones send actions with normal HTTP requests and receive updates over Server-Sent Events (SSE) |
 | Storage | SQLite through Node's built-in `node:sqlite`, on a named Docker volume |
-| Joining | QR code plus a short typed code |
+| Joining | One tap to join the open session; a QR code gets the second phone to the app |
 | Movie images | Loaded by the phone straight from TMDB's image server; TMDB API calls go through our server |
 | Transport | Plain HTTP on the home network to start |
 
@@ -51,7 +51,7 @@ For swiping, use Motion. `react-tinder-card` (last published November 2023) and 
 
 **The server is the only source of truth.** Rules (who has voted, Super Yes limit, when a batch ends, what is on the shared list) are computed on the server.
 
-- A phone sends each action as an idempotent request, for example `PUT /api/sessions/{code}/votes/{movieId}`.
+- A phone sends each action as an idempotent request, for example `PUT /api/sessions/{id}/votes/{movieId}`.
 - A phone holds one SSE stream open. Every message is that person's **full current view** with a version number, not a change to apply. Reconnecting after a locked screen or lost Wi-Fi then needs no replay logic.
 - Unsent swipes are queued on the phone and retried.
 - The server sends a heartbeat on idle streams, and the app reopens the stream when it returns to the foreground.
@@ -68,12 +68,17 @@ For swiping, use Motion. `react-tinder-card` (last published November 2023) and 
 
 ## Joining a session
 
-1. The first person taps "Start". The server creates a session and a short code (four letters, no look-alikes such as O and 0).
-2. That phone shows a QR code for `<address it is using>/join/<code>`, with the code in large text underneath.
-3. The second person scans it with the camera app, or opens the app and types the code.
-4. Each phone gets a random participant token in an `HttpOnly` cookie (without the `Secure` flag, because of plain HTTP), so a refresh or locked screen rejoins the same seat. A third device is refused.
+This follows the pattern in the [UI and UX report](ui-ux.md): one household, so one open session at a time and no code to type.
 
-Build the QR code from the address the browser is already using. A container cannot reliably work this out for itself: in a test, a container saw its own address as `172.17.0.2` while the request arrived on a different one. Offer an optional `PUBLIC_URL` setting for the case where the session is started from `localhost` on the computer.
+1. The first person taps "Start a session".
+2. Their lobby shows a QR code holding the app's address, with the address in text underneath.
+3. The second person scans it with the camera app (or opens their bookmark) and taps "Join".
+4. Each phone gets a random participant token in an `HttpOnly` cookie (without the `Secure` flag, because of plain HTTP), so a refresh or locked screen rejoins the same seat. A third device is refused.
+5. An abandoned session needs a way out: a "Start over" action and an expiry.
+
+If more than one session at a time is ever wanted, add a four-letter code.
+
+Build the QR code from the address the browser is already using. A container cannot reliably work this out for itself: in a test, a container saw its own address as `172.17.0.2` while the request arrived on a different one. Offer an optional `PUBLIC_URL` setting for the case where the app is opened through `localhost` on the computer.
 
 ## Storage
 
@@ -118,9 +123,19 @@ Tested in headless Chromium, comparing `localhost` with a LAN-style IP address o
 
 `localhost` counts as secure, so **tests run on `localhost` will not catch these**. Add a lint rule or a browser test that loads the app over a non-local address.
 
+### HTTP or HTTPS
+
+The UI and UX report asks this report to decide. **Start with plain HTTP.**
+
+- The main loss is that the app cannot hold the screen on. Touches while swiping keep a phone awake anyway, so this mostly affects waiting for the other person. The design already restores the full state when a locked phone wakes.
+- The other loss is a true home-screen install. A bookmark or shortcut covers that for now.
+- HTTPS adds certificate or phone setup before the first movie night.
+
+Revisit after the trial (P8) if the screen locking is annoying, or choose HTTPS from the start in S1 if keeping the screen on matters to you.
+
 Chrome 154 (October 2026) warns before opening public HTTP sites by default. Private addresses such as `192.168.x.x` are excluded from that default.
 
-If you later want a true home-screen app or a screen that stays awake, add HTTPS. In rough order of effort: Tailscale (both phones install it), a domain you own with a Let's Encrypt certificate issued by DNS challenge, or your own local certificate authority installed on both phones. Nothing in the design above has to change. These three were not tested.
+Ways to add HTTPS, in rough order of effort: Tailscale (both phones install it), a domain you own with a Let's Encrypt certificate issued by DNS challenge, or your own local certificate authority installed on both phones. Nothing in the design above has to change. These three were not tested.
 
 ## Image loading and performance
 
