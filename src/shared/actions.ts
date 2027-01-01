@@ -1,4 +1,5 @@
 // Everything a person does inside a session: docs/technical-spec.md#actions.
+import type { Answer } from './card.ts'
 import type { BatchSize, Picks, View } from './view.ts'
 
 export type ActionBody =
@@ -8,7 +9,7 @@ export type ActionBody =
   | { type: 'donePicking' }
   | { type: 'editPicks' }
   // `batch` is a batch number, so that a late action for an old batch is refused.
-  | { type: 'answer'; batch: number; position: number; answer: 'yes' | 'no' }
+  | { type: 'answer'; batch: number; position: number; answer: Answer }
   | { type: 'undo'; batch: number; position: number }
   | { type: 'send'; batch: number }
   // Ready for another batch after one with no shared yes.

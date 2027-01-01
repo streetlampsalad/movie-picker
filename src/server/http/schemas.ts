@@ -29,7 +29,7 @@ export const actionBody: z.ZodType<Action> = z.discriminatedUnion('type', [
     seq,
     batch,
     position,
-    answer: z.literal(['yes', 'no']),
+    answer: z.literal(['yes', 'no', 'super']),
   }),
   z.object({ type: z.literal('undo'), seq, batch, position }),
   z.object({ type: z.literal('send'), seq, batch }),

@@ -10,6 +10,7 @@ import { DetailsSheet } from '../design/DetailsSheet.tsx'
 import { tmdbPoster } from '../design/poster.ts'
 import { Progress } from '../design/Progress.tsx'
 import { Screen } from '../design/Screen.tsx'
+import { SuperYesDialog } from '../design/SuperYesDialog.tsx'
 import { SwipeDeck, type DeckCard } from '../design/SwipeDeck.tsx'
 import { PreparingScreen } from './PreparingScreen.tsx'
 import { SessionMenu } from './SessionMenu.tsx'
@@ -40,6 +41,7 @@ function Deck({
   const total = batch.movies.length
   const [exit, setExit] = useState<Answer | null>(null)
   const [opened, setOpened] = useState<number>()
+  const [confirming, setConfirming] = useState<number>()
   const [hint, setHint] = useState(() => !load('hintSeen', false))
   // A double tap lands before the next card is drawn. It must not count twice.
   const done = useRef('')
@@ -58,12 +60,12 @@ function Deck({
   }, [hint])
 
   const answer = (given: Answer) => {
-    if (given === 'super') return
     const key = `${String(position)}:answer`
     if (done.current === key) return
     done.current = key
     setHint(false)
     setOpened(undefined)
+    setConfirming(undefined)
     setExit(given)
     send({ type: 'answer', batch: batch.number, position, answer: given })
   }
@@ -79,7 +81,17 @@ function Deck({
     setOpened(current.card.movieId)
     if (next) prefetchDetails(next.card.movieId)
   }
-  const buttons = <DecisionButtons onAnswer={answer} />
+  // Never a swipe: a Super Yes is asked for, then confirmed.
+  const used = session.me.superYes?.title
+  const buttons = (
+    <DecisionButtons
+      onAnswer={answer}
+      onSuper={() => {
+        setConfirming(current?.card.movieId)
+      }}
+      {...(used !== undefined && { superUsedOn: used })}
+    />
+  )
 
   return (
     <Screen {...(current && { poster: current.poster })}>
@@ -101,6 +113,18 @@ function Deck({
         >
           {buttons}
         </DetailsSheet>
+      )}
+      {current && confirming === current.card.movieId && (
+        <SuperYesDialog
+          title={current.card.title}
+          partner={session.partner?.name ?? 'the other person'}
+          onConfirm={() => {
+            answer('super')
+          }}
+          onCancel={() => {
+            setConfirming(undefined)
+          }}
+        />
       )}
     </Screen>
   )

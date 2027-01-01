@@ -20,4 +20,4 @@ None.
 
 ## Impact
 
-Builds on `add-matching`. Depends on choice C3 in [the product spec](../../../docs/product-spec.md).
+Builds on `add-matching`. Depends on choice C3 in [the product spec](../../../../docs/product-spec.md).

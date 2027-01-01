@@ -31,6 +31,7 @@ export function buildView(
   }
 
   const partner = people.find((p) => p.id !== me.id)
+  const chosen = store.superYes(me.id)
   const dealt = ['swiping', 'no_match', 'list'].includes(session.phase)
   const latest = dealt ? store.latestBatch(session.id) : null
   const votes = latest ? store.votes(latest.id) : []
@@ -49,7 +50,7 @@ export function buildView(
       picksDone: me.picksDone,
       nextReady: me.nextReady,
       picks: store.picks(me.id),
-      superYes: null,
+      superYes: chosen && { movieId: chosen.movieId, title: chosen.title },
     },
     partner: partner
       ? {

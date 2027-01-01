@@ -16,14 +16,30 @@ export interface ResultEntry {
   isNew: boolean
 }
 
+/** Both Super Yes, then a Super Yes and a yes, then both yes, then a Super Yes against a no. */
+function rank(superBy: number, yeses: number): number {
+  if (superBy === 2) return 0
+  if (yeses === 2) return superBy === 1 ? 1 : 2
+  return 3
+}
+
 /** The shared list, in order. Empty while nothing has had a yes from both. */
 export function results(batches: readonly SentBatch[]): ResultEntry[] {
-  return batches.flatMap((batch) =>
+  let shared = false
+  const found = batches.flatMap((batch) =>
     batch.movies.flatMap((movie, position) => {
-      const yeses = batch.votes.filter((v) => v.position === position && v.answer !== 'no')
-      return yeses.length === 2 ? [{ movie, superBy: [], isNew: false }] : []
+      const votes = batch.votes.filter((v) => v.position === position)
+      const yeses = votes.filter((v) => v.answer !== 'no').length
+      const superBy = votes.filter((v) => v.answer === 'super').map((v) => v.participantId)
+      if (yeses === 2) shared = true
+      else if (superBy.length === 0) return []
+      return [{ entry: { movie, superBy, isNew: false }, rank: rank(superBy.length, yeses) }]
     }),
   )
+  // A Super Yes the other said no to is listed, but cannot make a list by itself.
+  if (!shared) return []
+  // The sort keeps movies of one kind in the order they were shown.
+  return found.sort((a, b) => a.rank - b.rank).map((f) => f.entry)
 }
 
 /** The batches of a session that both have sent. */

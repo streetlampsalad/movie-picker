@@ -57,8 +57,17 @@ function answered(
   const next = nextUnanswered(batch)
   // An answer goes on the next movie. Undo takes back the latest one.
   if (position !== (answer ? next : next - 1)) return session
+  const movie = batch.movies[position]
+  // There is one Super Yes. Undoing the answer that used it gives it back.
+  let { superYes } = session.me
+  if (answer === 'super') {
+    if (superYes || !movie) return session
+    superYes = { movieId: movie.movieId, title: movie.title }
+  } else if (batch.answers[position] === 'super') {
+    superYes = null
+  }
   const answers = batch.answers.map((old, i) => (i === position ? answer : old))
-  return { ...session, batch: { ...batch, answers } }
+  return { ...session, me: { ...session.me, superYes }, batch: { ...batch, answers } }
 }
 
 /** Whether this person may be changing their picks: before the first batch, and between batches. */
