@@ -11,6 +11,8 @@ export type ActionBody =
   | { type: 'answer'; batch: number; position: number; answer: 'yes' | 'no' }
   | { type: 'undo'; batch: number; position: number }
   | { type: 'send'; batch: number }
+  // Ready for another batch after one with no shared yes.
+  | { type: 'nextBatch'; batch: number }
   | { type: 'retry' }
 
 /** `seq` rises with every action a phone creates, so that each is handled once. */

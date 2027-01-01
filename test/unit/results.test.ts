@@ -1,0 +1,45 @@
+// What a session's sent batches add up to.
+import { describe, expect, test } from 'vitest'
+import { results, type SentBatch } from '../../src/server/game/results.ts'
+import type { Answer } from '../../src/shared/card.ts'
+
+const card = (movieId: number) => ({
+  movieId,
+  title: `Movie ${String(movieId)}`,
+  genres: [],
+  overview: 'A story.',
+})
+
+/** A batch from each person's answers, in order. */
+function batch(number: number, alex: Answer[], sam: Answer[]): SentBatch {
+  const votes = (participantId: string, answers: Answer[]) =>
+    answers.map((answer, position) => ({ participantId, position, answer }))
+  return {
+    number,
+    movies: alex.map((_, i) => ({ card: card(number * 100 + i), addedBy: [] })),
+    votes: [...votes('alex', alex), ...votes('sam', sam)],
+  }
+}
+
+const listed = (batches: SentBatch[]) => results(batches).map((e) => e.movie.card.movieId)
+
+describe('results', () => {
+  test('results: One match', () => {
+    const batches = [batch(1, ['yes', 'yes', 'no', 'no'], ['yes', 'no', 'yes', 'no'])]
+    expect(listed(batches)).toEqual([100])
+  })
+
+  test('lists nothing when nobody agrees', () => {
+    expect(listed([batch(1, ['yes', 'no'], ['no', 'yes'])])).toEqual([])
+    expect(listed([])).toEqual([])
+  })
+
+  test('counts a Super Yes as a yes', () => {
+    expect(listed([batch(1, ['super', 'no'], ['yes', 'no'])])).toEqual([100])
+  })
+
+  test('keeps the shared yeses of every batch, in the order they were shown', () => {
+    const batches = [batch(1, ['no', 'yes'], ['no', 'yes']), batch(2, ['yes'], ['yes'])]
+    expect(listed(batches)).toEqual([101, 200])
+  })
+})

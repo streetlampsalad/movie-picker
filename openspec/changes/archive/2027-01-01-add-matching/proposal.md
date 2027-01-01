@@ -20,4 +20,4 @@ None.
 
 ## Impact
 
-Builds on `add-swiping`. Depends on choices C1 and C11 in [the product spec](../../../docs/product-spec.md).
+Builds on `add-swiping`. Depends on choices C1 and C11 in [the product spec](../../../../docs/product-spec.md).

@@ -76,7 +76,7 @@ From the [`picking` spec](../openspec/specs/picking/spec.md).
 
 ### deck (P3)
 
-From [`add-swiping`](../openspec/changes/add-swiping/specs/deck/spec.md).
+From the [`deck` spec](../openspec/specs/deck/spec.md).
 
 | Scenario | Level | What the test does |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ From [`add-swiping`](../openspec/changes/add-swiping/specs/deck/spec.md).
 
 ### swiping (P3)
 
-From [`add-swiping`](../openspec/changes/add-swiping/specs/swiping/spec.md).
+From the [`swiping` spec](../openspec/specs/swiping/spec.md).
 
 | Scenario | Level | What the test does |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ From [`add-swiping`](../openspec/changes/add-swiping/specs/swiping/spec.md).
 
 ### movie-service (P3)
 
-From [`add-swiping`](../openspec/changes/add-swiping/specs/movie-service/spec.md).
+From the [`movie-service` spec](../openspec/specs/movie-service/spec.md).
 
 | Scenario | Level | What the test does |
 | --- | --- | --- |
@@ -133,7 +133,7 @@ From [`add-swiping`](../openspec/changes/add-swiping/specs/movie-service/spec.md
 
 ### results (P4)
 
-From [`add-matching`](../openspec/changes/add-matching/specs/results/spec.md).
+From the [`results` spec](../openspec/specs/results/spec.md).
 
 | Scenario | Level | What the test does |
 | --- | --- | --- |

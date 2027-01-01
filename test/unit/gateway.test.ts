@@ -128,6 +128,15 @@ describe('tmdb', () => {
     expect(sent).toHaveLength(count + 1)
   })
 
+  test('movie-service: No wait time given', async () => {
+    const { sent, pass, get, watch } = setup(429)
+    watch(get('/movie/1'))
+    await pass(20_000)
+    const gaps = sent.slice(1).map((request, i) => request.at - (sent[i]?.at ?? 0))
+    expect(gaps.length).toBeGreaterThanOrEqual(4)
+    for (let i = 1; i < 4; i++) expect(gaps[i]).toBeGreaterThan(gaps[i - 1] ?? 0)
+  })
+
   test('tmdb: One burst, one step', async () => {
     const { sent, pass, get, watch } = setup()
     for (let i = 0; i < 4; i++) watch(get(`/movie/${String(i)}`))

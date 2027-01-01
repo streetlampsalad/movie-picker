@@ -5,7 +5,16 @@ import type { Answer } from './card.ts'
 import type { Batch, SessionView, View } from './view.ts'
 
 export type ScreenName =
-  'start' | 'lobby' | 'picking' | 'waitingPicks' | 'preparing' | 'swiping' | 'send' | 'waitingBatch'
+  | 'start'
+  | 'lobby'
+  | 'picking'
+  | 'waitingPicks'
+  | 'preparing'
+  | 'swiping'
+  | 'send'
+  | 'waitingBatch'
+  | 'noMatch'
+  | 'list'
 
 export function screenFor(view: View): ScreenName {
   const session = view.session
@@ -19,7 +28,11 @@ export function screenFor(view: View): ScreenName {
       if (!session.batch) return 'preparing'
       if (session.batch.sent) return 'waitingBatch'
       return nextUnanswered(session.batch) < session.batch.movies.length ? 'swiping' : 'send'
-    default:
+    case 'no_match':
+      return session.me.picksDone ? 'noMatch' : 'picking'
+    case 'list':
+      return 'list'
+    case 'preparing':
       return 'preparing'
   }
 }
@@ -48,9 +61,14 @@ function answered(
   return { ...session, batch: { ...batch, answers } }
 }
 
+/** Whether this person may be changing their picks: before the first batch, and between batches. */
+function mayPick(session: SessionView): boolean {
+  return session.phase === 'picking' || session.phase === 'no_match'
+}
+
 /** Whether this person's picks may change now. */
 function choosing(session: SessionView): boolean {
-  return session.phase === 'picking' && !session.me.picksDone
+  return mayPick(session) && !session.me.picksDone
 }
 
 const withMe = (session: SessionView, me: Partial<SessionView['me']>): SessionView => ({
@@ -76,9 +94,16 @@ function apply(session: SessionView, action: Action): SessionView {
         ? withMe(session, { picks: { genres: action.genres, themes: action.themes } })
         : session
     case 'donePicking':
-      return session.phase === 'picking' ? withMe(session, { picksDone: true }) : session
+      // Between batches this also says they are ready for the next one.
+      return choosing(session)
+        ? withMe(session, { picksDone: true, nextReady: session.phase === 'no_match' })
+        : session
     case 'editPicks':
-      return session.phase === 'picking' ? withMe(session, { picksDone: false }) : session
+      return mayPick(session) ? withMe(session, { picksDone: false, nextReady: false }) : session
+    case 'nextBatch':
+      return session.phase === 'no_match' && session.me.picksDone
+        ? withMe(session, { nextReady: true })
+        : session
     case 'answer':
       return answered(session, action.batch, action.position, action.answer)
     case 'undo':

@@ -7,6 +7,7 @@ import type { Clock } from '../clock.ts'
 import type { BatchCard } from '../deck/builder.ts'
 import type { EndedReason, ParticipantRow, SessionRow, Store } from '../store/store.ts'
 import type { PreparingStatus } from './preparer.ts'
+import { results, sentBatches } from './results.ts'
 import { buildView } from './views.ts'
 
 export const IDLE_LIMIT_MS = 12 * 60 * 60 * 1000
@@ -114,6 +115,15 @@ export function createGame({ store, clock, preparing, retry, fixedSeed }: GameDe
     })
   }
 
+  /** Both are ready for another batch. */
+  function prepare(sessionId: string) {
+    store.updateSession(sessionId, { phase: 'preparing', noMoreMovies: false })
+  }
+
+  /** Picks can be changed before the first batch, and between batches. */
+  const choosing = (session: SessionRow) =>
+    session.phase === 'picking' || session.phase === 'no_match'
+
   /** What one action does. An action whose effect already holds changes nothing and is accepted. */
   function apply(
     session: SessionRow,
@@ -132,24 +142,36 @@ export function createGame({ store, clock, preparing, retry, fixedSeed }: GameDe
         store.updateSession(session.id, { phase: 'picking' })
         return
       case 'setPicks':
-        if (session.phase !== 'picking' || me.picksDone) throw new Refused('not_picking')
+        if (!choosing(session) || me.picksDone) throw new Refused('not_picking')
         store.setPicks(me.id, { genres: action.genres, themes: action.themes })
         return
       case 'donePicking': {
         if (me.picksDone) return
-        if (session.phase !== 'picking') throw new Refused('not_picking')
+        if (!choosing(session)) throw new Refused('not_picking')
         const picks = store.picks(me.id)
         if (picks.genres.length + picks.themes.length === 0) throw new Refused('nothing_picked')
-        store.updateParticipant(me.id, { picksDone: true })
-        if (people.some((p) => p.id !== me.id && p.picksDone)) {
-          store.updateSession(session.id, { phase: 'preparing', noMoreMovies: false })
-        }
+        // Between batches, finishing changed picks also means ready for the next one.
+        const between = session.phase === 'no_match'
+        store.updateParticipant(me.id, { picksDone: true, nextReady: between })
+        const other = people.find((p) => p.id !== me.id)
+        if (other && (between ? other.nextReady : other.picksDone)) prepare(session.id)
         return
       }
       case 'editPicks':
-        if (session.phase !== 'picking') throw new Refused('not_picking')
-        store.updateParticipant(me.id, { picksDone: false })
+        if (!choosing(session)) throw new Refused('not_picking')
+        store.updateParticipant(me.id, { picksDone: false, nextReady: false })
         return
+      case 'nextBatch': {
+        const latest = store.latestBatch(session.id)
+        if (latest?.number !== action.batch) throw new Refused('not_this_batch')
+        // The other phone's tap has already started it.
+        if (session.phase === 'preparing') return
+        if (session.phase !== 'no_match') throw new Refused('not_between_batches')
+        if (!me.picksDone) throw new Refused('still_picking')
+        store.updateParticipant(me.id, { nextReady: true })
+        if (people.some((p) => p.id !== me.id && p.nextReady)) prepare(session.id)
+        return
+      }
       case 'retry':
         if (session.phase !== 'preparing') return
         retry(session.id)
@@ -160,6 +182,15 @@ export function createGame({ store, clock, preparing, retry, fixedSeed }: GameDe
         swipe(session, me, action)
         return
     }
+  }
+
+  /** Both have sent: on to the list, or to the choice of what next. */
+  function finishBatch(sessionId: string) {
+    const found = results(sentBatches(store, sessionId)).length > 0
+    for (const person of store.participants(sessionId)) {
+      store.updateParticipant(person.id, { nextReady: false })
+    }
+    store.updateSession(sessionId, { phase: found ? 'list' : 'no_match' })
   }
 
   function swipe(
@@ -176,6 +207,7 @@ export function createGame({ store, clock, preparing, retry, fixedSeed }: GameDe
       if (hasSent) return
       if (mine.length < batch.movies.length) throw new Refused('not_finished')
       store.markSent(batch.id, me.id)
+      if (store.sentBy(batch.id).length === 2) finishBatch(session.id)
       return
     }
     if (hasSent) throw new Refused('already_sent')
