@@ -295,9 +295,10 @@ describe('movie-service', () => {
   })
 
   test('movie-service: Tapping try again repeatedly', async () => {
-    tmdb.addFault({ path: '/3/', delayMs: 200 })
+    // Slow enough that the first two searches are still out while the button is tapped.
+    tmdb.addFault({ path: '/3/', delayMs: 2000 })
     await pick()
-    await pause()
+    await expect.poll(calls).toHaveLength(2)
     const sent = calls().length
     for (let i = 0; i < 5; i++) expect((await alex.act({ type: 'retry' })).status).toBe(200)
     await pause()
