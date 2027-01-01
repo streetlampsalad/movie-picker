@@ -2,6 +2,7 @@
 // with no await in it, and views are published only after it commits.
 import { randomInt, randomUUID } from 'node:crypto'
 import type { Action } from '../../shared/actions.ts'
+import { withMovie } from '../../shared/screens.ts'
 import type { View } from '../../shared/view.ts'
 import type { Clock } from '../clock.ts'
 import type { BatchCard } from '../deck/builder.ts'
@@ -145,11 +146,21 @@ export function createGame({ store, clock, preparing, retry, fixedSeed }: GameDe
         if (!choosing(session) || me.picksDone) throw new Refused('not_picking')
         store.setPicks(me.id, { genres: action.genres, themes: action.themes })
         return
+      case 'setMovie': {
+        if (!choosing(session) || me.picksDone) throw new Refused('not_picking')
+        const added = store.added(me.id)
+        const next = withMovie(added, action)
+        // Nothing changed, and not because it already held: there is no room to want another.
+        if (next === added && action.tag !== null) throw new Refused('want_limit')
+        store.setAdded(me.id, next)
+        return
+      }
       case 'donePicking': {
         if (me.picksDone) return
         if (!choosing(session)) throw new Refused('not_picking')
         const picks = store.picks(me.id)
-        if (picks.genres.length + picks.themes.length === 0) throw new Refused('nothing_picked')
+        const chosen = picks.genres.length + picks.themes.length + store.added(me.id).length
+        if (chosen === 0) throw new Refused('nothing_picked')
         // Between batches, finishing changed picks also means ready for the next one.
         const between = session.phase === 'no_match'
         store.updateParticipant(me.id, { picksDone: true, nextReady: between })
@@ -252,9 +263,18 @@ export function createGame({ store, clock, preparing, retry, fixedSeed }: GameDe
           store.updateSession(sessionId, { phase: 'picking', noMoreMovies: true })
           return true
         }
+        const wants = people.map((person) => ({
+          id: person.id,
+          movies: new Set(
+            store.added(person.id).flatMap((m) => (m.tag === 'want' ? [m.movieId] : [])),
+          ),
+        }))
         store.insertBatch(
           sessionId,
-          movies.map((card) => ({ card, addedBy: [] })),
+          movies.map((card) => ({
+            card,
+            addedBy: wants.flatMap((w) => (w.movies.has(card.movieId) ? [w.id] : [])),
+          })),
           clock.now(),
         )
         store.updateSession(sessionId, { phase: 'swiping' })

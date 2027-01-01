@@ -7,16 +7,19 @@ export function Choice<T extends string | number>({
   options,
   value,
   onChange,
+  hideLabel = false,
 }: {
   label: string
   options: readonly T[]
   value: T
   onChange: (value: T) => void
+  /** Where what is being chosen is clear from what is around it. The name is still read out. */
+  hideLabel?: boolean
 }) {
   const name = useId()
   return (
     <fieldset className={styles.choice}>
-      <legend>{label}</legend>
+      <legend className={hideLabel ? 'visually-hidden' : undefined}>{label}</legend>
       <div className={styles.row}>
         {options.map((option) => (
           <label key={option}>

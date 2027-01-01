@@ -2,7 +2,7 @@
 // the server, and does no input or output.
 import type { Action } from './actions.ts'
 import type { Answer } from './card.ts'
-import type { Batch, SessionView, View } from './view.ts'
+import { WANT_LIMIT, type AddedMovie, type Batch, type SessionView, type View } from './view.ts'
 
 export type ScreenName =
   | 'start'
@@ -90,6 +90,27 @@ export interface PendingAction {
   action: Action
 }
 
+/** The added movies with one added, retagged or removed. A sixth "want to watch" is not added. */
+export function withMovie(
+  added: AddedMovie[],
+  { movieId, title, year, posterPath, genreIds, tag }: Extract<Action, { type: 'setMovie' }>,
+): AddedMovie[] {
+  if (tag === null) return added.filter((m) => m.movieId !== movieId)
+  const others = added.filter((m) => m.movieId !== movieId && m.tag === 'want')
+  if (tag === 'want' && others.length >= WANT_LIMIT) return added
+  const entry: AddedMovie = {
+    movieId,
+    title,
+    ...(year !== undefined && { year }),
+    ...(posterPath !== undefined && { posterPath }),
+    genreIds,
+    tag,
+  }
+  return added.some((m) => m.movieId === movieId)
+    ? added.map((m) => (m.movieId === movieId ? entry : m))
+    : [...added, entry]
+}
+
 /** One action on the person's own side. One that no longer fits the view changes nothing. */
 function apply(session: SessionView, action: Action): SessionView {
   switch (action.type) {
@@ -101,6 +122,10 @@ function apply(session: SessionView, action: Action): SessionView {
     case 'setPicks':
       return choosing(session)
         ? withMe(session, { picks: { genres: action.genres, themes: action.themes } })
+        : session
+    case 'setMovie':
+      return choosing(session)
+        ? withMe(session, { added: withMovie(session.me.added, action) })
         : session
     case 'donePicking':
       // Between batches this also says they are ready for the next one.

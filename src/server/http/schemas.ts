@@ -15,6 +15,9 @@ const ids = (offered: readonly { id: number }[]) =>
     .max(offered.length)
     .refine((list) => new Set(list).size === list.length)
 
+/** A title, or the start of one. */
+export const searchQuery = z.string().trim().min(2).max(100)
+
 export const startBody = z.object({ name, replace: z.string().optional() })
 export const joinBody = z.object({ name })
 
@@ -22,6 +25,20 @@ export const actionBody: z.ZodType<Action> = z.discriminatedUnion('type', [
   z.object({ type: z.literal('setBatchSize'), seq, size: z.literal([10, 20]) }),
   z.object({ type: z.literal('start'), seq }),
   z.object({ type: z.literal('setPicks'), seq, genres: ids(GENRES), themes: ids(THEMES) }),
+  z.object({
+    type: z.literal('setMovie'),
+    seq,
+    tag: z.literal(['want', 'like']).nullable(),
+    movieId: z.int().positive(),
+    title: z.string().min(1).max(300),
+    year: z.int().min(1800).max(3000).optional(),
+    // It is put into an address, so it may only be a plain file name.
+    posterPath: z
+      .string()
+      .regex(/^\/[\w-]+\.\w+$/)
+      .optional(),
+    genreIds: z.array(z.int().positive()).max(30),
+  }),
   z.object({ type: z.literal('donePicking'), seq }),
   z.object({ type: z.literal('editPicks'), seq }),
   z.object({

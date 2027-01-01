@@ -29,6 +29,7 @@ const STORIES = [
   'match-list',
   'page-and-fields',
   'messages',
+  'movie-rows',
 ]
 
 const address = (story = '') => `http://${HOST}:${String(server.port)}/gallery.html#${story}`

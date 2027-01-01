@@ -11,7 +11,7 @@ export interface Poster {
 /** How wide a card's poster is drawn, so that the browser picks the same file each time. */
 export const CARD_SIZES = '(max-width: 500px) 90vw, 400px'
 
-const SIZES = { card: 'w500', tile: 'w342' } as const
+const SIZES = { card: 'w500', tile: 'w342', thumb: 'w185' } as const
 
 /** A TMDB poster for a large card or a tile in the list. Both phones sample the same small copy. */
 export function tmdbPoster(

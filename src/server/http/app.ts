@@ -14,7 +14,7 @@ import { createGateway, TmdbError, type GatewayOptions } from '../tmdb/gateway.t
 import { createMovies } from '../tmdb/movies.ts'
 import { device, type DeviceEnv } from './device.ts'
 import { viewStream } from './events.ts'
-import { actionBody, joinBody, startBody } from './schemas.ts'
+import { actionBody, joinBody, searchQuery, startBody } from './schemas.ts'
 
 export interface AppDeps {
   store: Store
@@ -121,6 +121,36 @@ export function createApp({ store, clock, webRoot, config, tmdb, notices, fixedS
     return answer(c, game.act(c.get('device'), c.req.param('id'), action))
   })
 
+  /** Answers with why TMDB could not serve a request someone is waiting for. */
+  const tmdbFailed = (c: Context, error: unknown) => {
+    if (!(error instanceof TmdbError)) throw error
+    if (error.kind === 'not_found') return c.json({ error: 'not_found' }, 404)
+    return c.json({ error: error.kind, retryAfterMs: error.retryAfterMs }, 503)
+  }
+
+  app.get('/api/search', async (c) => {
+    if (!game.isParticipant(c.get('device'))) return c.json({ error: 'not_joined' }, 409)
+    const query = searchQuery.safeParse(c.req.query('q'))
+    if (!query.success) return badRequest(c)
+    try {
+      const found = await movies.search(query.data)
+      return c.json({
+        results: found.map((movie) => {
+          const year = Number(movie.releaseDate.slice(0, 4))
+          return {
+            movieId: movie.id,
+            title: movie.title,
+            ...(year && { year }),
+            ...(movie.posterPath && { posterPath: movie.posterPath }),
+            genreIds: movie.genreIds,
+          }
+        }),
+      })
+    } catch (error) {
+      return tmdbFailed(c, error)
+    }
+  })
+
   app.get('/api/movies/:id', async (c) => {
     if (!game.isParticipant(c.get('device'))) return c.json({ error: 'not_joined' }, 409)
     const id = Number(c.req.param('id'))
@@ -128,9 +158,7 @@ export function createApp({ store, clock, webRoot, config, tmdb, notices, fixedS
     try {
       return c.json(await movies.extras(id, 'interactive'))
     } catch (error) {
-      if (!(error instanceof TmdbError)) throw error
-      if (error.kind === 'not_found') return c.json({ error: 'not_found' }, 404)
-      return c.json({ error: error.kind, retryAfterMs: error.retryAfterMs }, 503)
+      return tmdbFailed(c, error)
     }
   })
 

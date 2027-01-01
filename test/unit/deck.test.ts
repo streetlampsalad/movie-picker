@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'vitest'
+import { createDeck } from '../../src/server/deck/builder.ts'
 import { composeBatch, meetsFloor, type Candidate } from '../../src/server/deck/compose.ts'
 import { seededRandom } from '../../src/server/deck/random.ts'
 import type { Listed } from '../../src/server/tmdb/movies.ts'
+import { memoryMovies } from '../support/memory-movies.ts'
+import type { FakeMovie } from '../support/movies.ts'
 
 const NOW = Date.UTC(2027, 0, 1)
 
@@ -82,5 +85,122 @@ describe('deck', () => {
     expect(meetsFloor({ ...good, overview: '' }, NOW)).toBe(false)
     expect(meetsFloor({ ...good, releaseDate: '' }, NOW)).toBe(false)
     expect(meetsFloor({ ...good, adult: true }, NOW)).toBe(false)
+  })
+})
+
+const made = (id: number, over: Partial<FakeMovie> = {}): FakeMovie => ({
+  id,
+  title: `Movie ${String(id)}`,
+  overview: 'A story.',
+  genre_ids: [18],
+  keyword_ids: [],
+  release_date: '2015-06-01',
+  vote_average: 7,
+  vote_count: 1000,
+  popularity: 1,
+  runtime: 100,
+  certification: '',
+  poster_path: `/poster-${String(id)}.jpg`,
+  adult: false,
+  ...over,
+})
+const many = (from: number, count: number, over: Partial<FakeMovie>) =>
+  Array.from({ length: count }, (_, i) => made(from + i, over))
+
+const COMEDY = 35
+const THRILLER = 53
+const HEIST = 10051
+
+/** Comedies, thrillers, heist films and dramas, with one movie of each for tests to add. */
+const SHELF = [
+  ...many(100, 20, { genre_ids: [COMEDY] }),
+  ...many(200, 20, { genre_ids: [THRILLER] }),
+  ...many(300, 4, { genre_ids: [99], keyword_ids: [HEIST] }),
+  ...many(400, 4, { genre_ids: [37] }),
+  ...many(500, 10, { genre_ids: [COMEDY] }),
+]
+const HEIST_THRILLER = 900
+const RECOMMENDED = 400
+const shelf = [...SHELF, made(HEIST_THRILLER, { genre_ids: [THRILLER], keyword_ids: [HEIST] })]
+
+type Tag = 'want' | 'like'
+const taste = (genres: number[] = [], ...added: [number, Tag][]) => ({
+  genres,
+  themes: [],
+  added: added.map(([movieId, tag]) => ({ movieId, tag })),
+})
+
+async function deal(
+  a: ReturnType<typeof taste>,
+  b: ReturnType<typeof taste>,
+  { movies = shelf, shown = new Set<number>(), size = 10 } = {},
+) {
+  const deck = createDeck(memoryMovies(movies, { [HEIST_THRILLER]: [RECOMMENDED] }))
+  const batch = await deck.build({
+    people: [a, b],
+    size,
+    shown,
+    seed: 1,
+    batchNumber: shown.size ? 2 : 1,
+    now: NOW,
+    signal: new AbortController().signal,
+  })
+  return batch.map((card) => card.movieId)
+}
+
+describe('movie-search', () => {
+  test('movie-search: Picking by movie alone', async () => {
+    const ids = await deal(taste([], [HEIST_THRILLER, 'like']), taste([COMEDY]), { size: 20 })
+    // Its genre, its theme and what TMDB recommends from it.
+    expect(ids.some((id) => id >= 200 && id < 300)).toBe(true)
+    expect(ids.some((id) => id >= 300 && id < 400)).toBe(true)
+    expect(ids).toContain(RECOMMENDED)
+  })
+
+  test('movie-search: Both add the same movie', async () => {
+    const ids = await deal(taste([COMEDY], [200, 'want']), taste([COMEDY], [200, 'want']))
+    expect(ids.filter((id) => id === 200)).toHaveLength(1)
+    expect(ids).toHaveLength(10)
+  })
+
+  test('movie-search: Five each', async () => {
+    const wants = (from: number) => [0, 1, 2, 3, 4].map((i): [number, Tag] => [from + i, 'want'])
+    const a = taste([COMEDY], ...wants(200))
+    const b = taste([COMEDY], ...wants(300).slice(0, 4), [400, 'want'])
+    const wanted = [...a.added, ...b.added].map((m) => m.movieId)
+    const first = await deal(a, b)
+    expect([...first].sort()).toEqual([...wanted].sort())
+    const second = await deal(a, b, { shown: new Set(first) })
+    expect(second).toHaveLength(10)
+    expect(second.filter((id) => wanted.includes(id))).toEqual([])
+  })
+
+  test('movie-search: Little known movie', async () => {
+    const odd = made(901, { vote_count: 50, poster_path: null, genre_ids: [99] })
+    const ids = await deal(taste([COMEDY], [901, 'want']), taste([THRILLER]), {
+      movies: [...shelf, odd],
+    })
+    expect(ids).toContain(901)
+  })
+
+  test('movie-search: Only used as an example', async () => {
+    for (let round = 0; round < 3; round++) {
+      const ids = await deal(taste([THRILLER], [200, 'like']), taste([THRILLER]), { size: 20 })
+      expect(ids).not.toContain(200)
+      expect(ids).toHaveLength(20)
+    }
+  })
+
+  test('movie-search: The other person wants it', async () => {
+    const ids = await deal(taste([COMEDY], [200, 'like']), taste([COMEDY], [200, 'want']))
+    expect(ids).toContain(200)
+  })
+
+  test('never adds an adult title, however it was asked for', async () => {
+    const adult = made(902, { adult: true })
+    const ids = await deal(taste([COMEDY], [902, 'want']), taste([COMEDY]), {
+      movies: [...shelf, adult],
+    })
+    expect(ids).not.toContain(902)
   })
 })
