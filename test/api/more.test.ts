@@ -3,7 +3,16 @@ import { DatabaseSync } from 'node:sqlite'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  onTestFinished,
+  test,
+} from 'vitest'
 import type { View } from '../../src/shared/view.ts'
 import { answerAndSend, COMEDY, pick, swiping, until } from '../support/api-night.ts'
 import { startFakeTmdb, type FakeTmdb } from '../support/fake-tmdb.ts'
@@ -102,6 +111,7 @@ describe('more-batches', () => {
   test('more-batches: Deck runs out', async () => {
     const few = MOVIES.filter((m) => m.genre_ids.includes(COMEDY)).slice(0, 10)
     const small = await startFakeTmdb({ movies: few })
+    onTestFinished(() => small.close())
     server.close()
     server = createTestServer({ tmdb: small.apiBase })
     alex = await server.phone('Alex')
@@ -114,7 +124,6 @@ describe('more-batches', () => {
     const view = await until(alex, (v) => v.session?.phase !== 'preparing')
     expect(view.session).toMatchObject({ phase: 'list', noMoreMovies: true })
     expect(view.session?.list?.entries).toHaveLength(1)
-    await small.close()
   })
 
   test('refuses to find more before there is a list', async () => {
@@ -145,6 +154,9 @@ describe('movie-service', () => {
 
 test('opens a database made before finding more was possible', async () => {
   const folder = mkdtempSync(join(tmpdir(), 'movie-picker-old-'))
+  onTestFinished(() => {
+    rmSync(folder, { recursive: true, force: true })
+  })
   const path = join(folder, 'movie-picker.db')
   const old = createTestServer({ database: path, tmdb: tmdb.apiBase })
   old.close()
@@ -158,5 +170,4 @@ test('opens a database made before finding more was possible', async () => {
   sam = await server.phone('Sam')
   await toList()
   expect((await ask(alex)).status).toBe(200)
-  rmSync(folder, { recursive: true, force: true })
 })
