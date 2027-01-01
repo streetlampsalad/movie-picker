@@ -4,7 +4,9 @@
 set -euo pipefail
 
 REPO=streetlampsalad/movie-picker
-REQUIRED=(docs workflows secrets claude-review codeql spec static unit browser build)
+# `codeql` is the job that runs the scan. `CodeQL` is GitHub's verdict on the alerts it found. The
+# "Protect main" ruleset requires neither, so this script is what stops a merge on them.
+REQUIRED=(docs workflows secrets claude-review codeql CodeQL spec static unit browser build)
 
 pr=${1:?usage: scripts/merge.sh <pull request number>}
 fail() {
@@ -23,6 +25,10 @@ behind=$(gh api "repos/$REPO/compare/main...$sha" --jq .behind_by)
 
 runs=$(gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" \
   --jq '.check_runs[] | "\(.name) \(.status) \(.conclusion)"')
+# Shows what CodeQL said, as a pass can still come with minor alerts.
+gh api "repos/$REPO/commits/$sha/check-runs?per_page=100" \
+  --jq '.check_runs[] | select(.name == "CodeQL") | "CodeQL: \(.output.title) \(.html_url)"'
+
 for name in "${REQUIRED[@]}"; do
   found=$(grep -E "^$name " <<<"$runs" || true)
   [[ -n $found ]] || fail "the $name check has not run on $sha"
