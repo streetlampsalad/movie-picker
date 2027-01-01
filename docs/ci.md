@@ -1,6 +1,6 @@
 # Continuous integration
 
-Every pull request runs nine checks. A pull request is ready to merge when all nine pass.
+Every pull request runs ten checks. A pull request is ready to merge when all ten pass.
 
 | Check | What it does | Run it locally |
 | --- | --- | --- |
@@ -8,17 +8,18 @@ Every pull request runs nine checks. A pull request is ready to merge when all n
 | `workflows` | Lints the GitHub Actions files | `scripts/check.sh workflows` |
 | `secrets` | Scans the git history for committed secrets | `scripts/check.sh secrets` |
 | `claude-review` | Claude Code reviews the diff and fails on a blocking finding | Runs in GitHub only |
+| `codeql` | GitHub's code scanner reads the code and the workflows. The ruleset blocks on high severity security alerts and on errors | Runs in GitHub only |
 | `spec` | Validates the OpenSpec files and finds a test for every built scenario | `scripts/check.sh spec` |
 | `static` | Checks formatting, lint, types and raw colours | `scripts/check.sh static` |
-| `unit` | Runs the unit and API tests with no network, failing on a skipped test | `scripts/check.sh unit` |
+| `unit` | Runs the unit and API tests with no network, failing on a skipped test or under 80% line coverage of `src/server/` and `src/shared/` | `scripts/check.sh unit` |
 | `browser` | Runs two-phone browser tests, an accessibility scan and screenshots | `scripts/check.sh browser` |
 | `build` | Builds the image, checks the JavaScript budget, starts it and waits for its health check | `scripts/check.sh build` |
 
-All but `claude-review` run in Docker, with the same pinned images locally and in CI. `scripts/check.sh` with no argument runs all eight. A failed `browser` job uploads its screenshots and diffs as an artifact.
+All but `claude-review` and `codeql` run in Docker, with the same pinned images locally and in CI. `scripts/check.sh` with no argument runs all eight of those. A failed `browser` job uploads its screenshots and diffs as an artifact.
 
 ## Waiting for results
 
-Wait for these nine check runs by name, as `scripts/merge.sh` does. Other apps installed on the repository add check suites that can stay queued, so do not wait for every suite.
+Wait for these ten check runs by name, as `scripts/merge.sh` does. Other apps installed on the repository add check suites that can stay queued, so do not wait for every suite.
 
 ## Claude review setup
 

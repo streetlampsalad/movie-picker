@@ -3,5 +3,6 @@
 docs/
 dist/
 test-results/
+coverage/
 package-lock.json
 .markdownlint-cli2.jsonc
