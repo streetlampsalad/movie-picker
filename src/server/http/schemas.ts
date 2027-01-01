@@ -6,6 +6,8 @@ import { NAME_LENGTH } from '../../shared/view.ts'
 
 const name = z.string().trim().min(1).max(NAME_LENGTH)
 const seq = z.int().positive()
+const batch = z.int().positive()
+const position = z.int().min(0)
 /** A set of the ids the app offers, each at most once. */
 const ids = (offered: readonly { id: number }[]) =>
   z
@@ -22,4 +24,14 @@ export const actionBody: z.ZodType<Action> = z.discriminatedUnion('type', [
   z.object({ type: z.literal('setPicks'), seq, genres: ids(GENRES), themes: ids(THEMES) }),
   z.object({ type: z.literal('donePicking'), seq }),
   z.object({ type: z.literal('editPicks'), seq }),
+  z.object({
+    type: z.literal('answer'),
+    seq,
+    batch,
+    position,
+    answer: z.literal(['yes', 'no']),
+  }),
+  z.object({ type: z.literal('undo'), seq, batch, position }),
+  z.object({ type: z.literal('send'), seq, batch }),
+  z.object({ type: z.literal('retry'), seq }),
 ])

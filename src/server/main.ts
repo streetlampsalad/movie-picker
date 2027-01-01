@@ -13,6 +13,9 @@ const { app, close } = createApp({
   store,
   clock: systemClock,
   webRoot: resolve(import.meta.dirname, '../../dist/web'),
+  tmdb: config.tmdb,
+  notices: config.notices,
+  fixedSeed: config.fixedSeed,
   config: {
     imageBase: config.imageBase,
     ...(config.publicUrl && { publicUrl: config.publicUrl }),

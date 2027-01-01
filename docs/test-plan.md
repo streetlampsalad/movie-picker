@@ -28,7 +28,7 @@ No test uses the network or a TMDB token. A manual live check, `capture.py` from
 
 ### session (P1)
 
-From [`add-sessions`](../openspec/changes/add-sessions/specs/session/spec.md).
+From the [`session` spec](../openspec/specs/session/spec.md).
 
 | Scenario | Level | What the test does |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ From [`add-sessions`](../openspec/changes/add-sessions/specs/session/spec.md).
 
 ### app (P1)
 
-From [`add-sessions`](../openspec/changes/add-sessions/specs/app/spec.md).
+From the [`app` spec](../openspec/specs/app/spec.md).
 
 | Scenario | Level | What the test does |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ From [`add-sessions`](../openspec/changes/add-sessions/specs/app/spec.md).
 
 ### picking (P2)
 
-From [`add-genre-picking`](../openspec/changes/add-genre-picking/specs/picking/spec.md).
+From the [`picking` spec](../openspec/specs/picking/spec.md).
 
 | Scenario | Level | What the test does |
 | --- | --- | --- |
@@ -97,6 +97,8 @@ From [`add-swiping`](../openspec/changes/add-swiping/specs/swiping/spec.md).
 | --- | --- | --- |
 | Long description | browser | Longest fixture overview; poster box fully in view; "More" shown |
 | Missing fact | browser | Fixture with no rating |
+| Fast swiping never waits for a poster | browser | All ten asked for before the first card; then stop the fake TMDB and check each next card has its picture |
+| A poster that is slow to load | browser | Hold one poster request; the first card appears after the wait |
 | Swipe right | browser, manual | Pointer drag of half the width |
 | Swipe left | browser, manual | Pointer drag of half the width |
 | Short drag | browser | Slow drag of a tenth |

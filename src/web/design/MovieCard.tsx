@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import type { Card } from '../../shared/card.ts'
 import { cardFacts } from './labels.ts'
 import styles from './MovieCard.module.css'
-import type { Poster } from './poster.ts'
+import { CARD_SIZES, type Poster } from './poster.ts'
 import { PosterImage } from './PosterImage.tsx'
 
 /** The card to decide on: mostly poster, with no text over it. */
@@ -25,7 +25,7 @@ export function MovieCard({
         <PosterImage
           poster={poster}
           title={card.title}
-          sizes="(max-width: 500px) 90vw, 400px"
+          sizes={CARD_SIZES}
           className={styles.poster}
         >
           {stamps}

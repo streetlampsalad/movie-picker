@@ -5,8 +5,7 @@ import { Choice } from '../design/Choice.tsx'
 import { Page } from '../design/Page.tsx'
 import { QrCode } from '../design/QrCode.tsx'
 import { Screen } from '../design/Screen.tsx'
-import { TopBar } from '../design/TopBar.tsx'
-import { SessionMenu } from './SessionMenu.tsx'
+import { SessionBar } from './SessionBar.tsx'
 import styles from './screens.module.css'
 
 export function LobbyScreen({ session }: { session: SessionView }) {
@@ -17,11 +16,7 @@ export function LobbyScreen({ session }: { session: SessionView }) {
     <Screen>
       <Page
         heading="Who’s in"
-        top={
-          <TopBar>
-            <SessionMenu sessionId={session.id} />
-          </TopBar>
-        }
+        top={<SessionBar sessionId={session.id} />}
         footer={
           <Button
             variant="primary"

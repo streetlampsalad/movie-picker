@@ -24,6 +24,22 @@ The card also shows year, runtime, Australian rating and genres (a small default
 - **WHEN** a movie has no Australian rating
 - **THEN** no rating or placeholder is shown for it
 
+### Requirement: The whole batch is ready before swiping
+
+The system SHALL load every poster of a batch before showing its first card, so that moving to the next movie never waits for a picture. One that has not arrived after 8 seconds SHALL NOT hold the batch back any longer.
+
+Source: Jack's request. The 8 seconds is a small default.
+
+#### Scenario: Fast swiping never waits for a poster
+
+- **WHEN** a person answers a batch as fast as they can tap
+- **THEN** each movie's poster is there as soon as its card is
+
+#### Scenario: A poster that is slow to load
+
+- **WHEN** one poster in a batch does not arrive
+- **THEN** the first card is shown after 8 seconds, and that poster carries on loading
+
 ### Requirement: Swipe right for yes, left for no
 
 A sideways drag SHALL move the card with the finger and label it Yes or No, recording the answer only if released far enough or flicked.

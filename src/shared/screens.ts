@@ -1,9 +1,11 @@
 // Which screen a view shows, and how a phone's unsent actions are drawn on it. Used by the phone and
 // the server, and does no input or output.
 import type { Action } from './actions.ts'
-import type { SessionView, View } from './view.ts'
+import type { Answer } from './card.ts'
+import type { Batch, SessionView, View } from './view.ts'
 
-export type ScreenName = 'start' | 'lobby' | 'picking' | 'waitingPicks' | 'preparing'
+export type ScreenName =
+  'start' | 'lobby' | 'picking' | 'waitingPicks' | 'preparing' | 'swiping' | 'send' | 'waitingBatch'
 
 export function screenFor(view: View): ScreenName {
   const session = view.session
@@ -13,9 +15,37 @@ export function screenFor(view: View): ScreenName {
       return 'lobby'
     case 'picking':
       return session.me.picksDone ? 'waitingPicks' : 'picking'
+    case 'swiping':
+      if (!session.batch) return 'preparing'
+      if (session.batch.sent) return 'waitingBatch'
+      return nextUnanswered(session.batch) < session.batch.movies.length ? 'swiping' : 'send'
     default:
       return 'preparing'
   }
+}
+
+/** The position of the first movie still to answer. Answers are given in order. */
+export function nextUnanswered(batch: Batch): number {
+  const found = batch.answers.indexOf(null)
+  return found < 0 ? batch.answers.length : found
+}
+
+/** The batch with one answer changed, if the action is for it and it has not been sent. */
+function answered(
+  session: SessionView,
+  number: number,
+  position: number,
+  answer: Answer | null,
+): SessionView {
+  const { batch } = session
+  if (session.phase !== 'swiping' || !batch || batch.sent || batch.number !== number) {
+    return session
+  }
+  const next = nextUnanswered(batch)
+  // An answer goes on the next movie. Undo takes back the latest one.
+  if (position !== (answer ? next : next - 1)) return session
+  const answers = batch.answers.map((old, i) => (i === position ? answer : old))
+  return { ...session, batch: { ...batch, answers } }
 }
 
 /** Whether this person's picks may change now. */
@@ -49,6 +79,14 @@ function apply(session: SessionView, action: Action): SessionView {
       return session.phase === 'picking' ? withMe(session, { picksDone: true }) : session
     case 'editPicks':
       return session.phase === 'picking' ? withMe(session, { picksDone: false }) : session
+    case 'answer':
+      return answered(session, action.batch, action.position, action.answer)
+    case 'undo':
+      return answered(session, action.batch, action.position, null)
+    case 'send':
+    case 'retry':
+      // Sending and trying again wait for the server.
+      return session
   }
 }
 

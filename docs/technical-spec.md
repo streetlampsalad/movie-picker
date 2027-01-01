@@ -300,7 +300,7 @@ A pure function of the session's sent batches and votes.
 | Swipe without scrolling | `touch-action: pan-y` on the card, with a horizontal drag in Motion |
 | Swipe threshold | Past 35% of the card's width, or faster than 500 px a second. Starting values, to tune on the two phones |
 | Back closes a sheet or dialog | Opening one adds a history entry. Back removes it. Leaving the app loses nothing, since the server holds the state |
-| Next poster is ready | Decode the next three with `Image.decode()` before they are shown |
+| Posters are ready | Load and decode every poster of the batch, and read its colour, before the first card. The getting movies screen shows meanwhile, for 8 seconds at most |
 | No layout shift | Reserve the poster's 2:3 box before it loads |
 | Reduced motion | Fade instead of fly |
 | Plain HTTP | No service worker, wake lock, clipboard or `crypto.randomUUID()` |

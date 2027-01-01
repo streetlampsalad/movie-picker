@@ -103,14 +103,30 @@ export interface TestServer {
   close(): void
 }
 
-export function createTestServer(database = ':memory:'): TestServer {
-  const store = openStore(database)
-  const clock = createFakeClock()
+export interface TestOptions {
+  database?: string
+  /** Address of the fake TMDB's API. */
+  tmdb?: string
+  clock?: FakeClock
+}
+
+export function createTestServer(options: TestOptions = {}): TestServer {
+  const store = openStore(options.database ?? ':memory:')
+  const clock = options.clock ?? createFakeClock()
   const { app, close } = createApp({
     store,
     clock,
     webRoot: 'dist/web',
     config: { imageBase: 'http://images.test' },
+    // Time stands still here unless a test moves it, so the per-second limit is set out of the way.
+    // The limit itself is tested in the gateway's own tests.
+    tmdb: {
+      apiBase: options.tmdb ?? 'http://127.0.0.1:1/3',
+      maxPerSecond: 10_000,
+      random: () => 0,
+    },
+    notices: { delayMs: 2000, giveUpMs: 30_000 },
+    fixedSeed: 2027,
   })
   return {
     app,

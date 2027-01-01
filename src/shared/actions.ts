@@ -7,6 +7,11 @@ export type ActionBody =
   | ({ type: 'setPicks' } & Picks)
   | { type: 'donePicking' }
   | { type: 'editPicks' }
+  // `batch` is a batch number, so that a late action for an old batch is refused.
+  | { type: 'answer'; batch: number; position: number; answer: 'yes' | 'no' }
+  | { type: 'undo'; batch: number; position: number }
+  | { type: 'send'; batch: number }
+  | { type: 'retry' }
 
 /** `seq` rises with every action a phone creates, so that each is handled once. */
 export type Action = ActionBody & { seq: number }

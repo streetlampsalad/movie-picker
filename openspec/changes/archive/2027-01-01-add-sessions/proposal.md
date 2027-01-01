@@ -23,4 +23,4 @@ None.
 
 ## Impact
 
-Depends on choices C10 and C11 in [the product spec](../../../docs/product-spec.md).
+Depends on choices C10 and C11 in [the product spec](../../../../docs/product-spec.md).

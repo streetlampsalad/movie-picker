@@ -2,6 +2,7 @@
 // (docs/decisions/0009 and docs/technical-spec.md#optimistic-updates).
 import { QueryClient, skipToken, useMutationState, useQuery } from '@tanstack/react-query'
 import type { ActionBody } from '../../shared/actions.ts'
+import type { Details } from '../../shared/card.ts'
 import { isNewer, type PendingAction } from '../../shared/screens.ts'
 import type { AppConfig, View } from '../../shared/view.ts'
 import { api, Refused, Unreachable } from './api.ts'
@@ -85,6 +86,27 @@ export function send(body: ActionBody): void {
 /** Starts again whatever had not arrived when the page was closed or reloaded. */
 export function restorePending(): void {
   for (const item of stored()) run(item)
+}
+
+/** Director, cast and trailer of a card someone has opened. */
+const detailsQuery = (movieId: number) => ({
+  queryKey: ['details', movieId],
+  queryFn: () => api<Details>('GET', `/api/movies/${String(movieId)}`),
+  staleTime: Infinity,
+  retry: false,
+})
+
+export function useDetails(movieId: number | undefined): { details?: Details; failed: boolean } {
+  const { data, isError } = useQuery({
+    ...detailsQuery(movieId ?? 0),
+    enabled: movieId !== undefined,
+  })
+  return { ...(data && { details: data }), failed: isError }
+}
+
+/** Fetches ahead for the next card, so that opening it does not wait. */
+export function prefetchDetails(movieId: number): void {
+  void queryClient.prefetchQuery(detailsQuery(movieId))
 }
 
 export function usePending(): PendingAction[] {

@@ -1,8 +1,13 @@
 // Builds the one thing a phone is told, from the database and who is asking.
 import type { View } from '../../shared/view.ts'
 import type { Store } from '../store/store.ts'
+import type { PreparingStatus } from './preparer.ts'
 
-export function buildView(store: Store, device: string): View {
+export function buildView(
+  store: Store,
+  device: string,
+  preparing: (sessionId: string) => PreparingStatus,
+): View {
   const view: View = {
     storeId: store.id,
     rev: store.rev(),
@@ -25,6 +30,13 @@ export function buildView(store: Store, device: string): View {
   }
 
   const partner = people.find((p) => p.id !== me.id)
+  const latest = session.phase === 'swiping' ? store.latestBatch(session.id) : null
+  const votes = latest ? store.votes(latest.id) : []
+  const sent = latest ? store.sentBy(latest.id) : []
+  const answers = new Map(
+    votes.filter((v) => v.participantId === me.id).map((v) => [v.position, v.answer]),
+  )
+
   view.session = {
     id: session.id,
     phase: session.phase,
@@ -42,15 +54,24 @@ export function buildView(store: Store, device: string): View {
           name: partner.name,
           picksDone: partner.picksDone,
           nextReady: partner.nextReady,
-          answered: 0,
-          sent: false,
+          // How far they are, and nothing about what they said.
+          answered: votes.filter((v) => v.participantId === partner.id).length,
+          sent: sent.includes(partner.id),
         }
       : null,
-    batch: null,
-    preparing: null,
+    batch: latest && {
+      number: latest.number,
+      movies: latest.movies.map(({ card, addedBy }) => ({
+        ...card,
+        addedByMe: addedBy.includes(me.id),
+      })),
+      answers: latest.movies.map((_, position) => answers.get(position) ?? null),
+      sent: sent.includes(me.id),
+    },
+    preparing: session.phase === 'preparing' ? { fromList: false, ...preparing(session.id) } : null,
     askedMore: null,
     stayNotice: false,
-    noMoreMovies: false,
+    noMoreMovies: session.noMoreMovies,
     list: null,
   }
   return view

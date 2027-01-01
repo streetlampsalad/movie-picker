@@ -20,4 +20,4 @@ None.
 
 ## Impact
 
-Builds on `add-sessions`. See [the product spec](../../../docs/product-spec.md).
+Builds on `add-sessions`. See [the product spec](../../../../docs/product-spec.md).

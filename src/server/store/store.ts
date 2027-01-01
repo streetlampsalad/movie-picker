@@ -1,7 +1,9 @@
 // SQLite, as in docs/technical-spec.md#data-model. It holds no game rules.
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite'
+import type { Answer } from '../../shared/card.ts'
 import type { BatchSize, Phase, Picks } from '../../shared/view.ts'
+import type { BatchCard } from '../deck/builder.ts'
 
 const SCHEMA_VERSION = '1'
 
@@ -15,7 +17,8 @@ const SCHEMA = `
     seed INTEGER NOT NULL,
     created_at INTEGER NOT NULL,
     last_activity_at INTEGER NOT NULL,
-    ended_reason TEXT
+    ended_reason TEXT,
+    no_more_movies INTEGER NOT NULL DEFAULT 0
   );
   CREATE UNIQUE INDEX IF NOT EXISTS one_open_session ON session (status) WHERE status = 'open';
   CREATE TABLE IF NOT EXISTS participant (
@@ -36,6 +39,36 @@ const SCHEMA = `
     ref INTEGER NOT NULL,
     PRIMARY KEY (participant_id, kind, ref)
   );
+  CREATE TABLE IF NOT EXISTS batch (
+    id TEXT PRIMARY KEY,
+    session_id TEXT NOT NULL REFERENCES session (id),
+    number INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    UNIQUE (session_id, number)
+  );
+  CREATE TABLE IF NOT EXISTS batch_movie (
+    batch_id TEXT NOT NULL REFERENCES batch (id),
+    session_id TEXT NOT NULL REFERENCES session (id),
+    position INTEGER NOT NULL,
+    movie_id INTEGER NOT NULL,
+    card TEXT NOT NULL,
+    added_by TEXT NOT NULL,
+    PRIMARY KEY (batch_id, position),
+    UNIQUE (session_id, movie_id)
+  );
+  CREATE TABLE IF NOT EXISTS vote (
+    batch_id TEXT NOT NULL REFERENCES batch (id),
+    position INTEGER NOT NULL,
+    participant_id TEXT NOT NULL REFERENCES participant (id),
+    answer TEXT NOT NULL CHECK (answer IN ('yes', 'no', 'super')),
+    PRIMARY KEY (batch_id, position, participant_id)
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS one_super_yes ON vote (participant_id) WHERE answer = 'super';
+  CREATE TABLE IF NOT EXISTS sent (
+    batch_id TEXT NOT NULL REFERENCES batch (id),
+    participant_id TEXT NOT NULL REFERENCES participant (id),
+    PRIMARY KEY (batch_id, participant_id)
+  );
 `
 
 export type EndedReason = 'ended' | 'replaced' | 'expired'
@@ -49,6 +82,8 @@ export interface SessionRow {
   createdAt: number
   lastActivityAt: number
   endedReason: EndedReason | null
+  /** The last search for a batch found nothing left. */
+  noMoreMovies: boolean
 }
 
 export interface ParticipantRow {
@@ -60,6 +95,25 @@ export interface ParticipantRow {
   picksDone: boolean
   nextReady: boolean
   lastSeq: number
+}
+
+export interface StoredMovie {
+  card: BatchCard
+  /** The people who asked to watch it, by participant id. */
+  addedBy: string[]
+}
+
+export interface BatchRow {
+  id: string
+  number: number
+  /** In the order both phones show them. */
+  movies: StoredMovie[]
+}
+
+export interface VoteRow {
+  participantId: string
+  position: number
+  answer: Answer
 }
 
 export interface Store {
@@ -83,8 +137,21 @@ export interface Store {
   updateParticipant(id: string, changes: Partial<ParticipantRow>): void
   picks(participantId: string): Picks
   setPicks(participantId: string, picks: Picks): void
+  /** Stored complete or not at all: call it inside a transaction. */
+  insertBatch(sessionId: string, movies: StoredMovie[], now: number): void
+  latestBatch(sessionId: string): BatchRow | null
+  batchCount(sessionId: string): number
+  shownMovies(sessionId: string): Set<number>
+  votes(batchId: string): VoteRow[]
+  addVote(batchId: string, vote: VoteRow): void
+  removeVote(batchId: string, participantId: string, position: number): void
+  /** The participants who have sent their answers to a batch. */
+  sentBy(batchId: string): string[]
+  markSent(batchId: string, participantId: string): void
   /** Deletes everything a session held but who was in it, so that no TMDB data outlives it. */
   clearSessionData(sessionId: string): void
+  /** How many rows a table holds, for tests and for looking into a problem. */
+  count(table: string): number
   /** The newest session this device has been in. */
   latestSessionOf(deviceHash: string): SessionRow | null
 }
@@ -106,6 +173,7 @@ function sessionRow(row: Row): SessionRow {
     createdAt: row.created_at as number,
     lastActivityAt: row.last_activity_at as number,
     endedReason: row.ended_reason as EndedReason | null,
+    noMoreMovies: row.no_more_movies === 1,
   }
 }
 
@@ -149,6 +217,12 @@ export function openStore(path: string): Store {
       `UPDATE ${table} SET ${keys.map((k) => `${column(k)} = ?`).join(', ')} WHERE id = ?`,
     ).run(...Object.values(changes).map(toSql), id)
   }
+  const batchCount = (sessionId: string) =>
+    (
+      db.prepare('SELECT COUNT(*) AS n FROM batch WHERE session_id = ?').get(sessionId) as {
+        n: number
+      }
+    ).n
   const one = <T>(sql: string, map: (row: Row) => T, ...values: SQLInputValue[]): T | null => {
     const row = db.prepare(sql).get(...values)
     return row ? map(row) : null
@@ -209,10 +283,93 @@ export function openStore(path: string): Store {
       for (const id of picks.genres) add.run(participantId, 'genre', id)
       for (const id of picks.themes) add.run(participantId, 'theme', id)
     },
+    insertBatch(sessionId, movies, now) {
+      const number = batchCount(sessionId) + 1
+      const id = randomUUID()
+      insert('batch', { id, sessionId, number, createdAt: now })
+      movies.forEach(({ card, addedBy }, position) => {
+        insert('batch_movie', {
+          batchId: id,
+          sessionId,
+          position,
+          movieId: card.movieId,
+          card: JSON.stringify(card),
+          addedBy: JSON.stringify(addedBy),
+        })
+      })
+    },
+    latestBatch(sessionId) {
+      const batch = db
+        .prepare('SELECT id, number FROM batch WHERE session_id = ? ORDER BY number DESC LIMIT 1')
+        .get(sessionId)
+      if (!batch) return null
+      const rows = db
+        .prepare('SELECT card, added_by FROM batch_movie WHERE batch_id = ? ORDER BY position')
+        .all(batch.id as string)
+      return {
+        id: batch.id as string,
+        number: batch.number as number,
+        movies: rows.map((row) => ({
+          card: JSON.parse(row.card as string) as BatchCard,
+          addedBy: JSON.parse(row.added_by as string) as string[],
+        })),
+      }
+    },
+    batchCount,
+    shownMovies: (sessionId) =>
+      new Set(
+        db
+          .prepare('SELECT movie_id FROM batch_movie WHERE session_id = ?')
+          .all(sessionId)
+          .map((row) => row.movie_id as number),
+      ),
+    votes: (batchId) =>
+      db
+        .prepare('SELECT participant_id, position, answer FROM vote WHERE batch_id = ?')
+        .all(batchId)
+        .map((row) => ({
+          participantId: row.participant_id as string,
+          position: row.position as number,
+          answer: row.answer as Answer,
+        })),
+    addVote(batchId, vote) {
+      insert('vote', { batchId, ...vote })
+    },
+    removeVote(batchId, participantId, position) {
+      db.prepare('DELETE FROM vote WHERE batch_id = ? AND participant_id = ? AND position = ?').run(
+        batchId,
+        participantId,
+        position,
+      )
+    },
+    sentBy: (batchId) =>
+      db
+        .prepare('SELECT participant_id FROM sent WHERE batch_id = ?')
+        .all(batchId)
+        .map((row) => row.participant_id as string),
+    markSent(batchId, participantId) {
+      insert('sent', { batchId, participantId })
+    },
     clearSessionData(sessionId) {
-      db.prepare(
-        'DELETE FROM pick WHERE participant_id IN (SELECT id FROM participant WHERE session_id = ?)',
-      ).run(sessionId)
+      const mine = '(SELECT id FROM participant WHERE session_id = ?)'
+      const batches = '(SELECT id FROM batch WHERE session_id = ?)'
+      // Children first, as the foreign keys require.
+      for (const sql of [
+        `DELETE FROM pick WHERE participant_id IN ${mine}`,
+        `DELETE FROM vote WHERE batch_id IN ${batches}`,
+        `DELETE FROM sent WHERE batch_id IN ${batches}`,
+        'DELETE FROM batch_movie WHERE session_id = ?',
+        'DELETE FROM batch WHERE session_id = ?',
+      ]) {
+        db.prepare(sql).run(sessionId)
+      }
+    },
+    count(table) {
+      const known = db
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?")
+        .get(table)
+      if (!known) throw new Error(`No table called ${table}`)
+      return (db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n
     },
     latestSessionOf: (deviceHash) =>
       one(

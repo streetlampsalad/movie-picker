@@ -7,7 +7,10 @@ import { Screen } from './design/Screen.tsx'
 import { LobbyScreen } from './screens/LobbyScreen.tsx'
 import { PickingScreen } from './screens/PickingScreen.tsx'
 import { PreparingScreen } from './screens/PreparingScreen.tsx'
+import { SendScreen } from './screens/SendScreen.tsx'
 import { StartScreen } from './screens/StartScreen.tsx'
+import { SwipeScreen } from './screens/SwipeScreen.tsx'
+import { WaitingBatchScreen } from './screens/WaitingBatchScreen.tsx'
 import { WaitingPicksScreen } from './screens/WaitingPicksScreen.tsx'
 
 export function App() {
@@ -49,7 +52,15 @@ function Current({ view }: { view: Parameters<typeof screenFor>[0] }) {
       return <PickingScreen session={session} />
     case 'waitingPicks':
       return <WaitingPicksScreen session={session} />
-    default:
+    default: {
+      const { batch } = session
+      const name = screenFor(view)
+      if (batch && name === 'swiping') return <SwipeScreen session={session} batch={batch} />
+      if (batch && name === 'send') return <SendScreen session={session} batch={batch} />
+      if (batch && name === 'waitingBatch') {
+        return <WaitingBatchScreen session={session} batch={batch} />
+      }
       return <PreparingScreen session={session} />
+    }
   }
 }

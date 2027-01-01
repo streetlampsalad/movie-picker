@@ -8,6 +8,7 @@ This is the heart of the app: both people answer the same movies, one card at a 
 
 - How a batch of movies is chosen.
 - The movie card, swiping, buttons, details, undo and sending a batch.
+- Every poster of a batch is loaded before its first card.
 - What people see when TMDB is slow, limited or down.
 
 ## Capabilities
