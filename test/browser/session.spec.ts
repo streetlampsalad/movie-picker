@@ -217,6 +217,11 @@ test('app: Opening About', async ({ browser }) => {
   const alex = await openPhone(browser, server)
   await button(alex.page, 'About').click()
   await expect(dialog(alex.page)).toContainText(NOTICE)
+  const logo = dialog(alex.page).getByRole('img', { name: 'The Movie Database (TMDB)' })
+  await expect(logo).toBeVisible()
+  // Drawn, and not a broken picture with the right name.
+  await expect(logo).toHaveJSProperty('complete', true)
+  await expect(logo).not.toHaveJSProperty('naturalWidth', 0)
   await dialog(alex.page).getByRole('button', { name: 'Close' }).click()
   await start(alex.page, 'Alex')
   await button(alex.page, 'Menu').click()
