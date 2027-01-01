@@ -18,7 +18,13 @@ beforeAll(async () => {
 })
 afterAll(() => rm(folder, { recursive: true, force: true }))
 
-const deps = { webRoot: '', clock: systemClock, config: { imageBase: '' } }
+const deps = {
+  webRoot: '',
+  clock: systemClock,
+  config: { imageBase: '' },
+  tmdb: { apiBase: 'http://tmdb.test/3' },
+  notices: { delayMs: 2000, giveUpMs: 30_000 },
+}
 const create = (store = openStore(':memory:')) =>
   createApp({ ...deps, store, webRoot: join(folder, 'web') }).app
 const app = () => create()
@@ -32,8 +38,8 @@ describe('server', () => {
 
   test('the health check answers 503 when the database cannot be read', async () => {
     const store = openStore(':memory:')
-    store.close()
     const broken = create(store)
+    store.close()
     expect((await broken.request('/api/health')).status).toBe(503)
   })
 
@@ -67,10 +73,16 @@ describe('server', () => {
       port: 3000,
       dataDir: '/data',
       imageBase: 'https://image.tmdb.org/t/p',
+      tmdb: { apiBase: 'https://api.themoviedb.org/3', maxPerSecond: 20, maxInFlight: 4 },
+      notices: { delayMs: 2000, giveUpMs: 30_000 },
     })
     expect(
       loadConfig({ PORT: '0', DATA_DIR: '/tmp/x', PUBLIC_URL: 'http://home:3000' }),
     ).toMatchObject({ port: 0, dataDir: '/tmp/x', publicUrl: 'http://home:3000' })
     expect(() => loadConfig({ PORT: 'three' })).toThrow('PORT')
+    expect(() => loadConfig({ TMDB_MAX_PER_SECOND: '0' })).toThrow('TMDB_MAX_PER_SECOND')
+    // A seed is for tests, and does nothing on the computer at home.
+    expect(loadConfig({ FIXED_SEED: '7' }).fixedSeed).toBeUndefined()
+    expect(loadConfig({ FIXED_SEED: '7', NODE_ENV: 'test' }).fixedSeed).toBe(7)
   })
 })

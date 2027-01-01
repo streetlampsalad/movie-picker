@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { startAppServer, type AppServer } from '../support/app-server.ts'
 import { startFakeTmdb } from '../support/fake-tmdb.ts'
-import { smallControls } from '../support/screens.ts'
+import { drag, smallControls } from '../support/screens.ts'
 
 const HOST = 'movie.test'
 let server: AppServer
@@ -127,20 +127,6 @@ test('design: Fonts come from the app itself', async ({ page }) => {
 
 const title = (page: Page) => page.getByRole('heading', { level: 2 }).first()
 const count = (page: Page) => page.getByText(/^\d+ of \d+$/)
-
-/** Drags the card sideways by a share of its width, and down by some pixels. */
-async function drag(page: Page, share: number, down = 0, pause = 0) {
-  const box = await page.getByTestId('top-card').boundingBox()
-  if (!box) throw new Error('No card to drag')
-  const from = { x: box.x + box.width / 2, y: box.y + box.height / 3 }
-  await page.mouse.move(from.x, from.y)
-  await page.mouse.down()
-  for (let step = 1; step <= 10; step++) {
-    await page.mouse.move(from.x + (box.width * share * step) / 10, from.y + (down * step) / 10)
-    if (pause) await page.waitForTimeout(pause)
-  }
-  await page.mouse.up()
-}
 
 test('design: Only a long or quick sideways drag answers', async ({ page }) => {
   await open(page, 'swipe-screen')

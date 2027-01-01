@@ -12,11 +12,14 @@ import { cardFacts } from './labels.ts'
 export function DetailsSheet({
   card,
   details,
+  unavailable = false,
   onClose,
   children,
 }: {
   card: Card
   details?: Details
+  /** The details could not be fetched. What the card shows stays. */
+  unavailable?: boolean
   onClose: () => void
   /** Stays at the bottom, such as the buttons to answer with. */
   children?: ReactNode
@@ -41,6 +44,7 @@ export function DetailsSheet({
         <div className={styles.body} tabIndex={0}>
           <p className={styles.facts}>{cardFacts({ ...card, genres: [] })}</p>
           <p>{card.overview}</p>
+          {unavailable && <p role="status">More details are unavailable right now.</p>}
           <dl>
             {rows.map(
               ([name, value]) =>

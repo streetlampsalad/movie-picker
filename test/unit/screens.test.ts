@@ -74,3 +74,46 @@ describe('screens', () => {
     expect(screenFor({ ...view, session: { ...session, phase: 'picking' } })).toBe('picking')
   })
 })
+
+describe('answering', () => {
+  const card = { movieId: 1, title: 'A', genres: [], overview: '', addedByMe: false }
+  const swiping: SessionView = {
+    ...session,
+    phase: 'swiping',
+    batch: { number: 1, movies: [card, card, card], answers: ['yes', null, null], sent: false },
+  }
+  const at = (over: Partial<SessionView> = {}): View => ({
+    ...view,
+    session: { ...swiping, ...over },
+  })
+  const act = (action: PendingAction['action'], from = at()) =>
+    applyPending(from, [{ sessionId: 's1', action }]).session?.batch?.answers
+
+  test('draws the next answer and an undo, and nothing out of turn', () => {
+    const answer = { type: 'answer', batch: 1, answer: 'no', seq: 3 } as const
+    expect(act({ ...answer, position: 1 })).toEqual(['yes', 'no', null])
+    expect(act({ ...answer, position: 2 })).toEqual(['yes', null, null])
+    expect(act({ ...answer, position: 1, batch: 2 })).toEqual(['yes', null, null])
+    expect(act({ type: 'undo', batch: 1, position: 0, seq: 3 })).toEqual([null, null, null])
+    expect(act({ type: 'undo', batch: 1, position: 1, seq: 3 })).toEqual(['yes', null, null])
+  })
+
+  test('optimistic: Push during a save', () => {
+    // The server's view arrives again with something else changed, before it has the answer.
+    const pushed = { ...at({ partner: { ...session.partner!, answered: 5 } }), rev: 6 }
+    expect(act({ type: 'answer', batch: 1, position: 1, answer: 'no', seq: 3 }, pushed)).toEqual([
+      'yes',
+      'no',
+      null,
+    ])
+  })
+
+  test('waits for the server before saying a batch is sent', () => {
+    const done = at({ batch: { ...swiping.batch!, answers: ['yes', 'no', 'no'] } })
+    expect(screenFor(done)).toBe('send')
+    const shown = applyPending(done, [
+      { sessionId: 's1', action: { type: 'send', batch: 1, seq: 3 } },
+    ])
+    expect(screenFor(shown)).toBe('send')
+  })
+})

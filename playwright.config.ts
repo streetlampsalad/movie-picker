@@ -9,5 +9,14 @@ export default defineConfig({
   retries: 0,
   reporter: [['list'], ['./test/support/no-skips-playwright.ts']],
   expect: { toHaveScreenshot: { threshold: 0, maxDiffPixels: 0 } },
-  projects: [{ name: 'phone', use: { ...devices['Pixel 7'] } }],
+  projects: [
+    {
+      name: 'phone',
+      use: {
+        ...devices['Pixel 7'],
+        // Redrawing only part of a tile smooths rounded corners differently from run to run.
+        launchOptions: { args: ['--disable-partial-raster'] },
+      },
+    },
+  ],
 })

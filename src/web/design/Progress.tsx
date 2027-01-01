@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Icon } from './Icon.tsx'
 import styles from './Progress.module.css'
 
@@ -6,10 +7,13 @@ export function Progress({
   answered,
   total,
   onUndo,
+  children,
 }: {
   answered: number
   total: number
   onUndo: () => void
+  /** At the end of the bar, such as the menu. */
+  children?: ReactNode
 }) {
   return (
     <div className={styles.bar}>
@@ -23,6 +27,7 @@ export function Progress({
         <Icon name="undo" />
         Undo
       </button>
+      {children}
     </div>
   )
 }

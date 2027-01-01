@@ -6,8 +6,12 @@ import type { z } from 'zod'
 import type { Health } from '../../shared/health.ts'
 import type { AppConfig } from '../../shared/view.ts'
 import type { Clock } from '../clock.ts'
+import { createDeck } from '../deck/builder.ts'
 import { createGame, type Outcome } from '../game/game.ts'
+import { createPreparer, type Notices, type Preparer } from '../game/preparer.ts'
 import type { Store } from '../store/store.ts'
+import { createGateway, TmdbError, type GatewayOptions } from '../tmdb/gateway.ts'
+import { createMovies } from '../tmdb/movies.ts'
 import { device, type DeviceEnv } from './device.ts'
 import { viewStream } from './events.ts'
 import { actionBody, joinBody, startBody } from './schemas.ts'
@@ -18,6 +22,9 @@ export interface AppDeps {
   /** Folder holding the built web app. */
   webRoot: string
   config: AppConfig
+  tmdb: Omit<GatewayOptions, 'clock'>
+  notices: Notices
+  fixedSeed?: number | undefined
 }
 
 /** Requests that change something must come from the app's own page. */
@@ -27,8 +34,36 @@ function fromOwnPage({ headers }: Request): boolean {
   return type.startsWith('application/json') && origin?.host === headers.get('host')
 }
 
-export function createApp({ store, clock, webRoot, config }: AppDeps) {
-  const game = createGame({ store, clock })
+export function createApp({ store, clock, webRoot, config, tmdb, notices, fixedSeed }: AppDeps) {
+  const gateway = createGateway({ ...tmdb, clock })
+  const movies = createMovies(gateway)
+  const game = createGame({
+    store,
+    clock,
+    fixedSeed,
+    preparing: (sessionId) => preparer.status(sessionId),
+    retry: (sessionId) => {
+      preparer.retry(sessionId)
+    },
+  })
+  const preparer: Preparer = createPreparer({
+    store,
+    gateway,
+    clock,
+    notices,
+    deck: createDeck(movies),
+    changed: () => {
+      game.refresh()
+    },
+    finished: (sessionId, batch) => {
+      game.finishPreparing(sessionId, batch)
+    },
+  })
+  game.onChange(() => {
+    preparer.sync()
+  })
+  // A restarted server picks up a session that was waiting for movies.
+  preparer.sync()
   const app = new Hono<DeviceEnv>()
 
   app.get('/api/health', (c) => {
@@ -86,6 +121,19 @@ export function createApp({ store, clock, webRoot, config }: AppDeps) {
     return answer(c, game.act(c.get('device'), c.req.param('id'), action))
   })
 
+  app.get('/api/movies/:id', async (c) => {
+    if (!game.isParticipant(c.get('device'))) return c.json({ error: 'not_joined' }, 409)
+    const id = Number(c.req.param('id'))
+    if (!Number.isSafeInteger(id) || id <= 0) return badRequest(c)
+    try {
+      return c.json(await movies.extras(id, 'interactive'))
+    } catch (error) {
+      if (!(error instanceof TmdbError)) throw error
+      if (error.kind === 'not_found') return c.json({ error: 'not_found' }, 404)
+      return c.json({ error: error.kind, retryAfterMs: error.retryAfterMs }, 503)
+    }
+  })
+
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404))
 
   app.use(
@@ -103,6 +151,7 @@ export function createApp({ store, clock, webRoot, config }: AppDeps) {
   return {
     app: app as unknown as Hono,
     close: () => {
+      preparer.close()
       game.close()
     },
   }

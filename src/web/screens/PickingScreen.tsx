@@ -5,8 +5,7 @@ import { Button } from '../design/Button.tsx'
 import { ChipGroup, GenreChip } from '../design/GenreChip.tsx'
 import { Page } from '../design/Page.tsx'
 import { Screen } from '../design/Screen.tsx'
-import { TopBar } from '../design/TopBar.tsx'
-import { SessionMenu } from './SessionMenu.tsx'
+import { SessionBar } from './SessionBar.tsx'
 import styles from './screens.module.css'
 
 const GROUPS = [
@@ -26,11 +25,7 @@ export function PickingScreen({ session }: { session: SessionView }) {
     <Screen>
       <Page
         heading="What are you in the mood for?"
-        top={
-          <TopBar>
-            <SessionMenu sessionId={session.id} />
-          </TopBar>
-        }
+        top={<SessionBar sessionId={session.id} />}
         footer={
           <>
             <p className={styles.count} aria-live="polite">
@@ -48,6 +43,9 @@ export function PickingScreen({ session }: { session: SessionView }) {
           </>
         }
       >
+        {session.noMoreMovies && (
+          <p role="status">There are no more movies for these picks. Change them and try again.</p>
+        )}
         {GROUPS.map(({ kind, label, options }) => (
           <section key={kind} className={styles.section}>
             <h2>{label}</h2>

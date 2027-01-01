@@ -1,0 +1,106 @@
+import { useEffect, useRef, useState } from 'react'
+import type { Answer, Card } from '../../shared/card.ts'
+import { nextUnanswered } from '../../shared/screens.ts'
+import type { Batch, SessionView } from '../../shared/view.ts'
+import { prefetchDetails, send, useConfig, useDetails } from '../data/client.ts'
+import { usePostersReady } from '../data/preload.ts'
+import { load, save } from '../data/storage.ts'
+import { DecisionButtons } from '../design/DecisionButtons.tsx'
+import { DetailsSheet } from '../design/DetailsSheet.tsx'
+import { tmdbPoster } from '../design/poster.ts'
+import { Progress } from '../design/Progress.tsx'
+import { Screen } from '../design/Screen.tsx'
+import { SwipeDeck, type DeckCard } from '../design/SwipeDeck.tsx'
+import { PreparingScreen } from './PreparingScreen.tsx'
+import { SessionMenu } from './SessionMenu.tsx'
+import styles from './screens.module.css'
+
+export function SwipeScreen({ session, batch }: { session: SessionView; batch: Batch }) {
+  const imageBase = useConfig()?.imageBase
+  const posterOf = (card: Card) => tmdbPoster(imageBase ?? '', card.posterPath, 'card')
+  const ready = usePostersReady(
+    `${session.id}:${String(batch.number)}`,
+    imageBase === undefined ? undefined : batch.movies.map(posterOf),
+  )
+  if (!ready) return <PreparingScreen session={session} />
+  return <Deck session={session} batch={batch} posterOf={posterOf} />
+}
+
+function Deck({
+  session,
+  batch,
+  posterOf,
+}: {
+  session: SessionView
+  batch: Batch
+  posterOf: (card: Card) => DeckCard['poster']
+}) {
+  const position = nextUnanswered(batch)
+  const total = batch.movies.length
+  const [exit, setExit] = useState<Answer | null>(null)
+  const [opened, setOpened] = useState<number>()
+  const [hint, setHint] = useState(() => !load('hintSeen', false))
+  // A double tap lands before the next card is drawn. It must not count twice.
+  const done = useRef('')
+
+  const deckCard = (index: number): DeckCard | undefined => {
+    const card = batch.movies[index]
+    return card && { card, poster: posterOf(card) }
+  }
+  const current = deckCard(position)
+  const next = deckCard(position + 1)
+  const details = useDetails(opened)
+
+  useEffect(() => {
+    // Seen once on this phone, whether or not anything is answered.
+    if (hint) save('hintSeen', true)
+  }, [hint])
+
+  const answer = (given: Answer) => {
+    if (given === 'super') return
+    const key = `${String(position)}:answer`
+    if (done.current === key) return
+    done.current = key
+    setHint(false)
+    setOpened(undefined)
+    setExit(given)
+    send({ type: 'answer', batch: batch.number, position, answer: given })
+  }
+  const undo = () => {
+    const key = `${String(position)}:undo`
+    if (done.current === key) return
+    done.current = key
+    setExit(null)
+    send({ type: 'undo', batch: batch.number, position: position - 1 })
+  }
+  const more = () => {
+    if (!current) return
+    setOpened(current.card.movieId)
+    if (next) prefetchDetails(next.card.movieId)
+  }
+  const buttons = <DecisionButtons onAnswer={answer} />
+
+  return (
+    <Screen {...(current && { poster: current.poster })}>
+      <h1 className="visually-hidden">Choose movies</h1>
+      <Progress answered={position} total={total} onUndo={undo}>
+        <SessionMenu sessionId={session.id} />
+      </Progress>
+      {hint && position === 0 && <p className={styles.hint}>Swipe right for yes, left for no.</p>}
+      <SwipeDeck current={current} next={next} exit={exit} onAnswer={answer} onMore={more} />
+      {buttons}
+      {current && opened === current.card.movieId && (
+        <DetailsSheet
+          card={current.card}
+          {...(details.details && { details: details.details })}
+          unavailable={details.failed}
+          onClose={() => {
+            setOpened(undefined)
+          }}
+        >
+          {buttons}
+        </DetailsSheet>
+      )}
+    </Screen>
+  )
+}

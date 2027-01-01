@@ -120,14 +120,14 @@ describe('session', () => {
   test('session: App restarted on the computer', async () => {
     const folder = await mkdtemp(join(tmpdir(), 'movie-picker-'))
     const path = join(folder, 'movie-picker.db')
-    const before = createTestServer(path)
+    const before = createTestServer({ database: path })
     const phone = await before.phone('Alex')
     await phone.start()
     const saved = (await phone.act({ type: 'setBatchSize', size: 20 })).view
     before.close()
 
     // The same phone, with the same cookie, against a new server on the same database.
-    const after = createTestServer(path)
+    const after = createTestServer({ database: path })
     phone.moveTo(after.app)
     expect(await phone.view()).toEqual(saved)
     after.close()

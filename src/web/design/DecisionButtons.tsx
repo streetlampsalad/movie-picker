@@ -9,7 +9,8 @@ export function DecisionButtons({
   superUsedOn,
 }: {
   onAnswer: (answer: 'yes' | 'no') => void
-  onSuper: () => void
+  /** Leave out to offer Yes and No only. */
+  onSuper?: () => void
   /** Title of the movie the one Super Yes went to. */
   superUsedOn?: string
 }) {
@@ -26,21 +27,23 @@ export function DecisionButtons({
         <Icon name="no" />
         <span>No</span>
       </button>
-      <div className={styles.superWrap}>
-        <button
-          type="button"
-          className={`${styles.act} ${styles.super}`}
-          aria-label="Super Yes"
-          aria-describedby={superUsedOn ? caption : undefined}
-          disabled={superUsedOn !== undefined}
-          onClick={onSuper}
-        >
-          <Icon name="star" />
-        </button>
-        <p id={caption} className={styles.caption}>
-          {superUsedOn ? `Used on ${superUsedOn}` : 'Super Yes'}
-        </p>
-      </div>
+      {onSuper && (
+        <div className={styles.superWrap}>
+          <button
+            type="button"
+            className={`${styles.act} ${styles.super}`}
+            aria-label="Super Yes"
+            aria-describedby={superUsedOn ? caption : undefined}
+            disabled={superUsedOn !== undefined}
+            onClick={onSuper}
+          >
+            <Icon name="star" />
+          </button>
+          <p id={caption} className={styles.caption}>
+            {superUsedOn ? `Used on ${superUsedOn}` : 'Super Yes'}
+          </p>
+        </div>
+      )}
       <button
         type="button"
         className={`${styles.act} ${styles.yes}`}

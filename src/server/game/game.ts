@@ -4,7 +4,9 @@ import { randomInt, randomUUID } from 'node:crypto'
 import type { Action } from '../../shared/actions.ts'
 import type { View } from '../../shared/view.ts'
 import type { Clock } from '../clock.ts'
+import type { BatchCard } from '../deck/builder.ts'
 import type { EndedReason, ParticipantRow, SessionRow, Store } from '../store/store.ts'
+import type { PreparingStatus } from './preparer.ts'
 import { buildView } from './views.ts'
 
 export const IDLE_LIMIT_MS = 12 * 60 * 60 * 1000
@@ -23,6 +25,12 @@ class Refused extends Error {
 
 export interface Game {
   view(device: string): View
+  /** Whether this phone is in the open session. */
+  isParticipant(device: string): boolean
+  /** Stores a finished batch, or records that there was nothing left. */
+  finishPreparing(sessionId: string, movies: BatchCard[]): void
+  /** Sends every phone its view again, after a change outside the database. */
+  refresh(): void
   start(device: string, name: string, replace?: string): Outcome
   join(device: string, sessionId: string, name: string): Outcome
   end(device: string, sessionId: string): Outcome
@@ -33,7 +41,17 @@ export interface Game {
   close(): void
 }
 
-export function createGame({ store, clock }: { store: Store; clock: Clock }): Game {
+export interface GameDeps {
+  store: Store
+  clock: Clock
+  preparing: (sessionId: string) => PreparingStatus
+  /** Someone asked to try fetching again. */
+  retry: (sessionId: string) => void
+  /** The seed for every session, for tests. */
+  fixedSeed?: number | undefined
+}
+
+export function createGame({ store, clock, preparing, retry, fixedSeed }: GameDeps): Game {
   const listeners = new Set<() => void>()
   const publish = () => {
     for (const listener of listeners) listener()
@@ -124,7 +142,7 @@ export function createGame({ store, clock }: { store: Store; clock: Clock }): Ga
         if (picks.genres.length + picks.themes.length === 0) throw new Refused('nothing_picked')
         store.updateParticipant(me.id, { picksDone: true })
         if (people.some((p) => p.id !== me.id && p.picksDone)) {
-          store.updateSession(session.id, { phase: 'preparing' })
+          store.updateSession(session.id, { phase: 'preparing', noMoreMovies: false })
         }
         return
       }
@@ -132,13 +150,88 @@ export function createGame({ store, clock }: { store: Store; clock: Clock }): Ga
         if (session.phase !== 'picking') throw new Refused('not_picking')
         store.updateParticipant(me.id, { picksDone: false })
         return
+      case 'retry':
+        if (session.phase !== 'preparing') return
+        retry(session.id)
+        return
+      case 'answer':
+      case 'undo':
+      case 'send':
+        swipe(session, me, action)
+        return
+    }
+  }
+
+  function swipe(
+    session: SessionRow,
+    me: ParticipantRow,
+    action: Extract<Action, { type: 'answer' | 'undo' | 'send' }>,
+  ) {
+    const batch = session.phase === 'swiping' ? store.latestBatch(session.id) : null
+    if (!batch || batch.number !== action.batch) throw new Refused('not_this_batch')
+    const mine = store.votes(batch.id).filter((v) => v.participantId === me.id)
+    const hasSent = store.sentBy(batch.id).includes(me.id)
+
+    if (action.type === 'send') {
+      if (hasSent) return
+      if (mine.length < batch.movies.length) throw new Refused('not_finished')
+      store.markSent(batch.id, me.id)
+      return
+    }
+    if (hasSent) throw new Refused('already_sent')
+    if (action.type === 'answer') {
+      // Answers go in order, so the next one is the only one allowed.
+      if (action.position !== mine.length || action.position >= batch.movies.length) {
+        throw new Refused('out_of_order')
+      }
+      store.addVote(batch.id, {
+        participantId: me.id,
+        position: action.position,
+        answer: action.answer,
+      })
+    } else {
+      if (action.position !== mine.length - 1) throw new Refused('out_of_order')
+      store.removeVote(batch.id, me.id, action.position)
     }
   }
 
   return {
     view(device) {
       expire()
-      return buildView(store, device)
+      return buildView(store, device, preparing)
+    },
+
+    isParticipant(device) {
+      expire()
+      const open = store.openSession()
+      return !!open && store.participants(open.id).some((p) => p.deviceHash === device)
+    },
+
+    finishPreparing(sessionId, movies) {
+      change(() => {
+        const session = store.session(sessionId)
+        if (session?.status !== 'open' || session.phase !== 'preparing') return false
+        const people = store.participants(sessionId)
+        for (const person of people) {
+          store.updateParticipant(person.id, { picksDone: movies.length > 0, nextReady: false })
+        }
+        if (movies.length === 0) {
+          store.updateSession(sessionId, { phase: 'picking', noMoreMovies: true })
+          return true
+        }
+        store.insertBatch(
+          sessionId,
+          movies.map((card) => ({ card, addedBy: [] })),
+          clock.now(),
+        )
+        store.updateSession(sessionId, { phase: 'swiping' })
+        return true
+      })
+    },
+
+    // A phone only takes a view with a higher `rev`, so this is a change like any other.
+    refresh: () => {
+      change(() => true)
     },
 
     start: (device, name, replace) =>
@@ -154,10 +247,11 @@ export function createGame({ store, clock }: { store: Store; clock: Clock }): Ga
           status: 'open',
           phase: 'lobby',
           batchSize: 10,
-          seed: randomInt(2 ** 31),
+          seed: fixedSeed ?? randomInt(2 ** 31),
           createdAt: clock.now(),
           lastActivityAt: clock.now(),
           endedReason: null,
+          noMoreMovies: false,
         })
         addPerson(id, device, name, 1)
         return true

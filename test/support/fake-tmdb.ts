@@ -276,6 +276,8 @@ export async function startFakeTmdb(options: FakeTmdbOptions = {}): Promise<Fake
     return c.body(poster(movie, width), 200, {
       'Content-Type': 'image/svg+xml',
       'Access-Control-Allow-Origin': '*',
+      // TMDB's image server lets a phone keep a poster.
+      'Cache-Control': 'public, max-age=31536000',
     })
   })
 
