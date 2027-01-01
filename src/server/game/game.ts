@@ -1,0 +1,189 @@
+// The session state machine: docs/technical-spec.md#session-state. Every change is one transaction
+// with no await in it, and views are published only after it commits.
+import { randomInt, randomUUID } from 'node:crypto'
+import type { Action } from '../../shared/actions.ts'
+import type { View } from '../../shared/view.ts'
+import type { Clock } from '../clock.ts'
+import type { EndedReason, ParticipantRow, SessionRow, Store } from '../store/store.ts'
+import { buildView } from './views.ts'
+
+export const IDLE_LIMIT_MS = 12 * 60 * 60 * 1000
+const SWEEP_MS = 60 * 1000
+
+export type Outcome = { ok: true } | { ok: false; status: 409 | 410; error: string }
+
+/** Thrown inside a transaction, so that a refused request changes nothing. */
+class Refused extends Error {
+  readonly status: 409 | 410
+  constructor(error: string, status: 409 | 410 = 409) {
+    super(error)
+    this.status = status
+  }
+}
+
+export interface Game {
+  view(device: string): View
+  start(device: string, name: string, replace?: string): Outcome
+  join(device: string, sessionId: string, name: string): Outcome
+  end(device: string, sessionId: string): Outcome
+  act(device: string, sessionId: string, action: Action): Outcome
+  /** Calls `listener` after every change. Returns a function that stops it. */
+  onChange(listener: () => void): () => void
+  /** Stops the sweep for idle sessions. */
+  close(): void
+}
+
+export function createGame({ store, clock }: { store: Store; clock: Clock }): Game {
+  const listeners = new Set<() => void>()
+  const publish = () => {
+    for (const listener of listeners) listener()
+  }
+
+  /** Runs one change. `fn` says whether anything changed. */
+  function change(fn: () => boolean): Outcome {
+    expire()
+    try {
+      const changed = store.transaction(() => {
+        const did = fn()
+        if (did) store.bumpRev()
+        return did
+      })
+      if (changed) publish()
+      return { ok: true }
+    } catch (error) {
+      if (error instanceof Refused) {
+        return { ok: false, status: error.status, error: error.message }
+      }
+      throw error
+    }
+  }
+
+  function finish(session: SessionRow, reason: EndedReason) {
+    store.updateSession(session.id, { status: 'ended', endedReason: reason })
+  }
+
+  /** Ends the open session if it has been idle too long. */
+  function expire() {
+    const session = store.openSession()
+    if (!session || clock.now() - session.lastActivityAt < IDLE_LIMIT_MS) return
+    store.transaction(() => {
+      finish(session, 'expired')
+      store.bumpRev()
+    })
+    publish()
+  }
+
+  let cancelSweep: () => void
+  const sweep = () => {
+    cancelSweep = clock.setTimeout(() => {
+      expire()
+      sweep()
+    }, SWEEP_MS)
+  }
+  sweep()
+
+  const addPerson = (sessionId: string, device: string, name: string, seat: 1 | 2) => {
+    store.insertParticipant({
+      id: randomUUID(),
+      sessionId,
+      deviceHash: device,
+      name,
+      seat,
+      picksDone: false,
+      nextReady: false,
+      lastSeq: 0,
+    })
+  }
+
+  /** What one action does. An action whose effect already holds changes nothing and is accepted. */
+  function apply(session: SessionRow, people: ParticipantRow[], action: Action) {
+    switch (action.type) {
+      case 'setBatchSize':
+        if (session.phase !== 'lobby') throw new Refused('batch_size_fixed')
+        store.updateSession(session.id, { batchSize: action.size })
+        return
+      case 'start':
+        if (session.phase !== 'lobby') return
+        if (people.length < 2) throw new Refused('waiting_for_partner')
+        store.updateSession(session.id, { phase: 'picking' })
+        return
+    }
+  }
+
+  return {
+    view(device) {
+      expire()
+      return buildView(store, device)
+    },
+
+    start: (device, name, replace) =>
+      change(() => {
+        const open = store.openSession()
+        if (open) {
+          if (replace !== open.id) throw new Refused('session_open')
+          finish(open, 'replaced')
+        }
+        const id = randomUUID()
+        store.insertSession({
+          id,
+          status: 'open',
+          phase: 'lobby',
+          batchSize: 10,
+          seed: randomInt(2 ** 31),
+          createdAt: clock.now(),
+          lastActivityAt: clock.now(),
+          endedReason: null,
+        })
+        addPerson(id, device, name, 1)
+        return true
+      }),
+
+    join: (device, sessionId, name) =>
+      change(() => {
+        const session = store.session(sessionId)
+        if (session?.status !== 'open') throw new Refused('ended', 410)
+        const people = store.participants(sessionId)
+        if (people.some((p) => p.deviceHash === device)) return false
+        if (people.length >= 2) throw new Refused('session_full')
+        addPerson(sessionId, device, name, 2)
+        store.updateSession(sessionId, { lastActivityAt: clock.now() })
+        return true
+      }),
+
+    end: (device, sessionId) =>
+      change(() => {
+        const session = store.session(sessionId)
+        // Ending an ended session succeeds: both people may confirm at once.
+        if (session?.status !== 'open') return false
+        if (!store.participants(sessionId).some((p) => p.deviceHash === device)) {
+          throw new Refused('not_joined')
+        }
+        finish(session, 'ended')
+        return true
+      }),
+
+    act: (device, sessionId, action) =>
+      change(() => {
+        const session = store.session(sessionId)
+        if (session?.status !== 'open') throw new Refused('ended', 410)
+        const people = store.participants(sessionId)
+        const me = people.find((p) => p.deviceHash === device)
+        if (!me) throw new Refused('not_joined')
+        // Already handled: a phone sends again when it cannot tell whether the first got through.
+        if (action.seq <= me.lastSeq) return false
+        apply(session, people, action)
+        store.updateParticipant(me.id, { lastSeq: action.seq })
+        store.updateSession(sessionId, { lastActivityAt: clock.now() })
+        return true
+      }),
+
+    onChange(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+
+    close() {
+      cancelSweep()
+    },
+  }
+}

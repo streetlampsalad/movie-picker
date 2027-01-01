@@ -2,6 +2,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { systemClock } from '../../src/server/clock.ts'
 import { loadConfig } from '../../src/server/config.ts'
 import { createApp } from '../../src/server/http/app.ts'
 import { openStore } from '../../src/server/store/store.ts'
@@ -17,7 +18,10 @@ beforeAll(async () => {
 })
 afterAll(() => rm(folder, { recursive: true, force: true }))
 
-const app = () => createApp({ store: openStore(':memory:'), webRoot: join(folder, 'web') })
+const deps = { webRoot: '', clock: systemClock, config: { imageBase: '' } }
+const create = (store = openStore(':memory:')) =>
+  createApp({ ...deps, store, webRoot: join(folder, 'web') }).app
+const app = () => create()
 
 describe('server', () => {
   test('the health check says the server and database are up', async () => {
@@ -29,7 +33,7 @@ describe('server', () => {
   test('the health check answers 503 when the database cannot be read', async () => {
     const store = openStore(':memory:')
     store.close()
-    const broken = createApp({ store, webRoot: join(folder, 'web') })
+    const broken = create(store)
     expect((await broken.request('/api/health')).status).toBe(503)
   })
 
@@ -59,8 +63,14 @@ describe('server', () => {
   })
 
   test('reads the port and data folder, and refuses a bad port', () => {
-    expect(loadConfig({})).toEqual({ port: 3000, dataDir: '/data' })
-    expect(loadConfig({ PORT: '0', DATA_DIR: '/tmp/x' })).toEqual({ port: 0, dataDir: '/tmp/x' })
+    expect(loadConfig({})).toEqual({
+      port: 3000,
+      dataDir: '/data',
+      imageBase: 'https://image.tmdb.org/t/p',
+    })
+    expect(
+      loadConfig({ PORT: '0', DATA_DIR: '/tmp/x', PUBLIC_URL: 'http://home:3000' }),
+    ).toMatchObject({ port: 0, dataDir: '/tmp/x', publicUrl: 'http://home:3000' })
     expect(() => loadConfig({ PORT: 'three' })).toThrow('PORT')
   })
 })

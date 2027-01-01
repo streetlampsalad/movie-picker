@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { startAppServer, type AppServer } from '../support/app-server.ts'
 import { startFakeTmdb } from '../support/fake-tmdb.ts'
+import { smallControls } from '../support/screens.ts'
 
 const HOST = 'movie.test'
 let server: AppServer
@@ -26,6 +27,8 @@ const STORIES = [
   'super-yes-dialog',
   'details-sheet',
   'match-list',
+  'page-and-fields',
+  'messages',
 ]
 
 const address = (story = '') => `http://${HOST}:${String(server.port)}/gallery.html#${story}`
@@ -62,13 +65,7 @@ for (const story of STORIES) {
     await open(page, story)
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
-    const small = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>('button, a[href], input')]
-        .filter((el) => el.checkVisibility() && !el.closest('[inert]'))
-        .map((el) => ({ el: el.outerHTML.slice(0, 80), box: el.getBoundingClientRect() }))
-        .filter(({ box }) => box.width < 47.9 || box.height < 47.9)
-        .map(({ el, box }) => `${el} is ${String(box.width)}x${String(box.height)}`),
-    )
+    const small = await smallControls(page)
     expect(small).toEqual([])
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
