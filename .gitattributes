@@ -1,1 +1,3 @@
-*.sh text eol=lf
+# Keep Linux line endings on Windows too, for scripts, containers and screenshots.
+* text=auto eol=lf
+*.png binary

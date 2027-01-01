@@ -1,0 +1,21 @@
+# Start or update the app:  docker compose up -d --build
+name: movie-picker
+
+services:
+  app:
+    build:
+      context: .
+      target: app
+    image: ${APP_IMAGE:-movie-picker:local}
+    ports:
+      - '${HOST_PORT:-3000}:3000'
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - data:/data
+    restart: unless-stopped
+    init: true
+
+volumes:
+  data:

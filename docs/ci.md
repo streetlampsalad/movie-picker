@@ -1,6 +1,6 @@
 # Continuous integration
 
-Every pull request runs four checks. A pull request is ready to merge when all four pass.
+Every pull request runs nine checks. A pull request is ready to merge when all nine pass.
 
 | Check | What it does | Run it locally |
 | --- | --- | --- |
@@ -8,12 +8,17 @@ Every pull request runs four checks. A pull request is ready to merge when all f
 | `workflows` | Lints the GitHub Actions files | `scripts/check.sh workflows` |
 | `secrets` | Scans the git history for committed secrets | `scripts/check.sh secrets` |
 | `claude-review` | Claude Code reviews the diff and fails on a blocking finding | Runs in GitHub only |
+| `spec` | Validates the OpenSpec files and finds a test for every built scenario | `scripts/check.sh spec` |
+| `static` | Checks formatting, lint, types and raw colours | `scripts/check.sh static` |
+| `unit` | Runs the unit and API tests with no network, failing on a skipped test | `scripts/check.sh unit` |
+| `browser` | Runs two-phone browser tests, an accessibility scan and screenshots | `scripts/check.sh browser` |
+| `build` | Builds the image, checks the JavaScript budget, starts it and waits for its health check | `scripts/check.sh build` |
 
-The first three run in Docker, with the same pinned images locally and in CI. `scripts/check.sh` with no argument runs all three.
+All but `claude-review` run in Docker, with the same pinned images locally and in CI. `scripts/check.sh` with no argument runs all eight. A failed `browser` job uploads its screenshots and diffs as an artifact.
 
 ## Waiting for results
 
-Wait for these four check runs by name. Other apps installed on the repository add check suites that can stay queued, so do not wait for every suite.
+Wait for these nine check runs by name, as `scripts/merge.sh` does. Other apps installed on the repository add check suites that can stay queued, so do not wait for every suite.
 
 ## Claude review setup
 
@@ -29,6 +34,6 @@ To bill an API key instead, save it as `ANTHROPIC_API_KEY` and swap the `claude_
 
 Forks get no secrets, so `claude-review` fails on them. A fork can also change the workflow files its own pull request runs, so a green check there proves little. Agents never merge a fork pull request without the repository owner's approval.
 
-## Adding app checks
+## Adding a check
 
-Once there is app code, add its checks (static analysis, spec validation, unit tests, browser tests, build) as new cases in `scripts/check.sh` and matching jobs in `.github/workflows/ci.yml`. Keep jobs free of path filters, so a check is never missing from a pull request.
+Add a case to `scripts/check.sh`, a job with the same name to `.github/workflows/ci.yml`, and the name to `scripts/merge.sh`. Keep jobs free of path filters, so a check is never missing from a pull request. The repository owner then adds the name to the "Protect main" ruleset.
