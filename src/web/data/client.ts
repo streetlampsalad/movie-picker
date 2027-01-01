@@ -47,7 +47,7 @@ queryClient.setMutationDefaults(ACTION, {
   },
   onError: (error) => {
     if (!(error instanceof Refused)) return
-    const { view } = error.body as { view?: View }
+    const view = (error.body as { view?: View } | null)?.view
     if (view) acceptView(view)
     // A session that has ended says so by itself.
     if (error.status !== 410) queryClient.setQueryData(REFUSED, true)

@@ -32,7 +32,11 @@ export async function api<T>(
         body: JSON.stringify(body ?? {}),
       }),
     })
-    data = await response.json()
+    // A refusal need not be JSON, such as "too large". Any other answer must be.
+    data = await response.json().catch((error: unknown) => {
+      if (response.status >= 400 && response.status < 500) return null
+      throw error
+    })
   } catch {
     throw new Unreachable()
   }
