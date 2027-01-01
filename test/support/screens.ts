@@ -139,6 +139,17 @@ export function serverView(page: Page): Promise<View> {
 export const serverAnswers = async (page: Page) =>
   (await serverView(page)).session?.batch?.answers.filter(Boolean)
 
+/** Taps one answer and waits for the next card, or for the end of the batch. */
+export async function answer(page: Page, given: 'Yes' | 'No') {
+  const before = (await count(page).textContent()) ?? ''
+  await button(page, given).click()
+  await expect(page.getByText(before, { exact: true })).toHaveCount(0)
+}
+
+export async function send(page: Page) {
+  await button(page, 'Send my answers').click()
+}
+
 /** Taps through the rest of the batch. */
 export async function answerAll(page: Page, answer: 'Yes' | 'No') {
   const total = Number((await count(page).textContent())?.split(' of ')[1])

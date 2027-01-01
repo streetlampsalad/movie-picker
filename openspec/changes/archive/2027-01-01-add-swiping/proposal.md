@@ -25,4 +25,4 @@ None.
 
 ## Impact
 
-Builds on `add-genre-picking`. Depends on choices C1, C2, C4, C5 and C9 in [the product spec](../../../docs/product-spec.md).
+Builds on `add-genre-picking`. Depends on choices C1, C2, C4, C5 and C9 in [the product spec](../../../../docs/product-spec.md).

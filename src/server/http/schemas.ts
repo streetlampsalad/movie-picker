@@ -33,5 +33,6 @@ export const actionBody: z.ZodType<Action> = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('undo'), seq, batch, position }),
   z.object({ type: z.literal('send'), seq, batch }),
+  z.object({ type: z.literal('nextBatch'), seq, batch }),
   z.object({ type: z.literal('retry'), seq }),
 ])

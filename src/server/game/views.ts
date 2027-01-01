@@ -2,6 +2,7 @@
 import type { View } from '../../shared/view.ts'
 import type { Store } from '../store/store.ts'
 import type { PreparingStatus } from './preparer.ts'
+import { results, sentBatches } from './results.ts'
 
 export function buildView(
   store: Store,
@@ -30,7 +31,8 @@ export function buildView(
   }
 
   const partner = people.find((p) => p.id !== me.id)
-  const latest = session.phase === 'swiping' ? store.latestBatch(session.id) : null
+  const dealt = ['swiping', 'no_match', 'list'].includes(session.phase)
+  const latest = dealt ? store.latestBatch(session.id) : null
   const votes = latest ? store.votes(latest.id) : []
   const sent = latest ? store.sentBy(latest.id) : []
   const answers = new Map(
@@ -72,7 +74,17 @@ export function buildView(
     askedMore: null,
     stayNotice: false,
     noMoreMovies: session.noMoreMovies,
-    list: null,
+    list:
+      session.phase === 'list'
+        ? {
+            entries: results(sentBatches(store, session.id)).map(({ movie, superBy, isNew }) => ({
+              card: { ...movie.card, addedByMe: movie.addedBy.includes(me.id) },
+              superBy: superBy.map((id) => (id === me.id ? 'me' : 'partner')),
+              isNew,
+            })),
+            nothingNew: false,
+          }
+        : null,
   }
   return view
 }

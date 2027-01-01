@@ -140,6 +140,8 @@ export interface Store {
   /** Stored complete or not at all: call it inside a transaction. */
   insertBatch(sessionId: string, movies: StoredMovie[], now: number): void
   latestBatch(sessionId: string): BatchRow | null
+  /** Every batch of a session, oldest first. */
+  batches(sessionId: string): BatchRow[]
   batchCount(sessionId: string): number
   shownMovies(sessionId: string): Set<number>
   votes(batchId: string): VoteRow[]
@@ -223,6 +225,22 @@ export function openStore(path: string): Store {
         n: number
       }
     ).n
+  const batches = (sessionId: string): BatchRow[] => {
+    const movies = db.prepare(
+      'SELECT card, added_by FROM batch_movie WHERE batch_id = ? ORDER BY position',
+    )
+    return db
+      .prepare('SELECT id, number FROM batch WHERE session_id = ? ORDER BY number')
+      .all(sessionId)
+      .map((batch) => ({
+        id: batch.id as string,
+        number: batch.number as number,
+        movies: movies.all(batch.id as string).map((row) => ({
+          card: JSON.parse(row.card as string) as BatchCard,
+          addedBy: JSON.parse(row.added_by as string) as string[],
+        })),
+      }))
+  }
   const one = <T>(sql: string, map: (row: Row) => T, ...values: SQLInputValue[]): T | null => {
     const row = db.prepare(sql).get(...values)
     return row ? map(row) : null
@@ -299,22 +317,9 @@ export function openStore(path: string): Store {
       })
     },
     latestBatch(sessionId) {
-      const batch = db
-        .prepare('SELECT id, number FROM batch WHERE session_id = ? ORDER BY number DESC LIMIT 1')
-        .get(sessionId)
-      if (!batch) return null
-      const rows = db
-        .prepare('SELECT card, added_by FROM batch_movie WHERE batch_id = ? ORDER BY position')
-        .all(batch.id as string)
-      return {
-        id: batch.id as string,
-        number: batch.number as number,
-        movies: rows.map((row) => ({
-          card: JSON.parse(row.card as string) as BatchCard,
-          addedBy: JSON.parse(row.added_by as string) as string[],
-        })),
-      }
+      return batches(sessionId).at(-1) ?? null
     },
+    batches,
     batchCount,
     shownMovies: (sessionId) =>
       new Set(

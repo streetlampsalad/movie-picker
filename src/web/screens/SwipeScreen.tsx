@@ -23,7 +23,8 @@ export function SwipeScreen({ session, batch }: { session: SessionView; batch: B
     imageBase === undefined ? undefined : batch.movies.map(posterOf),
   )
   if (!ready) return <PreparingScreen session={session} />
-  return <Deck session={session} batch={batch} posterOf={posterOf} />
+  // A new batch starts afresh, even if this phone missed everything between the two.
+  return <Deck key={batch.number} session={session} batch={batch} posterOf={posterOf} />
 }
 
 function Deck({

@@ -162,7 +162,7 @@ interface View {
 }
 ```
 
-`partner` never carries picks, answers or a Super Yes. A `Card` is `{movieId, title, year, runtime, rating, genres, score, overview, posterPath, addedByMe}`, with missing facts left out. `addedByMe` is true only when this person tagged it "want to watch". A `ListEntry` is `{card, superBy, isNew}`, where `superBy` lists `'me'` and `'partner'`.
+`batch` is the latest one while swiping and afterwards, so that the phone can say which batch an action is for. `partner` never carries picks, answers or a Super Yes. A `Card` is `{movieId, title, year, runtime, rating, genres, score, overview, posterPath, addedByMe}`, with missing facts left out. `addedByMe` is true only when this person tagged it "want to watch". A `ListEntry` is `{card, superBy, isNew}`, where `superBy` lists `'me'` and `'partner'`.
 
 ## Keeping the phones in step
 

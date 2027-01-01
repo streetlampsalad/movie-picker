@@ -117,3 +117,40 @@ describe('answering', () => {
     expect(screenFor(shown)).toBe('send')
   })
 })
+
+describe('between batches', () => {
+  const between = (me: Partial<SessionView['me']> = {}): View => ({
+    ...view,
+    session: {
+      ...session,
+      phase: 'no_match',
+      me: { ...session.me, picksDone: true, picks: { genres: [35], themes: [] }, ...me },
+      batch: { number: 1, movies: [], answers: [], sent: true },
+    },
+  })
+  const act = (from: View, action: PendingAction['action']) =>
+    applyPending(from, [{ sessionId: 's1', action }])
+
+  test('shows the choice of what next, the picks while changing them, and the list', () => {
+    expect(screenFor(between())).toBe('noMatch')
+    expect(screenFor(between({ picksDone: false }))).toBe('picking')
+    expect(screenFor({ ...view, session: { ...session, phase: 'list' } })).toBe('list')
+  })
+
+  test('draws being ready, changing picks and finishing them, and never the next batch', () => {
+    const ready = act(between(), { type: 'nextBatch', batch: 1, seq: 3 })
+    expect(ready.session).toMatchObject({ phase: 'no_match', me: { nextReady: true } })
+    const changing = act(ready, { type: 'editPicks', seq: 3 })
+    expect(changing.session?.me).toMatchObject({ picksDone: false, nextReady: false })
+    const picked = act(changing, { type: 'setPicks', genres: [27], themes: [], seq: 3 })
+    expect(picked.session?.me.picks.genres).toEqual([27])
+    const done = act(picked, { type: 'donePicking', seq: 3 })
+    expect(done.session?.me).toMatchObject({ picksDone: true, nextReady: true })
+    expect(done.session?.phase).toBe('no_match')
+  })
+
+  test('does not make a person ready by a late second tap on Done', () => {
+    const late = act(between(), { type: 'donePicking', seq: 3 })
+    expect(late.session?.me.nextReady).toBe(false)
+  })
+})
