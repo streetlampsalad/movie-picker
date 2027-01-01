@@ -18,7 +18,7 @@ test.afterAll(async () => {
 const address = () => `http://${HOST}:${String(server.port)}/`
 
 const ready = (page: Page) =>
-  expect(page.getByRole('status')).toHaveText('This phone can reach the app.')
+  expect(page.getByRole('button', { name: 'Start a session' })).toBeVisible()
 
 test('foundations: two phones reach the app over plain HTTP', async ({ browser }) => {
   const phones = await Promise.all([browser.newContext(), browser.newContext()])
@@ -59,5 +59,5 @@ test('foundations: nothing jumps about while the page loads', async ({ page }) =
 test('foundations: the page looks as it did', async ({ page }) => {
   await page.goto(address())
   await ready(page)
-  await expect(page).toHaveScreenshot('placeholder.png')
+  await expect(page).toHaveScreenshot('start.png')
 })

@@ -1,0 +1,8 @@
+.code {
+  width: min(220px, 60vw);
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: var(--radius-tile);
+  background: var(--colour-solid);
+  fill: var(--colour-on-solid);
+}

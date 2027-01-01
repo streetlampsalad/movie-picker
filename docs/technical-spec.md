@@ -183,9 +183,9 @@ shown = applyPending(serverView, pendingActions)
 - The cached server view is written only by the stream and by action replies, both through the `rev` check.
 - `applyPending` draws the pending actions with `seq` above `me.lastSeq`, in order. So when a pushed view already includes an action whose reply is still on the way, it is not applied twice.
 - It may change only the person's own side: picks, added movies, own answers, own Super Yes, batch size and own readiness. It never changes `phase`, `partner`, `list` or `batch.movies`. An action that no longer fits the view does nothing.
-- All actions go through one TanStack mutation key and one `scope`, so they are sent one at a time in order. Their functions are registered with `setMutationDefaults`, so they survive a reload.
+- All actions go through one TanStack mutation key and one `scope`, so they are sent one at a time in order. Their functions are registered with `setMutationDefaults`.
 - Network errors, timeouts (8 seconds) and 5xx answers are retried for ever, waiting 1, 2, 4 and then 5 seconds. A 4xx answer drops the action, and the person is told unless the session has ended.
-- Pending actions are saved to `localStorage`, including ones between retries. On load **every** restored action is restarted, not only paused ones.
+- Pending actions are saved to `localStorage`, including ones between retries. On load **every** restored action is restarted, not only paused ones. The app keeps this list itself, and writes it as each action is made: TanStack's persister writes at most once a second, which can lose the last answer.
 - A new `seq` is one above the larger of the number saved on the phone and `lastSeq`, and is saved as soon as it is used.
 
 | Shown at once | Waits for the server |

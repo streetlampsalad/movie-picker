@@ -1,39 +1,49 @@
-import { useEffect, useState } from 'react'
-import type { Health } from '../shared/health.ts'
-import styles from './App.module.css'
+import { applyPending, screenFor } from '../shared/screens.ts'
+import { usePending, useRefused, useRetrying, useView } from './data/client.ts'
+import { useViewStream } from './data/stream.ts'
+import { Notice, Notices } from './design/Notice.tsx'
+import { Page } from './design/Page.tsx'
 import { Screen } from './design/Screen.tsx'
-
-// A placeholder that proves a phone can reach the server (task F4). The real screens replace it.
-const MESSAGES = {
-  checking: 'Checking the connection…',
-  ok: 'This phone can reach the app.',
-  failed: 'The page loaded, but the server did not answer. Reload to try again.',
-}
+import { LobbyScreen } from './screens/LobbyScreen.tsx'
+import { PickingScreen } from './screens/PickingScreen.tsx'
+import { StartScreen } from './screens/StartScreen.tsx'
 
 export function App() {
-  const [status, setStatus] = useState<keyof typeof MESSAGES>('checking')
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch('/api/health', { signal: controller.signal })
-      .then(async (response) => {
-        const health = (await response.json()) as Health
-        setStatus(health.status === 'ok' ? 'ok' : 'failed')
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setStatus('failed')
-      })
-    return () => {
-      controller.abort()
-    }
-  }, [])
+  const server = useView()
+  const pending = usePending()
+  const connected = useViewStream()
+  const retrying = useRetrying()
+  const [refused, dismiss] = useRefused()
 
   return (
+    <>
+      {server ? <Current view={applyPending(server, pending)} /> : <Connecting />}
+      <Notices>
+        {(!connected || retrying) && <Notice message="Reconnecting…" />}
+        {refused && <Notice message="That change didn’t go through." onDismiss={dismiss} />}
+      </Notices>
+    </>
+  )
+}
+
+function Connecting() {
+  return (
     <Screen>
-      <div className={styles.welcome}>
-        <h1>Movie Picker</h1>
-        <p role="status">{MESSAGES[status]}</p>
-      </div>
+      <Page heading="Movie Picker">
+        <p>Connecting…</p>
+      </Page>
     </Screen>
   )
+}
+
+/** The screen is worked out from the view, never stored. */
+function Current({ view }: { view: Parameters<typeof screenFor>[0] }) {
+  const { session } = view
+  if (!session) return <StartScreen view={view} />
+  switch (screenFor(view)) {
+    case 'lobby':
+      return <LobbyScreen session={session} />
+    default:
+      return <PickingScreen session={session} />
+  }
 }

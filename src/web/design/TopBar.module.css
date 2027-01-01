@@ -1,0 +1,16 @@
+.bar {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: var(--space-2) var(--space-2) 0;
+}
+
+.menu {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border-radius: 50%;
+  font-size: 1.375rem;
+}

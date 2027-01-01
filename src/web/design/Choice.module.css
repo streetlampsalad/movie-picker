@@ -1,0 +1,41 @@
+.choice {
+  border: 0;
+}
+
+.choice legend {
+  width: 100%;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-small);
+  font-weight: 700;
+  text-align: center;
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--colour-badge);
+}
+
+.row label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  min-height: var(--target);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.row label:has(:checked) {
+  background: var(--colour-solid);
+  color: var(--colour-on-solid);
+}
+
+.row label:has(:focus-visible) {
+  outline: 3px solid var(--colour-text);
+  outline-offset: 2px;
+}

@@ -3,15 +3,22 @@
 import { useState, type ReactNode } from 'react'
 import type { Answer } from '../../shared/card.ts'
 import { Button } from '../design/Button.tsx'
+import { Choice } from '../design/Choice.tsx'
 import { DecisionButtons } from '../design/DecisionButtons.tsx'
 import { DetailsSheet } from '../design/DetailsSheet.tsx'
 import { ChipGroup, GenreChip } from '../design/GenreChip.tsx'
 import { MatchList, type Match } from '../design/MatchList.tsx'
 import { MovieCard } from '../design/MovieCard.tsx'
+import { Notice, Notices } from '../design/Notice.tsx'
+import { Page } from '../design/Page.tsx'
+import { Panel, PanelRow } from '../design/Panel.tsx'
 import { Progress } from '../design/Progress.tsx'
+import { QrCode } from '../design/QrCode.tsx'
 import { Screen, themeStyle } from '../design/Screen.tsx'
 import { SuperYesDialog } from '../design/SuperYesDialog.tsx'
 import { SwipeDeck } from '../design/SwipeDeck.tsx'
+import { TextField } from '../design/TextField.tsx'
+import { MenuButton, TopBar } from '../design/TopBar.tsx'
 import { usePosterHue } from '../design/usePosterHue.ts'
 import { MISSING_FACTS, NO_POSTER, SAMPLES, type Sample } from './samples.ts'
 import styles from './gallery.module.css'
@@ -104,6 +111,60 @@ function OneCard({ sample }: { sample: Sample }) {
       <div className={styles.card}>
         <MovieCard card={sample.card} poster={sample.poster} onMore={() => undefined} />
       </div>
+    </Screen>
+  )
+}
+
+function PageAndFields() {
+  const [name, setName] = useState('Alex')
+  const [size, setSize] = useState<10 | 20>(10)
+  return (
+    <Screen>
+      <Page
+        heading="A page"
+        top={
+          <TopBar>
+            <MenuButton onClick={() => undefined} />
+          </TopBar>
+        }
+        footer={<Button variant="primary">Start</Button>}
+      >
+        <TextField label="Your name" value={name} onChange={setName} />
+        <QrCode text="http://192.168.1.20:3000" label="QR code for the app’s address" />
+        <Choice
+          label="Movies in a batch"
+          options={[10, 20] as const}
+          value={size}
+          onChange={setSize}
+        />
+      </Page>
+    </Screen>
+  )
+}
+
+function Messages() {
+  const [open, setOpen] = useState(true)
+  return (
+    <Screen>
+      <h1 className="visually-hidden">Messages</h1>
+      <Notices>
+        <Notice message="Reconnecting…" />
+        <Notice message="That change didn’t go through." onDismiss={() => undefined} />
+      </Notices>
+      {open && (
+        <Panel
+          heading="Start over?"
+          onClose={() => {
+            setOpen(false)
+          }}
+        >
+          <p>This ends the session on both phones.</p>
+          <PanelRow>
+            <Button>Cancel</Button>
+            <Button variant="primary">Start over</Button>
+          </PanelRow>
+        </Panel>
+      )}
     </Screen>
   )
 }
@@ -274,4 +335,6 @@ export const STORIES: { id: string; name: string; render: () => ReactNode }[] = 
   },
   { id: 'details-sheet', name: 'Movie details', render: () => <SwipeScreen details /> },
   { id: 'match-list', name: 'Match list', render: () => <List /> },
+  { id: 'page-and-fields', name: 'Page and fields', render: () => <PageAndFields /> },
+  { id: 'messages', name: 'Notices and panel', render: () => <Messages /> },
 ]

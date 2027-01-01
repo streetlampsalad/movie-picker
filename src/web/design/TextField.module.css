@@ -1,0 +1,22 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  text-align: left;
+}
+
+.field label {
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.field input {
+  width: 100%;
+  min-height: var(--target);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--colour-track);
+  border-radius: var(--radius-button);
+  background: var(--colour-overlay);
+  font-size: var(--text-button);
+}

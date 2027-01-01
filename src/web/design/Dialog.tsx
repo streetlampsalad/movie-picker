@@ -1,8 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useBackToClose } from './useBackToClose.ts'
 
 /**
  * A modal on the native <dialog>, which keeps focus inside and the page behind out of reach. The
- * owner renders it while it is open.
+ * owner renders it while it is open. Back closes it.
  */
 export function Dialog({
   labelledBy,
@@ -23,6 +24,7 @@ export function Dialog({
       dialog?.close()
     }
   }, [])
+  useBackToClose(onClose)
   return (
     <dialog
       ref={ref}

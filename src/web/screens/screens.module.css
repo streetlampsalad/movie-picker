@@ -1,0 +1,20 @@
+/* Layout that belongs to one screen. Anything used twice moves into design/. */
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.people li {
+  padding: var(--space-3);
+  border-radius: var(--radius-tile);
+  background: var(--colour-overlay-soft);
+  font-weight: 700;
+}
+
+.address {
+  font-size: var(--text-button);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}

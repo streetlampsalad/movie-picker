@@ -36,14 +36,16 @@ Check the token. This should say `TMDB accepted the token.`
 docker compose run --rm app node src/server/tmdb/check-token.ts
 ```
 
-Then open <http://localhost:3000> on the computer. It should say **This phone can reach the app.**
+Then open <http://localhost:3000> on the computer. It should show the **Movie Picker** start screen.
 
 ## Open it on the phones
 
 1. Make sure Windows treats your Wi-Fi as a **Private** network: Settings, Network & internet, Wi-Fi, your network's properties.
 2. Find the computer's address. Run `ipconfig` and read the **IPv4 Address** under your Wi-Fi or Ethernet adapter. It usually starts with `192.168.`. Ignore adapters named `vEthernet` or `WSL`.
 3. On each phone, connected to the same Wi-Fi, open Chrome and go to `http://<that address>:3000`, for example `http://192.168.1.20:3000`. Type the `http://` yourself.
-4. Both phones should say **This phone can reach the app.** Bookmark the page or add it to the home screen.
+4. Both phones should show the start screen. Bookmark the page or add it to the home screen.
+
+After the first phone starts a session, its screen shows a QR code the second phone can scan. If you opened the app on the computer as `localhost`, that code is no use to a phone: set `PUBLIC_URL` in `.env` to `http://<that address>:3000`.
 
 So the address does not change later, reserve it for the computer in your router's settings (often called "DHCP reservation" or "address reservation").
 

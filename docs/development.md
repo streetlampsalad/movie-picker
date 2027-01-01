@@ -5,8 +5,8 @@
 | Folder | Holds |
 | --- | --- |
 | `src/shared/` | Types and rules used by both the phone and the server |
-| `src/server/` | The Node server: `http/`, `store/`, `tmdb/` |
-| `src/web/` | The React app that the phones load. The design system is in `design/`, its gallery in `gallery/` |
+| `src/server/` | The Node server: `http/`, `game/`, `store/`, `tmdb/` |
+| `src/web/` | The React app that the phones load: `screens/`, and `data/` for the view stream and action queue. The design system is in `design/`, its gallery in `gallery/` |
 | `test/unit/`, `test/api/` | Vitest |
 | `test/browser/` | Playwright, with screenshot baselines |
 | `test/support/` | Fake TMDB, made-up movies and fake clock. Never shipped |

@@ -14,6 +14,7 @@ const PATHS = {
   ),
   undo: <path d="M9 7l-5 5 5 5M4 12h10a6 6 0 0 1 6 6" />,
   check: <path d="M5 13l4 4L19 7" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
 }
 
 /** Decoration only: the control it sits in carries the name. */
