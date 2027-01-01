@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import { BUDGET_BYTES, initialScripts } from '../../scripts/check-bundle.ts'
 import { rawColourLines } from '../../scripts/check-colours.ts'
 import { findProblems, scenarioNames } from '../../scripts/check-scenarios.ts'
+import vitestConfig from '../../vitest.config.ts'
 
 describe('static check', () => {
   test.each([
@@ -64,5 +65,11 @@ describe('build check', () => {
 
   test('keeps the budget agreed in decision 0008', () => {
     expect(BUDGET_BYTES).toBe(180 * 1024)
+  })
+})
+
+describe('unit check', () => {
+  test('keeps line coverage at 80% or more', () => {
+    expect(vitestConfig.test?.coverage?.thresholds).toEqual({ lines: 80 })
   })
 })

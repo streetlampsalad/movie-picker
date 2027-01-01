@@ -11,7 +11,7 @@ const restrict = (files, patterns) => ({
 const noTestCode = { group: ['**/test/**'], message: 'src/ must not import test code.' }
 
 export default defineConfig(
-  globalIgnores(['dist/', 'test-results/', 'docs/']),
+  globalIgnores(['dist/', 'test-results/', 'coverage/', 'docs/']),
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

@@ -1,0 +1,29 @@
+name: CodeQL
+
+# The "Protect main" ruleset blocks a merge on what this scan finds.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly, so that newly published queries also run over unchanged code.
+    - cron: '23 18 * * 0'
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript, actions
+      - uses: github/codeql-action/analyze@v4
