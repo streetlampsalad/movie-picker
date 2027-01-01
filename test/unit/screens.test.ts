@@ -13,6 +13,7 @@ const session: SessionView = {
     nextReady: false,
     picks: { genres: [], themes: [] },
     superYes: null,
+    added: [],
   },
   partner: { name: 'Sam', picksDone: false, nextReady: false, answered: 0, sent: false },
   batch: null,
@@ -165,5 +166,33 @@ describe('between batches', () => {
   test('does not make a person ready by a late second tap on Done', () => {
     const late = act(between(), { type: 'donePicking', seq: 3 })
     expect(late.session?.me.nextReady).toBe(false)
+  })
+})
+
+describe('added movies', () => {
+  const picking: View = { ...view, session: { ...session, phase: 'picking' } }
+  const movie = { movieId: 1, title: 'One', genreIds: [18] }
+  const set = (from: View, movieId: number, tag: 'want' | 'like' | null) =>
+    applyPending(from, [
+      { sessionId: 's1', action: { type: 'setMovie', ...movie, movieId, tag, seq: 3 } },
+    ])
+  const added = (from: View) => from.session?.me.added.map((m) => [m.movieId, m.tag])
+
+  test('draws adding, changing a tag and removing', () => {
+    const one = set(picking, 1, 'want')
+    expect(added(one)).toEqual([[1, 'want']])
+    const two = set(one, 2, 'like')
+    expect(added(set(two, 1, 'like'))).toEqual([
+      [1, 'like'],
+      [2, 'like'],
+    ])
+    expect(added(set(two, 1, null))).toEqual([[2, 'like']])
+  })
+
+  test('does not draw a sixth movie to watch', () => {
+    const five = [1, 2, 3, 4, 5].reduce((from, id) => set(from, id, 'want'), picking)
+    expect(added(set(five, 6, 'want'))).toHaveLength(5)
+    expect(added(set(five, 6, 'like'))).toHaveLength(6)
+    expect(added(set(five, 5, 'want'))).toHaveLength(5)
   })
 })

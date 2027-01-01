@@ -9,6 +9,7 @@ import { DetailsSheet } from '../design/DetailsSheet.tsx'
 import { ChipGroup, GenreChip } from '../design/GenreChip.tsx'
 import { MatchList, type Match } from '../design/MatchList.tsx'
 import { MovieCard } from '../design/MovieCard.tsx'
+import { MovieList, MovieRow } from '../design/MovieRow.tsx'
 import { Notice, Notices } from '../design/Notice.tsx'
 import { Page } from '../design/Page.tsx'
 import { Panel, PanelRow } from '../design/Panel.tsx'
@@ -137,6 +138,34 @@ function PageAndFields() {
           value={size}
           onChange={setSize}
         />
+      </Page>
+    </Screen>
+  )
+}
+
+function Rows() {
+  const [text, setText] = useState('the twin')
+  const [tag, setTag] = useState<'Want to watch' | 'Something like this'>('Want to watch')
+  return (
+    <Screen>
+      <Page heading="Movie rows">
+        <TextField label="Search for a movie" type="search" value={text} onChange={setText} />
+        <MovieList label="Search results">
+          <MovieRow title={at(0).card.title} year={at(0).card.year} poster={at(0).poster}>
+            <Button>Want to watch</Button>
+            <Button>Something like this</Button>
+          </MovieRow>
+          <MovieRow title={NO_POSTER.card.title} year={NO_POSTER.card.year} poster={{}}>
+            <Choice
+              label="How to use it"
+              hideLabel
+              options={['Want to watch', 'Something like this'] as const}
+              value={tag}
+              onChange={setTag}
+            />
+            <Button>Remove</Button>
+          </MovieRow>
+        </MovieList>
       </Page>
     </Screen>
   )
@@ -337,4 +366,5 @@ export const STORIES: { id: string; name: string; render: () => ReactNode }[] = 
   { id: 'match-list', name: 'Match list', render: () => <List /> },
   { id: 'page-and-fields', name: 'Page and fields', render: () => <PageAndFields /> },
   { id: 'messages', name: 'Notices and panel', render: () => <Messages /> },
+  { id: 'movie-rows', name: 'Search and movie rows', render: () => <Rows /> },
 ]

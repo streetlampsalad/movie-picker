@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite'
 import type { Answer } from '../../shared/card.ts'
-import type { BatchSize, Phase, Picks } from '../../shared/view.ts'
+import type { AddedMovie, BatchSize, Phase, Picks } from '../../shared/view.ts'
 import type { BatchCard } from '../deck/builder.ts'
 
 const SCHEMA_VERSION = '1'
@@ -38,6 +38,16 @@ const SCHEMA = `
     kind TEXT NOT NULL CHECK (kind IN ('genre', 'theme')),
     ref INTEGER NOT NULL,
     PRIMARY KEY (participant_id, kind, ref)
+  );
+  CREATE TABLE IF NOT EXISTS added_movie (
+    participant_id TEXT NOT NULL REFERENCES participant (id),
+    movie_id INTEGER NOT NULL,
+    tag TEXT NOT NULL CHECK (tag IN ('want', 'like')),
+    title TEXT NOT NULL,
+    year INTEGER,
+    poster_path TEXT,
+    genre_ids TEXT NOT NULL,
+    PRIMARY KEY (participant_id, movie_id)
   );
   CREATE TABLE IF NOT EXISTS batch (
     id TEXT PRIMARY KEY,
@@ -137,6 +147,10 @@ export interface Store {
   updateParticipant(id: string, changes: Partial<ParticipantRow>): void
   picks(participantId: string): Picks
   setPicks(participantId: string, picks: Picks): void
+  /** In the order they were first added. */
+  added(participantId: string): AddedMovie[]
+  /** Replaces everything a person has added. */
+  setAdded(participantId: string, movies: AddedMovie[]): void
   /** Stored complete or not at all: call it inside a transaction. */
   insertBatch(sessionId: string, movies: StoredMovie[], now: number): void
   latestBatch(sessionId: string): BatchRow | null
@@ -303,6 +317,32 @@ export function openStore(path: string): Store {
       for (const id of picks.genres) add.run(participantId, 'genre', id)
       for (const id of picks.themes) add.run(participantId, 'theme', id)
     },
+    added: (participantId) =>
+      db
+        .prepare('SELECT * FROM added_movie WHERE participant_id = ? ORDER BY rowid')
+        .all(participantId)
+        .map((row) => ({
+          movieId: row.movie_id as number,
+          tag: row.tag as AddedMovie['tag'],
+          title: row.title as string,
+          ...(row.year !== null && { year: row.year as number }),
+          ...(row.poster_path !== null && { posterPath: row.poster_path as string }),
+          genreIds: JSON.parse(row.genre_ids as string) as number[],
+        })),
+    setAdded(participantId, movies) {
+      db.prepare('DELETE FROM added_movie WHERE participant_id = ?').run(participantId)
+      for (const { movieId, tag, title, year, posterPath, genreIds } of movies) {
+        insert('added_movie', {
+          participantId,
+          movieId,
+          tag,
+          title,
+          year: year ?? null,
+          posterPath: posterPath ?? null,
+          genreIds: JSON.stringify(genreIds),
+        })
+      }
+    },
     insertBatch(sessionId, movies, now) {
       const number = batchCount(sessionId) + 1
       const id = randomUUID()
@@ -371,6 +411,7 @@ export function openStore(path: string): Store {
       // Children first, as the foreign keys require.
       for (const sql of [
         `DELETE FROM pick WHERE participant_id IN ${mine}`,
+        `DELETE FROM added_movie WHERE participant_id IN ${mine}`,
         `DELETE FROM vote WHERE batch_id IN ${batches}`,
         `DELETE FROM sent WHERE batch_id IN ${batches}`,
         'DELETE FROM batch_movie WHERE session_id = ?',

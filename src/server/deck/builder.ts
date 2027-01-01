@@ -1,6 +1,8 @@
 // Finds candidates for two people's picks and builds a batch. It reaches TMDB only through the
 // gateway, and fails rather than return less than there is.
 import type { Card } from '../../shared/card.ts'
+import { THEMES } from '../../shared/catalogue.ts'
+import type { Tag } from '../../shared/view.ts'
 import type { Detail, Listed, Movies, Page } from '../tmdb/movies.ts'
 import {
   composeBatch,
@@ -16,6 +18,8 @@ export interface Taste {
   genres: number[]
   /** TMDB keyword ids. */
   themes: number[]
+  /** Movies they named while picking. */
+  added?: { movieId: number; tag: Tag }[]
 }
 
 export interface Request {
@@ -53,6 +57,27 @@ const query = (params: Record<string, string>, themeOf: Person[] = []): Query =>
   read: new Set(),
 })
 
+const THEME_IDS: readonly number[] = THEMES.map((theme) => theme.id)
+const union = (a: number[], b: number[]) => [...new Set([...a, ...b])]
+
+/** A person's picks, widened by what the movies they added have in common. */
+function profile(picked: Taste, examples: Detail[]): Taste {
+  const counts = new Map<number, number>()
+  for (const movie of examples) {
+    for (const id of movie.genreIds) counts.set(id, (counts.get(id) ?? 0) + 1)
+  }
+  // The two most common genres. Sorting keeps the order they were first seen among equals.
+  const common = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 2)
+  const themes = examples.flatMap((m) => m.keywordIds.filter((id) => THEME_IDS.includes(id)))
+  return {
+    genres: union(
+      picked.genres,
+      common.map(([id]) => id),
+    ),
+    themes: union(picked.themes, themes),
+  }
+}
+
 const any = (ids: number[]) => ids.join('|')
 const both = (a: number, b: number) => [...new Set([a, b])].join(',')
 
@@ -81,10 +106,37 @@ function pairQueries([a, b]: [Taste, Taste]): Query[] {
 }
 
 export function createDeck(movies: Movies) {
+  /** The movies each person added, and which of all of them to show or to leave out. */
+  async function examplesOf(people: [Taste, Taste], signal: AbortSignal) {
+    const all = people.flatMap((p) => p.added ?? [])
+    const ids = [...new Set(all.map((m) => m.movieId))]
+    const fetched = await Promise.all(ids.map((id) => movies.detail(id, signal)))
+    const details = new Map(fetched.flatMap((d, i) => (d ? [[ids[i]!, d] as const] : [])))
+    const wanted = new Set(all.filter((m) => m.tag === 'want').map((m) => m.movieId))
+    // "Something like this" only guides, unless the other person wants to watch it.
+    const onlyLiked = new Set(ids.filter((id) => !wanted.has(id)))
+    return { details, wanted: [...wanted], onlyLiked }
+  }
+
   async function build(request: Request): Promise<BatchCard[]> {
-    const { people, size, shown, now, signal } = request
+    const { size, shown, now, signal } = request
     const random: Random = seededRandom(request.seed, request.batchNumber)
-    const found = new Map<number, { movie: Listed; themes: Set<Person> }>()
+    const found = new Map<
+      number,
+      { movie: Listed; themes: Set<Person>; recommended: Set<Person> }
+    >()
+    const examples = await examplesOf(request.people, signal)
+    const ofPerson = (person: Person) =>
+      (request.people[person].added ?? []).flatMap((m) => examples.details.get(m.movieId) ?? [])
+    const people: [Taste, Taste] = [
+      profile(request.people[0], ofPerson(0)),
+      profile(request.people[1], ofPerson(1)),
+    ]
+    // Wanted movies skip the quality floor, but never the adult check.
+    const wanted = examples.wanted.filter((id) => {
+      const detail = examples.details.get(id)
+      return detail && !detail.adult && !shown.has(id)
+    })
 
     const base = {
       include_adult: 'false',
@@ -94,12 +146,23 @@ export function createDeck(movies: Movies) {
       'primary_release_date.lte': releaseCutoff(now),
     }
 
+    /** Takes a movie as a candidate, if it may be suggested at all. */
+    const consider = (movie: Listed) => {
+      if (shown.has(movie.id) || examples.onlyLiked.has(movie.id) || !meetsFloor(movie, now)) {
+        return undefined
+      }
+      const entry = found.get(movie.id) ?? {
+        movie,
+        themes: new Set<Person>(),
+        recommended: new Set<Person>(),
+      }
+      found.set(movie.id, entry)
+      return entry
+    }
     const keep = (q: Query, page: Page) => {
       for (const movie of page.movies) {
-        if (shown.has(movie.id) || !meetsFloor(movie, now)) continue
-        const entry = found.get(movie.id) ?? { movie, themes: new Set<Person>() }
-        for (const person of q.themeOf) entry.themes.add(person)
-        found.set(movie.id, entry)
+        const entry = consider(movie)
+        for (const person of q.themeOf) entry?.themes.add(person)
       }
     }
 
@@ -128,9 +191,16 @@ export function createDeck(movies: Movies) {
       })
     }
 
-    const score = (entry: { movie: Listed; themes: Set<Person> }, person: Person) => {
+    const score = (
+      entry: { movie: Listed; themes: Set<Person>; recommended: Set<Person> },
+      person: Person,
+    ) => {
       const genre = entry.movie.genreIds.some((id) => people[person].genres.includes(id))
-      return (genre ? 1 : 0) + (entry.themes.has(person) ? 2 : 0)
+      return (
+        (genre ? 1 : 0) +
+        (entry.themes.has(person) ? 2 : 0) +
+        (entry.recommended.has(person) ? 3 : 0)
+      )
     }
     const candidates = (): Candidate[] =>
       [...found.values()].map((entry) => ({
@@ -140,6 +210,12 @@ export function createDeck(movies: Movies) {
     const matching = () => candidates().filter((c) => c.scores[0] > 0 || c.scores[1] > 0)
     const sharedCount = () => candidates().filter((c) => c.scores[0] > 0 && c.scores[1] > 0).length
 
+    for (const person of PEOPLE) {
+      const lists = await Promise.all(
+        ofPerson(person).map((movie) => movies.recommendations(movie.id, signal)),
+      )
+      for (const movie of lists.flat()) consider(movie)?.recommended.add(person)
+    }
     const queries = broadQueries(people)
     await sample(queries)
 
@@ -156,7 +232,7 @@ export function createDeck(movies: Movies) {
       for (let n = 1; n <= q.totalPages; n++) if (!q.read.has(n)) return n
       return undefined
     }
-    while (matching().length < size) {
+    while (matching().length < size - wanted.length) {
       const next = queries.flatMap((q) => {
         const n = unread(q)
         return n === undefined ? [] : [{ q, n }]
@@ -172,22 +248,24 @@ export function createDeck(movies: Movies) {
       })
     }
 
-    return withDetails(matching(), size, random, signal)
+    return withDetails(matching(), wanted, examples.details, size, random, signal)
   }
 
   /** Runtime and rating need each movie's own page. One TMDB no longer has is replaced. */
   async function withDetails(
     candidates: Candidate[],
+    wanted: number[],
+    known: ReadonlyMap<number, Detail>,
     size: number,
     random: Random,
     signal: AbortSignal,
   ): Promise<BatchCard[]> {
     const gone = new Set<number>()
-    const details = new Map<number, Detail>()
+    const details = new Map(known)
     for (;;) {
       const ids = composeBatch(
         candidates.filter((c) => !gone.has(c.id)),
-        [],
+        wanted,
         size,
         random,
       )

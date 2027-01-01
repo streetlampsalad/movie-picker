@@ -1,0 +1,49 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-tile);
+  background: var(--colour-overlay-soft);
+  text-align: left;
+}
+
+.poster {
+  border-radius: var(--space-2);
+}
+
+/* With no picture the title is written beside the box, so the box stays plain. */
+.poster span {
+  visibility: hidden;
+}
+
+.title {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.year {
+  color: var(--colour-detail);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.actions button {
+  padding-inline: var(--space-4);
+}

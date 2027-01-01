@@ -85,6 +85,10 @@ export interface Movies {
   discover(query: Record<string, string>, pageNumber: number, signal: AbortSignal): Promise<Page>
   /** Null when TMDB no longer has it. */
   detail(id: number, signal: AbortSignal): Promise<Detail | null>
+  /** What TMDB recommends to people who liked a movie. */
+  recommendations(id: number, signal: AbortSignal): Promise<Listed[]>
+  /** The first ten movies matching a title. Someone is waiting for these. */
+  search(text: string, signal?: AbortSignal): Promise<Listed[]>
   /** Director, main cast and trailer, for a card someone has opened. */
   extras(id: number, kind: Kind): Promise<Details>
 }
@@ -126,6 +130,27 @@ export function createMovies(gateway: Gateway): Movies {
         ...(runtime && { runtime }),
         ...(rating && { certification: rating }),
       }
+    },
+
+    async recommendations(id, signal) {
+      try {
+        const path = `/movie/${String(id)}/recommendations`
+        return page(await gateway.get(path, LOCALE, { kind: 'background', signal })).movies
+      } catch (error) {
+        if (error instanceof TmdbError && error.kind === 'not_found') return []
+        throw error
+      }
+    },
+
+    async search(text, signal) {
+      const found = await gateway.get(
+        '/search/movie',
+        { ...LOCALE, query: text, include_adult: 'false' },
+        { kind: 'interactive', ...(signal && { signal }) },
+      )
+      return page(found)
+        .movies.filter((movie) => !movie.adult)
+        .slice(0, 10)
     },
 
     async extras(id, kind) {

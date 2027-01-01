@@ -50,6 +50,7 @@ export function buildView(
       picksDone: me.picksDone,
       nextReady: me.nextReady,
       picks: store.picks(me.id),
+      added: store.added(me.id),
       superYes: chosen && { movieId: chosen.movieId, title: chosen.title },
     },
     partner: partner

@@ -150,7 +150,7 @@ interface View {
     id: string
     phase: Phase
     batchSize: 10 | 20
-    me: { name: string; lastSeq: number; picksDone: boolean; nextReady: boolean; picks: Picks; superYes: MovieRef | null }
+    me: { name: string; lastSeq: number; picksDone: boolean; nextReady: boolean; picks: Picks; superYes: MovieRef | null; added: AddedMovie[] }
     partner: null | { name: string; picksDone: boolean; nextReady: boolean; answered: number; sent: boolean }
     batch: null | { number: number; movies: Card[]; answers: (Answer | null)[]; sent: boolean }
     preparing: null | { fromList: boolean; delayed: boolean; problem: 'busy' | 'unreachable' | null }
@@ -162,7 +162,7 @@ interface View {
 }
 ```
 
-`batch` is the latest one while swiping and afterwards, so that the phone can say which batch an action is for. `partner` never carries picks, answers or a Super Yes. A `Card` is `{movieId, title, year, runtime, rating, genres, score, overview, posterPath, addedByMe}`, with missing facts left out. `addedByMe` is true only when this person tagged it "want to watch". A `ListEntry` is `{card, superBy, isNew}`, where `superBy` lists `'me'` and `'partner'`.
+`batch` is the latest one while swiping and afterwards, so that the phone can say which batch an action is for. `partner` never carries picks, added movies, answers or a Super Yes. A `Card` is `{movieId, title, year, runtime, rating, genres, score, overview, posterPath, addedByMe}`, with missing facts left out. `addedByMe` is true only when this person tagged it "want to watch". A `ListEntry` is `{card, superBy, isNew}`, where `superBy` lists `'me'` and `'partner'`.
 
 ## Keeping the phones in step
 

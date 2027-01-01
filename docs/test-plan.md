@@ -165,7 +165,7 @@ From the [`super-yes` spec](../openspec/specs/super-yes/spec.md).
 
 ### movie-search (P6)
 
-From [`add-movie-search`](../openspec/changes/add-movie-search/specs/movie-search/spec.md).
+From the [`movie-search` spec](../openspec/specs/movie-search/spec.md).
 
 | Scenario | Level | What the test does |
 | --- | --- | --- |

@@ -1,10 +1,11 @@
 // The phone's copy of the server's view, and the queue of actions on their way to it
 // (docs/decisions/0009 and docs/technical-spec.md#optimistic-updates).
 import { QueryClient, skipToken, useMutationState, useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import type { ActionBody } from '../../shared/actions.ts'
 import type { Details } from '../../shared/card.ts'
 import { isNewer, type PendingAction } from '../../shared/screens.ts'
-import type { AppConfig, View } from '../../shared/view.ts'
+import type { AppConfig, Found, View } from '../../shared/view.ts'
 import { api, Refused, Unreachable } from './api.ts'
 import { load, save } from './storage.ts'
 
@@ -107,6 +108,54 @@ export function useDetails(movieId: number | undefined): { details?: Details; fa
 /** Fetches ahead for the next card, so that opening it does not wait. */
 export function prefetchDetails(movieId: number): void {
   void queryClient.prefetchQuery(detailsQuery(movieId))
+}
+
+/** Typing must pause this long before a search is sent. */
+const SEARCH_PAUSE_MS = 300
+const SEARCH_AGAIN_MS = 5000
+
+interface Failure {
+  error?: string
+  retryAfterMs?: number
+}
+const failure = (error: Error) =>
+  (error instanceof Unreachable ? (error.body as Failure | undefined) : undefined) ?? {}
+
+export interface Search {
+  /** The text the rest is about. Empty while there is too little to search for. */
+  query: string
+  results?: Found[]
+  problem?: 'busy' | 'unavailable'
+}
+
+/** Movies matching what has been typed, once typing pauses. A failed search is tried again. */
+export function useSearch(text: string): Search {
+  const typed = text.trim()
+  const [paused, setPaused] = useState('')
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setPaused(typed)
+    }, SEARCH_PAUSE_MS)
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [typed])
+  const query = typed.length >= 2 && paused.length >= 2 ? paused : ''
+  // Each text has its own answer, so a late one for earlier text cannot take its place.
+  const { data, error } = useQuery({
+    queryKey: ['search', query],
+    queryFn: () => api<{ results: Found[] }>('GET', `/api/search?q=${encodeURIComponent(query)}`),
+    enabled: query !== '',
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+    refetchInterval: ({ state }) =>
+      state.error ? failure(state.error).retryAfterMs || SEARCH_AGAIN_MS : false,
+  })
+  return {
+    query,
+    ...(data && { results: data.results }),
+    ...(error && { problem: failure(error).error === 'busy' ? 'busy' : 'unavailable' }),
+  }
 }
 
 export function usePending(): PendingAction[] {

@@ -14,6 +14,25 @@ export interface MovieRef {
   title: string
 }
 
+/** How a person wants an added movie used: in the batch, or only as an example. */
+export type Tag = 'want' | 'like'
+
+/** A movie a person named while picking. Only they are told. */
+export interface AddedMovie {
+  movieId: number
+  title: string
+  year?: number
+  posterPath?: string
+  genreIds: number[]
+  tag: Tag
+}
+
+/** A movie found by searching. */
+export type Found = Omit<AddedMovie, 'tag'>
+
+/** The most movies one person can have tagged "want to watch". */
+export const WANT_LIMIT = 5
+
 export interface Me {
   name: string
   lastSeq: number
@@ -21,6 +40,7 @@ export interface Me {
   nextReady: boolean
   picks: Picks
   superYes: MovieRef | null
+  added: AddedMovie[]
 }
 
 /** What one person may know about the other. Never their picks, answers or Super Yes. */

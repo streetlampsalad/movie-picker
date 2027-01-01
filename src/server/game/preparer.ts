@@ -48,7 +48,10 @@ export function createPreparer(deps: Deps): Preparer {
   const { store, deck, gateway, clock, notices, changed, finished } = deps
   const jobs = new Map<string, Job>()
 
-  const taste = (participantId: string): Taste => store.picks(participantId)
+  const taste = (participantId: string): Taste => ({
+    ...store.picks(participantId),
+    added: store.added(participantId).map(({ movieId, tag }) => ({ movieId, tag })),
+  })
 
   async function fetchBatch(sessionId: string, job: Job): Promise<BatchCard[] | null> {
     const { signal } = job.controller

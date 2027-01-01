@@ -1,7 +1,14 @@
 // Requests to the app's own server. A failure is one of two kinds: worth trying again, or refused.
 
 /** No answer, or the server failed. Sending again is safe. */
-export class Unreachable extends Error {}
+export class Unreachable extends Error {
+  /** What a server that did answer said, such as that TMDB is busy. */
+  readonly body: unknown
+  constructor(body?: unknown) {
+    super('No answer')
+    this.body = body
+  }
+}
 
 /** The server said no. Sending again would not help. */
 export class Refused extends Error {
@@ -40,7 +47,7 @@ export async function api<T>(
   } catch {
     throw new Unreachable()
   }
-  if (response.status >= 500) throw new Unreachable()
+  if (response.status >= 500) throw new Unreachable(data)
   if (!response.ok) throw new Refused(response.status, data)
   return data as T
 }
