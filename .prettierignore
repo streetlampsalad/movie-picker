@@ -1,0 +1,7 @@
+# Markdown is linted by the docs check. docs/ holds captured research data.
+*.md
+docs/
+dist/
+test-results/
+package-lock.json
+.markdownlint-cli2.jsonc
