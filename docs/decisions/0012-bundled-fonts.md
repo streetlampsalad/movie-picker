@@ -1,6 +1,6 @@
 # 0012: The app serves its own fonts
 
-Status: Proposed (31 December 2026, UTC).
+Status: Accepted by Jack on 1 January 2027 (UTC).
 
 ## Context
 

@@ -15,9 +15,9 @@ A record is **Proposed** until Jack approves it, then **Accepted**. To change an
 | [0007](0007-specs.md) | Specs written with OpenSpec | Accepted |
 | [0008](0008-quality-gates.md) | One check script, named merge gates and speed targets | Accepted |
 | [0009](0009-data-on-the-phone.md) | TanStack Query on the phone, with optimistic updates | Accepted |
-| [0010](0010-styling-and-gallery.md) | CSS Modules with design tokens, and a gallery page in the app | Proposed |
-| [0011](0011-poster-colour.md) | The phone takes each screen's colour from the poster | Proposed |
-| [0012](0012-bundled-fonts.md) | The app serves its own fonts | Proposed |
+| [0010](0010-styling-and-gallery.md) | CSS Modules with design tokens, and a gallery page in the app | Accepted |
+| [0011](0011-poster-colour.md) | The phone takes each screen's colour from the poster | Accepted |
+| [0012](0012-bundled-fonts.md) | The app serves its own fonts | Accepted |
 
 ## Decided elsewhere
 

@@ -1,6 +1,6 @@
 # 0010: CSS Modules with design tokens, and a gallery page in the app
 
-Status: Proposed (31 December 2026, UTC).
+Status: Accepted by Jack on 1 January 2027 (UTC).
 
 ## Context
 
