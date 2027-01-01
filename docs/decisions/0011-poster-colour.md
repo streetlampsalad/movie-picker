@@ -1,6 +1,6 @@
 # 0011: The phone takes each screen's colour from the poster
 
-Status: Proposed (31 December 2026, UTC).
+Status: Accepted by Jack on 1 January 2027 (UTC).
 
 ## Context
 
@@ -8,7 +8,7 @@ In the chosen look every screen takes its colour from the movie on it. The techn
 
 ## Decision
 
-- The phone reads it. It draws TMDB's smallest poster (`w92`) to a canvas and takes the most common strong hue, ignoring dull, black and white pixels. TMDB's image server allows this (`Access-Control-Allow-Origin: *`, checked 31 December 2026 UTC).
+- The phone reads it. It draws TMDB's smallest poster (`w92`) to a canvas and takes the most common strong hue, ignoring dull, black and white pixels. TMDB's image server allows this (`Access-Control-Allow-Origin: *`, checked 1 January 2027 UTC).
 - Only the hue and saturation come from the poster. Saturation is held between 35% and 70%, and the lightness is fixed by the design.
 - A colour that would still be too light is darkened until its relative luminance is at most 0.085. Yellows and greens are affected; blues, reds and purples are drawn as designed.
 - A screen with no poster, a grey poster or one that cannot be read uses a house indigo.
