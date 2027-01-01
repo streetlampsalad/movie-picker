@@ -1,6 +1,7 @@
 // Staying under TMDB's limits, with time moved by hand and no network.
 import { globSync, readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
+import { TMDB_API_BASE } from '../../src/server/tmdb/check-token.ts'
 import { createGateway, TmdbError } from '../../src/server/tmdb/gateway.ts'
 import { createFakeClock } from '../support/fake-clock.ts'
 
@@ -245,8 +246,9 @@ describe('tmdb', () => {
   })
 
   test('tmdb: One way in', () => {
+    const { host } = new URL(TMDB_API_BASE)
     const users = globSync('src/**/*.{ts,tsx}').filter((file) =>
-      readFileSync(file, 'utf8').includes('api.themoviedb.org'),
+      readFileSync(file, 'utf8').includes(host),
     )
     expect(users.length).toBeGreaterThan(0)
     for (const file of users) expect(file.replaceAll('\\', '/')).toMatch(/^src\/server\/tmdb\//)
