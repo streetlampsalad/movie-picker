@@ -98,6 +98,19 @@ describe('answering', () => {
     expect(act({ type: 'undo', batch: 1, position: 1, seq: 3 })).toEqual(['yes', null, null])
   })
 
+  test('draws a Super Yes as used, once, and gives it back on undo', () => {
+    const used = (from: View, action: PendingAction['action']) =>
+      applyPending(from, [{ sessionId: 's1', action }])
+    const answer = { type: 'answer', batch: 1, position: 1, answer: 'super', seq: 3 } as const
+    const given = used(at(), answer)
+    expect(given.session?.me.superYes).toEqual({ movieId: card.movieId, title: card.title })
+    expect(given.session?.batch?.answers).toEqual(['yes', 'super', null])
+    const back = used(given, { type: 'undo', batch: 1, position: 1, seq: 3 })
+    expect(back.session?.me.superYes).toBeNull()
+    const second = used(given, { ...answer, position: 2 })
+    expect(second.session?.batch?.answers).toEqual(['yes', 'super', null])
+  })
+
   test('optimistic: Push during a save', () => {
     // The server's view arrives again with something else changed, before it has the answer.
     const pushed = { ...at({ partner: { ...session.partner!, answered: 5 } }), rev: 6 }

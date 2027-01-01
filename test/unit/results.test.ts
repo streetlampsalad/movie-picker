@@ -43,3 +43,47 @@ describe('results', () => {
     expect(listed(batches)).toEqual([101, 200])
   })
 })
+
+/** Each listed movie with whose Super Yes it had. */
+const flagged = (batches: SentBatch[]) =>
+  results(batches).map((e) => [e.movie.card.movieId, e.superBy])
+
+describe('super-yes', () => {
+  test('super-yes: Super Yes and yes', () => {
+    expect(flagged([batch(1, ['super'], ['yes'])])).toEqual([[100, ['alex']]])
+  })
+
+  test('super-yes: Both Super Yes the same movie', () => {
+    expect(flagged([batch(1, ['super'], ['super'])])).toEqual([[100, ['alex', 'sam']]])
+  })
+
+  test('super-yes: Super Yes against a no', () => {
+    expect(flagged([batch(1, ['super', 'yes'], ['no', 'yes'])])).toEqual([
+      [101, []],
+      [100, ['alex']],
+    ])
+  })
+
+  test('super-yes: Two Super Yeses on different movies', () => {
+    expect(results([batch(1, ['super', 'no'], ['no', 'super'])])).toEqual([])
+  })
+
+  test('super-yes: A shared yes arrives later', () => {
+    const batches = [batch(1, ['super', 'no'], ['no', 'super']), batch(2, ['yes'], ['yes'])]
+    expect(flagged(batches)).toEqual([
+      [200, []],
+      [100, ['alex']],
+      [101, ['sam']],
+    ])
+  })
+
+  test('super-yes: One of each', () => {
+    // Shown in the reverse of the order they are listed in.
+    const batches = [
+      batch(1, ['super', 'yes', 'super', 'super'], ['no', 'yes', 'yes', 'no']),
+      batch(2, ['super'], ['super']),
+    ]
+    // Each person has one Super Yes a session, but the order does not depend on that.
+    expect(listed(batches)).toEqual([200, 102, 101, 100, 103])
+  })
+})

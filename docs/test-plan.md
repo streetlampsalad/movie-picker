@@ -147,7 +147,7 @@ From the [`results` spec](../openspec/specs/results/spec.md).
 
 ### super-yes (P5)
 
-From [`add-super-yes`](../openspec/changes/add-super-yes/specs/super-yes/spec.md).
+From the [`super-yes` spec](../openspec/specs/super-yes/spec.md).
 
 | Scenario | Level | What the test does |
 | --- | --- | --- |

@@ -145,6 +145,8 @@ export interface Store {
   batchCount(sessionId: string): number
   shownMovies(sessionId: string): Set<number>
   votes(batchId: string): VoteRow[]
+  /** The movie this person has given their Super Yes to, if they have. */
+  superYes(participantId: string): BatchCard | null
   addVote(batchId: string, vote: VoteRow): void
   removeVote(batchId: string, participantId: string, position: number): void
   /** The participants who have sent their answers to a batch. */
@@ -337,6 +339,14 @@ export function openStore(path: string): Store {
           position: row.position as number,
           answer: row.answer as Answer,
         })),
+    superYes: (participantId) =>
+      one(
+        `SELECT batch_movie.card FROM vote
+         JOIN batch_movie ON batch_movie.batch_id = vote.batch_id AND batch_movie.position = vote.position
+         WHERE vote.participant_id = ? AND vote.answer = 'super'`,
+        (row) => JSON.parse(row.card as string) as BatchCard,
+        participantId,
+      ),
     addVote(batchId, vote) {
       insert('vote', { batchId, ...vote })
     },

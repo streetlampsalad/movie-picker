@@ -216,6 +216,7 @@ export function createGame({ store, clock, preparing, retry, fixedSeed }: GameDe
       if (action.position !== mine.length || action.position >= batch.movies.length) {
         throw new Refused('out_of_order')
       }
+      if (action.answer === 'super' && store.superYes(me.id)) throw new Refused('super_used')
       store.addVote(batch.id, {
         participantId: me.id,
         position: action.position,
