@@ -1,0 +1,68 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  /* No pull to refresh. */
+  overscroll-behavior: contain;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--colour-ground-bottom);
+  color: var(--colour-text);
+  font-family: var(--font-body);
+  font-size: 100%;
+  line-height: var(--leading-body);
+}
+
+body {
+  overscroll-behavior: contain;
+}
+
+h1,
+h2 {
+  font-family: var(--font-title);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: var(--leading-title);
+  text-transform: uppercase;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--colour-text);
+  outline-offset: 2px;
+}
+
+ul {
+  list-style: none;
+}
+
+/* Words for screen readers only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

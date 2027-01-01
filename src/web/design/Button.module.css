@@ -1,0 +1,31 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  min-width: var(--target);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-tile-title);
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--colour-text);
+}
+
+.button:disabled {
+  opacity: 0.4;
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.primary {
+  background: var(--colour-solid);
+  color: var(--colour-on-solid);
+}
+
+.secondary {
+  background: var(--colour-overlay);
+}

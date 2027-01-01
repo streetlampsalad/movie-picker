@@ -1,0 +1,94 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  user-select: none;
+}
+
+.posterBox {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  container-type: size;
+}
+
+.poster {
+  width: min(100cqw, calc(100cqh * 2 / 3));
+  box-shadow: var(--shadow-poster);
+}
+
+.info {
+  position: relative;
+  flex: none;
+  padding-top: var(--space-3);
+  text-align: center;
+}
+
+.title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--text-title);
+}
+
+.facts {
+  margin: 2px 0 var(--space-1);
+  color: var(--colour-detail);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.blurb {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  /* Room for "More" beside the last line. */
+  padding-right: 52px;
+  min-height: calc(2 * var(--leading-body) * var(--text-small));
+  font-size: var(--text-small);
+  text-align: left;
+}
+
+/* In the flow, not floating: nothing is written over the poster. */
+.added {
+  width: max-content;
+  margin: 0 auto var(--space-1);
+  padding: 1px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--colour-badge);
+  font-size: var(--text-tiny);
+  font-weight: 700;
+}
+
+.more {
+  position: absolute;
+  right: calc(-1 * var(--space-2));
+  bottom: calc(-1 * var(--space-2));
+  min-width: var(--target);
+  min-height: var(--target);
+  font-size: var(--text-body);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@container (max-height: 620px) {
+  .info {
+    padding-top: var(--space-2);
+  }
+
+  .title {
+    -webkit-line-clamp: 1;
+    font-size: 1.1875rem;
+  }
+
+  .blurb {
+    -webkit-line-clamp: 1;
+    min-height: calc(var(--leading-body) * var(--text-small));
+    text-overflow: ellipsis;
+  }
+}

@@ -6,7 +6,7 @@
 | --- | --- |
 | `src/shared/` | Types and rules used by both the phone and the server |
 | `src/server/` | The Node server: `http/`, `store/`, `tmdb/` |
-| `src/web/` | The React app that the phones load |
+| `src/web/` | The React app that the phones load. The design system is in `design/`, its gallery in `gallery/` |
 | `test/unit/`, `test/api/` | Vitest |
 | `test/browser/` | Playwright, with screenshot baselines |
 | `test/support/` | Fake TMDB, made-up movies and fake clock. Never shipped |
@@ -34,6 +34,14 @@ scripts/check.sh update-screenshots   # redraw screenshot baselines
 ```
 
 Tests, lint and spec checks run with no network at all. Browser tests load the app from `http://movie.test`, which the browser treats as insecure, the same as the phones on the home Wi-Fi.
+
+## Component gallery
+
+Every component of the design system, one to a screen, with made-up movies. It is served beside the app at `/gallery.html`, for example <http://localhost:3000/gallery.html>. The swipe screen there works: drag, answer, undo and open the details.
+
+- Colours, type, spacing, shapes and motion are named in `src/web/design/tokens.css`. Use those names. A new colour is a new token.
+- A new component gets a story in `src/web/gallery/stories.tsx`, its id in `test/browser/design.spec.ts`, and a screenshot from `scripts/check.sh update-screenshots`.
+- Components draw and report taps. They fetch nothing and hold no game rules.
 
 ## Writing tests
 

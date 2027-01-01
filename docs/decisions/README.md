@@ -15,6 +15,9 @@ A record is **Proposed** until Jack approves it, then **Accepted**. To change an
 | [0007](0007-specs.md) | Specs written with OpenSpec | Accepted |
 | [0008](0008-quality-gates.md) | One check script, named merge gates and speed targets | Accepted |
 | [0009](0009-data-on-the-phone.md) | TanStack Query on the phone, with optimistic updates | Accepted |
+| [0010](0010-styling-and-gallery.md) | CSS Modules with design tokens, and a gallery page in the app | Proposed |
+| [0011](0011-poster-colour.md) | The phone takes each screen's colour from the poster | Proposed |
+| [0012](0012-bundled-fonts.md) | The app serves its own fonts | Proposed |
 
 ## Decided elsewhere
 
@@ -23,4 +26,3 @@ A record is **Proposed** until Jack approves it, then **Accepted**. To change an
 | Screens and rules, including joining, batch size, when matches show and what goes in a deck | Product spec (S2) |
 | Data model, API routes, deck scoring and test strategy | [Technical spec](../technical-spec.md) and [test plan](../test-plan.md) (S3) |
 | Formatter and package manager | Foundations (F1, F2): see [development](../development.md#tools) |
-| Styling approach and component gallery tool (not covered by the research) | Design system (D1, D2) |

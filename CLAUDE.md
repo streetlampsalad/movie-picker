@@ -25,7 +25,7 @@ Look at what you built: `scripts/check.sh browser` leaves screenshots of failure
 
 - Tests never use the network or a TMDB token. Use the fake TMDB in `test/support/`.
 - No skipped or focused tests. Loosening or removing a check needs Jack's yes.
-- Colours come from design tokens. Until the design system exists (D2), screens have none.
+- Screens are built from the components in `src/web/design/`, and colours come from its tokens. See the [component gallery](docs/development.md#component-gallery).
 - The repository is public. Never commit `.env`, a token, or personal details.
 - Say in the pull request if it changes workflows, check scripts, test settings or screenshot baselines.
 

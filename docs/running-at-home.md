@@ -47,6 +47,8 @@ Then open <http://localhost:3000> on the computer. It should say **This phone ca
 
 So the address does not change later, reserve it for the computer in your router's settings (often called "DHCP reservation" or "address reservation").
 
+To see the design system on a phone, add `/gallery.html` to that address.
+
 ## If a phone cannot open it
 
 Try these in order.

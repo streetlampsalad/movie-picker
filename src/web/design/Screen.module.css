@@ -1,0 +1,8 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  container-type: size;
+  background: linear-gradient(175deg, var(--colour-ground-top), var(--colour-ground-bottom) 88%);
+}

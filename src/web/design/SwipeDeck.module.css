@@ -1,0 +1,64 @@
+.deck {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  /* Cards stay clear of the screen's edges, where Android's back gesture starts. */
+  margin: 0 var(--space-6);
+}
+
+.top,
+.under {
+  position: absolute;
+  inset: 0;
+}
+
+.top {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.top:active {
+  cursor: grabbing;
+}
+
+/* Only the poster of the next card shows behind a moving one, so their words never overlap. */
+.under article > :last-child {
+  visibility: hidden;
+}
+
+.entering article > :last-child {
+  animation: appear var(--motion-card) ease-in;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.stamp {
+  position: absolute;
+  top: 8%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 4px solid currentColor;
+  border-radius: var(--radius-tile);
+  background: var(--colour-stamp-ground);
+  font-size: 1.625rem;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.yes {
+  left: 6%;
+  rotate: -12deg;
+  color: var(--colour-stamp-yes);
+}
+
+.no {
+  right: 6%;
+  rotate: 12deg;
+  color: var(--colour-stamp-no);
+}

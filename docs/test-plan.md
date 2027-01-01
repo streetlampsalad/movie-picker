@@ -217,6 +217,30 @@ These are parts of requirements that the scenarios above do not exercise. They a
 | movie-search: One character is not searched | browser | No request is sent |
 | movie-service: The list stays usable while more are fetched | api, browser | With the fake TMDB down, `backToList` returns both to the list |
 
+## Design system (D2)
+
+The components and their [gallery](development.md#component-gallery) have no scenarios in `openspec/`, so their tests are named `design: <what is checked>`. The slices still write their own scenario tests against the real screens.
+
+| Test | Level | Passes when |
+| --- | --- | --- |
+| design: Text is readable on every poster colour | unit | Every text and surface pair reaches 4.5:1 for all 360 hues at every saturation used |
+| design: A poster's main colour is found | unit | The most common strong hue wins; dull, black and white pixels are ignored |
+| design: A grey poster gets the house colour | unit | No strong colour gives the fixed fallback |
+| design: Only a long or quick sideways drag answers | unit, browser | Each side of the 35% and 500 px a second limits, and a vertical drag |
+| design: Card facts leave out what is missing | unit | No empty separators or placeholders |
+| design: List badges say whose Super Yes it was | unit | Each of the four cases |
+| design: Posters are asked for at the right sizes | unit | Card, list and colour-sample addresses |
+| design: The gallery lists every component | browser | The index matches the stories the tests cover |
+| design: Each component looks as it did | browser | One screenshot per gallery story |
+| design: Each component is accessible | browser | axe, a name and a 48 pixel target for every control, no sideways scroll |
+| design: The screen takes its colour from the poster | browser | Also from a poster on another address, as TMDB's are |
+| design: Nothing is written over the poster | browser | The "You added this" mark sits below the poster |
+| design: Fonts come from the app itself | browser | Both typefaces load, and nothing is asked of another host |
+| design: Buttons answer and undo brings the card back | browser | Tap Yes, No, Undo |
+| design: Super Yes asks first and is then used up | browser | Cancel changes nothing; confirming disables the button and names the movie |
+| design: Details open and close without answering | browser | Same card afterwards |
+| design: Reduced motion fades the card without moving it | browser | The leaving card does not move |
+
 ## Staying under TMDB's limits
 
 Jack asked for this in particular. These go beyond the `movie-service` scenarios and test the [gateway](technical-spec.md#the-gateway) itself.

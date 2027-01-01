@@ -1,0 +1,86 @@
+/*
+ * The design system's values: look D from task D1. Components use these names and write no colours
+ * of their own. The colour check enforces that.
+ */
+
+/* The poster's colour, as set by <Screen>. Without a poster these give the house indigo. */
+:root {
+  --poster-h: 250;
+  --poster-s: 45%;
+  --poster-top: 30%;
+  --poster-sheet: 20%;
+  --poster-bottom: 13%;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Words and marks */
+  --colour-text: #fff;
+  --colour-text-muted: rgb(255 255 255 / 85%);
+  --colour-text-faint: rgb(255 255 255 / 72%);
+  --colour-detail: #ffd97a;
+  --colour-star: #ffd75e;
+  --colour-on-star: #241a00;
+
+  /* Layers over the poster colour */
+  --colour-solid: #fff;
+  --colour-overlay: rgb(255 255 255 / 16%);
+  --colour-overlay-soft: rgb(255 255 255 / 8%);
+  --colour-badge: rgb(0 0 0 / 22%);
+  --colour-track: rgb(255 255 255 / 22%);
+  --colour-scrim: rgb(0 0 0 / 62%);
+
+  /* Swipe stamps */
+  --colour-stamp-yes: #6ee7a0;
+  --colour-stamp-no: #ff9a8d;
+  --colour-stamp-ground: rgb(10 10 12 / 82%);
+
+  --shadow-poster: 0 20px 44px rgb(0 0 0 / 40%);
+  --shadow-sheet: 0 0 40px rgb(0 0 0 / 50%);
+
+  /* Type */
+  --font-title: Oswald, 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --text-heading: 2.125rem;
+  --text-title: 1.5625rem;
+  --text-panel-title: 1.5rem;
+  --text-tile-title: 0.9375rem;
+  --text-button: 1.0625rem;
+  --text-body: 0.875rem;
+  --text-small: 0.8125rem;
+  --text-tiny: 0.75rem;
+  --leading-title: 1.2;
+  --leading-body: 1.45;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  /* The smallest thing a thumb should have to hit. */
+  --target: 48px;
+
+  /* Shape */
+  --radius-tile: 18px;
+  --radius-button: 22px;
+  --radius-poster: 24px;
+  --radius-panel: 28px;
+  --radius-sheet: 32px;
+  --radius-pill: 999px;
+
+  /* Motion. The card's own movement is timed in tokens.ts. */
+  --motion-quick: 150ms;
+  --motion-card: 260ms;
+}
+
+/* Colours made from the poster's. Repeated wherever the poster's colour is set, so they follow it. */
+:root,
+[data-colour] {
+  --colour-ground-top: hsl(var(--poster-h) var(--poster-s) var(--poster-top));
+  --colour-ground-bottom: hsl(var(--poster-h) var(--poster-s) var(--poster-bottom));
+  --colour-surface: hsl(var(--poster-h) var(--poster-s) var(--poster-sheet));
+  --colour-on-solid: hsl(var(--poster-h) var(--poster-s) 20%);
+}
