@@ -23,8 +23,8 @@ function rank(superBy: number, yeses: number): number {
   return 3
 }
 
-/** The shared list, in order. Empty while nothing has had a yes from both. */
-export function results(batches: readonly SentBatch[]): ResultEntry[] {
+/** Everything listed, with the batch each came from. */
+function listed(batches: readonly SentBatch[]) {
   let shared = false
   const found = batches.flatMap((batch) =>
     batch.movies.flatMap((movie, position) => {
@@ -33,13 +33,30 @@ export function results(batches: readonly SentBatch[]): ResultEntry[] {
       const superBy = votes.filter((v) => v.answer === 'super').map((v) => v.participantId)
       if (yeses === 2) shared = true
       else if (superBy.length === 0) return []
-      return [{ entry: { movie, superBy, isNew: false }, rank: rank(superBy.length, yeses) }]
+      return [{ movie, superBy, batch: batch.number, rank: rank(superBy.length, yeses) }]
     }),
   )
   // A Super Yes the other said no to is listed, but cannot make a list by itself.
   if (!shared) return []
   // The sort keeps movies of one kind in the order they were shown.
-  return found.sort((a, b) => a.rank - b.rank).map((f) => f.entry)
+  return found.sort((a, b) => a.rank - b.rank)
+}
+
+/** The shared list, in order. Empty while nothing has had a yes from both. */
+export function results(batches: readonly SentBatch[]): ResultEntry[] {
+  // The latest batch adds to a list only if there was one before it.
+  const latest = listed(batches.slice(0, -1)).length > 0 ? batches.at(-1)?.number : undefined
+  return listed(batches).map(({ movie, superBy, batch }) => ({
+    movie,
+    superBy,
+    isNew: batch === latest,
+  }))
+}
+
+/** True when there was a list before the latest batch, and that batch put nothing new on it. */
+export function addedNothing(batches: readonly SentBatch[]): boolean {
+  const before = listed(batches.slice(0, -1))
+  return before.length > 0 && listed(batches).length === before.length
 }
 
 /** The batches of a session that both have sent. */

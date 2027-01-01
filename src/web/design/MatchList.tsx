@@ -20,12 +20,21 @@ export function MatchList({
   partner,
   posterFor,
   onOpen,
+  note,
+  summary,
+  reply,
   children,
 }: {
   matches: Match[]
   partner: string
   posterFor: (card: Card, use: 'card' | 'tile') => Poster
   onOpen: (movieId: number) => void
+  /** Shown under the heading and read out, such as that the last batch added nothing. */
+  note?: string | undefined
+  /** Read out when there is no note. */
+  summary?: string
+  /** Shown by the actions, for what follows a tap on one of them. */
+  reply?: string | undefined
   /** Actions under the list. */
   children?: ReactNode
 }) {
@@ -61,13 +70,24 @@ export function MatchList({
   return (
     <div className={styles.scroll} tabIndex={0}>
       <h1 className={styles.heading}>You matched</h1>
+      <p role="status" className={note ? styles.note : 'visually-hidden'}>
+        {note ?? summary}
+      </p>
       {top && entry(top, 'card')}
       <ul className={styles.grid}>
         {rest.map((match) => (
           <li key={match.card.movieId}>{entry(match, 'tile')}</li>
         ))}
       </ul>
-      {children && <div className={styles.foot}>{children}</div>}
+      {children && (
+        <>
+          {/* Always there, so that what appears in it is read out. */}
+          <p aria-live="polite" className={styles.reply}>
+            {reply}
+          </p>
+          <div className={styles.foot}>{children}</div>
+        </>
+      )}
     </div>
   )
 }

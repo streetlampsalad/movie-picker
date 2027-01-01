@@ -1,7 +1,8 @@
 // The shared list, the same on both phones.
 import { useState } from 'react'
 import type { ListEntry, SessionView } from '../../shared/view.ts'
-import { useConfig, useDetails } from '../data/client.ts'
+import { send, useConfig, useDetails } from '../data/client.ts'
+import { Button } from '../design/Button.tsx'
 import { DetailsSheet } from '../design/DetailsSheet.tsx'
 import { MatchList } from '../design/MatchList.tsx'
 import { tmdbPoster } from '../design/poster.ts'
@@ -15,16 +16,56 @@ export function ListScreen({ session }: { session: SessionView }) {
   const chosen = entries.find((e) => e.card.movieId === opened)?.card
   const details = useDetails(opened)
   const top = entries[0]?.card
+  const partner = session.partner?.name ?? 'The other person'
+  const { batch, askedMore } = session
+  const count = `${String(entries.length)} movie${entries.length === 1 ? '' : 's'} on your list.`
+
+  /** How asking to find more is going. */
+  const reply = () => {
+    if (askedMore === 'me') return `Waiting for ${partner}.`
+    if (session.stayNotice) return `${partner} wants to stay with this list.`
+    return undefined
+  }
+
+  /** What the last search for more came to, if that needs saying. */
+  const note = () => {
+    if (session.noMoreMovies) return 'There are no more movies for these picks.'
+    if (session.list?.nothingNew) return 'No new matches that time.'
+    return undefined
+  }
 
   return (
     <Screen {...(top && { poster: tmdbPoster(imageBase, top.posterPath, 'card') })}>
       <SessionBar sessionId={session.id} />
       <MatchList
         matches={entries.map((e) => ({ card: e.card, superBy: e.superBy, isNew: e.isNew }))}
-        partner={session.partner?.name ?? 'The other person'}
+        partner={partner}
+        note={note()}
+        summary={count}
+        reply={reply()}
         posterFor={(card, use) => tmdbPoster(imageBase, card.posterPath, use)}
         onOpen={setOpened}
-      />
+      >
+        {batch &&
+          (askedMore === 'me' ? (
+            <Button
+              onClick={() => {
+                send({ type: 'cancelMore', batch: batch.number })
+              }}
+            >
+              Cancel
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              onClick={() => {
+                send({ type: 'askMore', batch: batch.number })
+              }}
+            >
+              Find more
+            </Button>
+          ))}
+      </MatchList>
       {chosen && (
         <DetailsSheet
           card={chosen}

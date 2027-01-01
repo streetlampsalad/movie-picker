@@ -133,14 +133,14 @@ const taste = (genres: number[] = [], ...added: [number, Tag][]) => ({
 async function deal(
   a: ReturnType<typeof taste>,
   b: ReturnType<typeof taste>,
-  { movies = shelf, shown = new Set<number>(), size = 10 } = {},
+  { movies = shelf, shown = new Set<number>(), size = 10, seed = 1 } = {},
 ) {
   const deck = createDeck(memoryMovies(movies, { [HEIST_THRILLER]: [RECOMMENDED] }))
   const batch = await deck.build({
     people: [a, b],
     size,
     shown,
-    seed: 1,
+    seed,
     batchNumber: shown.size ? 2 : 1,
     now: NOW,
     signal: new AbortController().signal,
@@ -194,6 +194,15 @@ describe('movie-search', () => {
   test('movie-search: The other person wants it', async () => {
     const ids = await deal(taste([COMEDY], [200, 'like']), taste([COMEDY], [200, 'want']))
     expect(ids).toContain(200)
+  })
+
+  test('movie-search: Want to watch at random positions', async () => {
+    const places = new Set<number>()
+    for (let seed = 1; seed <= 8; seed++) {
+      const ids = await deal(taste([COMEDY], [200, 'want']), taste([COMEDY]), { seed })
+      places.add(ids.indexOf(200))
+    }
+    expect(places.size).toBeGreaterThan(2)
   })
 
   test('never adds an adult title, however it was asked for', async () => {

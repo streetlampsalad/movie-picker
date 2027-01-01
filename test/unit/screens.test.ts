@@ -196,3 +196,36 @@ describe('added movies', () => {
     expect(added(set(five, 5, 'want'))).toHaveLength(5)
   })
 })
+
+describe('finding more', () => {
+  const list = (over: Partial<SessionView> = {}): View => ({
+    ...view,
+    session: {
+      ...session,
+      phase: 'list',
+      batch: { number: 1, movies: [], answers: [], sent: true },
+      list: { entries: [], nothingNew: false },
+      ...over,
+    },
+  })
+  const act = (from: View, type: 'askMore' | 'cancelMore' | 'stay') =>
+    applyPending(from, [{ sessionId: 's1', action: { type, batch: 1, seq: 3 } }]).session
+
+  test('shows an invitation to the one who has been asked', () => {
+    expect(screenFor(list())).toBe('list')
+    expect(screenFor(list({ askedMore: 'me' }))).toBe('list')
+    expect(screenFor(list({ askedMore: 'partner' }))).toBe('invitation')
+  })
+
+  test('draws asking, cancelling and staying, and never the next batch', () => {
+    expect(act(list({ stayNotice: true }), 'askMore')).toMatchObject({
+      phase: 'list',
+      askedMore: 'me',
+      stayNotice: false,
+    })
+    expect(act(list({ askedMore: 'me' }), 'cancelMore')?.askedMore).toBeNull()
+    expect(act(list({ askedMore: 'partner' }), 'stay')?.askedMore).toBeNull()
+    // Agreeing starts a batch, which only the server can do.
+    expect(act(list({ askedMore: 'partner' }), 'askMore')?.askedMore).toBe('partner')
+  })
+})

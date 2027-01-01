@@ -33,15 +33,29 @@ export function PreparingScreen({ session }: { session: SessionView }) {
         heading={heading}
         top={<SessionBar sessionId={session.id} />}
         footer={
-          session.preparing?.problem && (
-            <Button
-              variant="primary"
-              onClick={() => {
-                send({ type: 'retry' })
-              }}
-            >
-              Try again
-            </Button>
+          (session.preparing?.problem || session.preparing?.fromList) && (
+            <>
+              {session.preparing.problem && (
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    send({ type: 'retry' })
+                  }}
+                >
+                  Try again
+                </Button>
+              )}
+              {/* The list stays usable while more are fetched. */}
+              {session.preparing.fromList && (
+                <Button
+                  onClick={() => {
+                    send({ type: 'backToList' })
+                  }}
+                >
+                  Back to the list
+                </Button>
+              )}
+            </>
           )
         }
       >

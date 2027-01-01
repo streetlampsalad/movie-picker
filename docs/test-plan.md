@@ -2,7 +2,7 @@
 
 How each rule is proved, for task S3 of the build plan. It goes with the [technical spec](technical-spec.md).
 
-Every scenario in [`openspec/changes/`](../openspec/changes/) has a row below. Each slice writes its rows as tests before its code, and sees them fail first ([0008](decisions/0008-quality-gates.md)). A test is named `<capability>: <Scenario>`, for example `results: Both send`, so the `spec` check added in F2 can match tests to scenarios.
+Every scenario in [`openspec/specs/`](../openspec/specs/), and in any change under `openspec/changes/`, has a row below. Each slice writes its rows as tests before its code, and sees them fail first ([0008](decisions/0008-quality-gates.md)). A test is named `<capability>: <Scenario>`, for example `results: Both send`, so the `spec` check added in F2 can match tests to scenarios.
 
 ## Levels
 
@@ -188,7 +188,7 @@ From the [`movie-search` spec](../openspec/specs/movie-search/spec.md).
 
 ### more-batches (P7)
 
-From [`add-more-batches`](../openspec/changes/add-more-batches/specs/more-batches/spec.md).
+From the [`more-batches` spec](../openspec/specs/more-batches/spec.md).
 
 | Scenario | Level | What the test does |
 | --- | --- | --- |

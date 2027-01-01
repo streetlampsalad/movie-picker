@@ -132,3 +132,22 @@ test('app: Every control has a name and a 48 pixel target (super-yes)', async ({
   await expect(count(page)).toHaveText('2 of 10')
   await check()
 })
+
+test('optimistic: Super Yes', async ({ browser }) => {
+  night = await swiping(browser)
+  const { page } = night.alex
+  const movie = await titleOf(page)
+  let refuse = () => {}
+  const held = new Promise<void>((done) => (refuse = done))
+  await page.route('**/api/sessions/*/actions', async (route) => {
+    await held
+    await route.fulfill({ status: 409, json: { error: 'super_used' } })
+  })
+  // Shown before the server has answered.
+  await superYes(page)
+  await expect(star(page)).toBeDisabled()
+  refuse()
+  await expect(page.getByText('That change didn’t go through.')).toBeVisible()
+  await expect(title(page)).toHaveText(movie)
+  await expect(star(page)).toBeEnabled()
+})

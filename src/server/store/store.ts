@@ -18,7 +18,9 @@ const SCHEMA = `
     created_at INTEGER NOT NULL,
     last_activity_at INTEGER NOT NULL,
     ended_reason TEXT,
-    no_more_movies INTEGER NOT NULL DEFAULT 0
+    no_more_movies INTEGER NOT NULL DEFAULT 0,
+    more_asked_by TEXT,
+    stay_notice_for TEXT
   );
   CREATE UNIQUE INDEX IF NOT EXISTS one_open_session ON session (status) WHERE status = 'open';
   CREATE TABLE IF NOT EXISTS participant (
@@ -94,6 +96,10 @@ export interface SessionRow {
   endedReason: EndedReason | null
   /** The last search for a batch found nothing left. */
   noMoreMovies: boolean
+  /** The participant waiting for the other to agree to find more. */
+  moreAskedBy: string | null
+  /** The participant to tell that the other chose to stay on the list. */
+  stayNoticeFor: string | null
 }
 
 export interface ParticipantRow {
@@ -174,6 +180,12 @@ export interface Store {
   latestSessionOf(deviceHash: string): SessionRow | null
 }
 
+/** Columns added since the first version, which a database made before then lacks. */
+const LATER_COLUMNS = [
+  ['session', 'more_asked_by', 'TEXT'],
+  ['session', 'stay_notice_for', 'TEXT'],
+] as const
+
 type Row = Record<string, unknown>
 
 const column = (key: string) => key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
@@ -192,6 +204,8 @@ function sessionRow(row: Row): SessionRow {
     lastActivityAt: row.last_activity_at as number,
     endedReason: row.ended_reason as EndedReason | null,
     noMoreMovies: row.no_more_movies === 1,
+    moreAskedBy: row.more_asked_by as string | null,
+    stayNoticeFor: row.stay_notice_for as string | null,
   }
 }
 
@@ -214,6 +228,10 @@ export function openStore(path: string): Store {
   db.exec('PRAGMA journal_mode = WAL')
   db.exec('PRAGMA foreign_keys = ON')
   db.exec(SCHEMA)
+  for (const [table, name, type] of LATER_COLUMNS) {
+    const found = db.prepare('SELECT 1 FROM pragma_table_info(?) WHERE name = ?').get(table, name)
+    if (!found) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`)
+  }
   const remember = db.prepare('INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)')
   remember.run('schema_version', SCHEMA_VERSION)
   remember.run('store_id', randomUUID())

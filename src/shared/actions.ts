@@ -16,6 +16,12 @@ export type ActionBody =
   | { type: 'send'; batch: number }
   // Ready for another batch after one with no shared yes.
   | { type: 'nextBatch'; batch: number }
+  // From the list: ask to find more (or agree to), take that back, or turn the other's request down.
+  | { type: 'askMore'; batch: number }
+  | { type: 'cancelMore'; batch: number }
+  | { type: 'stay'; batch: number }
+  // Stop waiting for more movies and return to the list.
+  | { type: 'backToList' }
   | { type: 'retry' }
 
 /** `seq` rises with every action a phone creates, so that each is handled once. */

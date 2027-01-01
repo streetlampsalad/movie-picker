@@ -4,6 +4,7 @@ import { useViewStream } from './data/stream.ts'
 import { Notice, Notices } from './design/Notice.tsx'
 import { Page } from './design/Page.tsx'
 import { Screen } from './design/Screen.tsx'
+import { InvitationScreen } from './screens/InvitationScreen.tsx'
 import { ListScreen } from './screens/ListScreen.tsx'
 import { LobbyScreen } from './screens/LobbyScreen.tsx'
 import { NoMatchScreen } from './screens/NoMatchScreen.tsx'
@@ -58,6 +59,8 @@ function Current({ view }: { view: Parameters<typeof screenFor>[0] }) {
       return <NoMatchScreen session={session} />
     case 'list':
       return <ListScreen session={session} />
+    case 'invitation':
+      return <InvitationScreen session={session} />
     default: {
       const { batch } = session
       const name = screenFor(view)
