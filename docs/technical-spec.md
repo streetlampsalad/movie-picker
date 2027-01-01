@@ -246,7 +246,7 @@ One job per session, held in memory, so two people finishing together cause one 
 
 The theme constants start from [`capture.py`](research/tmdb/capture.py). The Australian rating is the first non-empty certification for `AU`, theatrical release first. A movie TMDB no longer has is dropped and another chosen.
 
-Phones load posters from `TMDB_IMAGE_BASE`: `w500` and `w780` through `srcset` on cards, `w185` in lists.
+Phones load posters from `TMDB_IMAGE_BASE`: `w500` and `w780` through `srcset` on cards and the list's top pick, `w342` in the rest of the list, and `w92` to take the screen's colour from.
 
 ## Building a batch
 
@@ -306,7 +306,13 @@ A pure function of the session's sent batches and votes.
 | Plain HTTP | No service worker, wake lock, clipboard or `crypto.randomUUID()` |
 | QR code | Drawn on the phone from the public address if set, else the page's own address |
 
-Which component and styling libraries to use belongs to D1 and D2.
+### Look
+
+The design system is in `src/web/design/`: tokens, fonts and components, shown in the [component gallery](development.md#component-gallery) ([0010](decisions/0010-styling-and-gallery.md)). Screens are built from these.
+
+- A screen takes its colour from the poster of the movie on it, and stays readable for any poster ([0011](decisions/0011-poster-colour.md)). It changes once that poster has been read.
+- The fonts are served by the app ([0012](decisions/0012-bundled-fonts.md)).
+- Nothing is written over a poster, apart from the Yes and No stamps while a card is moving.
 
 ## Settings
 
@@ -328,6 +334,7 @@ Read from the environment, with a git-ignored `.env` and a committed `.env.examp
 | --- | --- |
 | F1 | Layout, Docker, `/api/health`, `.env.example` |
 | F3 | Fake TMDB with faults and a request log, made-up movies, local posters, fake clock |
+| D2 | Tokens, fonts, components, poster colour, gallery, the `Card` type |
 | P1 `add-sessions` | Store, session routes, device cookie, views, stream, action queue, `applyPending`, expiry, About |
 | P2 `add-genre-picking` | Picking actions and screens |
 | P3 `add-swiping` | Gateway, deck builder, preparing job, cards, answers, undo, send, details |

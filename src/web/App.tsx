@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { Health } from '../shared/health.ts'
+import styles from './App.module.css'
+import { Screen } from './design/Screen.tsx'
 
-// A placeholder that proves a phone can reach the server (task F4). It has no styling of its own:
-// the look comes with the design system (D1, D2).
+// A placeholder that proves a phone can reach the server (task F4). The real screens replace it.
 const MESSAGES = {
   checking: 'Checking the connection…',
   ok: 'This phone can reach the app.',
@@ -28,9 +29,11 @@ export function App() {
   }, [])
 
   return (
-    <main>
-      <h1>Movie Picker</h1>
-      <p role="status">{MESSAGES[status]}</p>
-    </main>
+    <Screen>
+      <div className={styles.welcome}>
+        <h1>Movie Picker</h1>
+        <p role="status">{MESSAGES[status]}</p>
+      </div>
+    </Screen>
   )
 }

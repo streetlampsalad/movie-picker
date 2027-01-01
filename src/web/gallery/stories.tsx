@@ -1,0 +1,277 @@
+// Each component of the design system, in the states worth seeing. The browser tests screenshot and
+// scan every one, so a new story needs its id adding to test/browser/design.spec.ts.
+import { useState, type ReactNode } from 'react'
+import type { Answer } from '../../shared/card.ts'
+import { Button } from '../design/Button.tsx'
+import { DecisionButtons } from '../design/DecisionButtons.tsx'
+import { DetailsSheet } from '../design/DetailsSheet.tsx'
+import { ChipGroup, GenreChip } from '../design/GenreChip.tsx'
+import { MatchList, type Match } from '../design/MatchList.tsx'
+import { MovieCard } from '../design/MovieCard.tsx'
+import { Progress } from '../design/Progress.tsx'
+import { Screen, themeStyle } from '../design/Screen.tsx'
+import { SuperYesDialog } from '../design/SuperYesDialog.tsx'
+import { SwipeDeck } from '../design/SwipeDeck.tsx'
+import { usePosterHue } from '../design/usePosterHue.ts'
+import { MISSING_FACTS, NO_POSTER, SAMPLES, type Sample } from './samples.ts'
+import styles from './gallery.module.css'
+
+const PARTNER = 'Sam'
+
+function at(index: number): Sample {
+  const found = SAMPLES[index % SAMPLES.length]
+  if (!found) throw new Error('The gallery has no sample movies')
+  return found
+}
+
+function Swatch({ sample }: { sample: Sample }) {
+  const colour = usePosterHue(sample.poster.src)
+  return (
+    <li
+      className={styles.swatch}
+      style={themeStyle(colour)}
+      data-colour={colour.pending ? 'pending' : 'ready'}
+    >
+      <img src={sample.poster.src} alt="" />
+      <span>{sample.card.title}</span>
+    </li>
+  )
+}
+
+function ColoursAndType() {
+  return (
+    <Screen>
+      <div className={styles.page} tabIndex={0}>
+        <h1>Heading</h1>
+        <h2 className={styles.title}>Movie title</h2>
+        <p className={styles.detail}>2018 · 1h 52m · M · Drama</p>
+        <p>Body text is Plus Jakarta Sans. Titles and headings are Oswald, in capitals.</p>
+        <p className={styles.muted}>Quieter text, for captions.</p>
+        <h2 className={styles.title}>Each poster colours its screen</h2>
+        <ul className={styles.swatches}>
+          {SAMPLES.map((sample) => (
+            <Swatch key={sample.card.movieId} sample={sample} />
+          ))}
+        </ul>
+      </div>
+    </Screen>
+  )
+}
+
+function Controls() {
+  const [picked, setPicked] = useState(['Comedy', 'Heist'])
+  return (
+    <Screen>
+      <div className={styles.page} tabIndex={0}>
+        <h1>Controls</h1>
+        <ChipGroup label="Genres and themes">
+          {['Comedy', 'Drama', 'Science Fiction', 'Thriller', 'Heist', 'Time travel'].map(
+            (name) => (
+              <GenreChip
+                key={name}
+                name={name}
+                selected={picked.includes(name)}
+                onToggle={() => {
+                  setPicked((all) =>
+                    all.includes(name) ? all.filter((n) => n !== name) : [...all, name],
+                  )
+                }}
+              />
+            ),
+          )}
+        </ChipGroup>
+        <div className={styles.row}>
+          <Button variant="primary">Done</Button>
+          <Button>Change picks</Button>
+          <Button disabled>Start</Button>
+        </div>
+        <Progress answered={3} total={10} onUndo={() => undefined} />
+        <DecisionButtons onAnswer={() => undefined} onSuper={() => undefined} />
+        <DecisionButtons
+          superUsedOn="Night Harbour"
+          onAnswer={() => undefined}
+          onSuper={() => undefined}
+        />
+      </div>
+    </Screen>
+  )
+}
+
+function OneCard({ sample }: { sample: Sample }) {
+  return (
+    <Screen poster={sample.poster}>
+      <h1 className="visually-hidden">Movie card</h1>
+      <div className={styles.card}>
+        <MovieCard card={sample.card} poster={sample.poster} onMore={() => undefined} />
+      </div>
+    </Screen>
+  )
+}
+
+interface Start {
+  answers?: Answer[]
+  confirming?: boolean
+  details?: boolean
+}
+
+/** The whole swipe screen, working, with nothing behind it but this page's own memory. */
+function SwipeScreen({ answers: first = [], confirming: ask = false, details = false }: Start) {
+  const [answers, setAnswers] = useState<Answer[]>(first)
+  const [exit, setExit] = useState<Answer | null>(null)
+  const [confirming, setConfirming] = useState(ask)
+  const [open, setOpen] = useState(details)
+
+  const total = SAMPLES.length
+  const current = SAMPLES[answers.length]
+  const next = SAMPLES[answers.length + 1]
+  const shown = current ?? at(total - 1)
+  const superUsedOn = SAMPLES[answers.indexOf('super')]?.card.title
+
+  const answer = (given: Answer) => {
+    setOpen(false)
+    setConfirming(false)
+    setExit(given)
+    setAnswers((all) => [...all, given])
+  }
+  const buttons = (
+    <DecisionButtons
+      superUsedOn={superUsedOn}
+      onAnswer={answer}
+      onSuper={() => {
+        setOpen(false)
+        setConfirming(true)
+      }}
+    />
+  )
+
+  return (
+    <Screen poster={shown.poster}>
+      <h1 className="visually-hidden">Choose movies</h1>
+      <Progress
+        answered={answers.length}
+        total={total}
+        onUndo={() => {
+          setExit(null)
+          setAnswers((all) => all.slice(0, -1))
+        }}
+      />
+      <SwipeDeck
+        current={current}
+        next={next}
+        exit={exit}
+        onAnswer={answer}
+        onMore={() => {
+          setOpen(true)
+        }}
+      >
+        <div className={styles.done}>
+          <h2>That’s all {total}.</h2>
+          <Button
+            variant="primary"
+            onClick={() => {
+              setExit(null)
+              setAnswers([])
+            }}
+          >
+            Start again
+          </Button>
+        </div>
+      </SwipeDeck>
+      {current && buttons}
+      <p className="visually-hidden" data-testid="answers">
+        {answers.join(' ')}
+      </p>
+      {confirming && current && (
+        <SuperYesDialog
+          title={current.card.title}
+          partner={PARTNER}
+          onCancel={() => {
+            setConfirming(false)
+          }}
+          onConfirm={() => {
+            answer('super')
+          }}
+        />
+      )}
+      {open && current && (
+        <DetailsSheet
+          card={current.card}
+          details={current.details}
+          onClose={() => {
+            setOpen(false)
+          }}
+        >
+          {buttons}
+        </DetailsSheet>
+      )}
+    </Screen>
+  )
+}
+
+function List() {
+  const [open, setOpen] = useState<number>()
+  const matches: Match[] = [
+    { card: at(0).card, superBy: ['me'] },
+    { card: at(1).card, superBy: [] },
+    { card: at(2).card, superBy: [], isNew: true },
+    { card: at(3).card, superBy: ['partner'] },
+    { card: at(4).card, superBy: ['me', 'partner'] },
+  ]
+  const chosen = SAMPLES.find((s) => s.card.movieId === open)
+  return (
+    <Screen poster={at(0).poster}>
+      <MatchList
+        matches={matches}
+        partner={PARTNER}
+        posterFor={(card) => SAMPLES.find((s) => s.card.movieId === card.movieId)?.poster ?? {}}
+        onOpen={setOpen}
+      >
+        <Button variant="primary">Find more</Button>
+        <Button>Done</Button>
+      </MatchList>
+      {chosen && (
+        <DetailsSheet
+          card={chosen.card}
+          details={chosen.details}
+          onClose={() => {
+            setOpen(undefined)
+          }}
+        />
+      )}
+    </Screen>
+  )
+}
+
+export const STORIES: { id: string; name: string; render: () => ReactNode }[] = [
+  { id: 'colours-and-type', name: 'Colours and type', render: () => <ColoursAndType /> },
+  { id: 'controls', name: 'Chips and buttons', render: () => <Controls /> },
+  { id: 'movie-card', name: 'Movie card', render: () => <OneCard sample={at(0)} /> },
+  {
+    id: 'movie-card-missing-facts',
+    name: 'Card with long text and missing facts',
+    render: () => <OneCard sample={MISSING_FACTS} />,
+  },
+  {
+    id: 'movie-card-no-poster',
+    name: 'Card with no poster',
+    render: () => <OneCard sample={NO_POSTER} />,
+  },
+  {
+    id: 'movie-card-yellow-poster',
+    name: 'Card with a yellow poster',
+    render: () => <OneCard sample={at(1)} />,
+  },
+  { id: 'swipe-screen', name: 'Swipe deck (try it)', render: () => <SwipeScreen /> },
+  {
+    id: 'super-yes-used',
+    name: 'Super Yes, used up',
+    render: () => <SwipeScreen answers={['super']} />,
+  },
+  {
+    id: 'super-yes-dialog',
+    name: 'Super Yes, confirming',
+    render: () => <SwipeScreen confirming />,
+  },
+  { id: 'details-sheet', name: 'Movie details', render: () => <SwipeScreen details /> },
+  { id: 'match-list', name: 'Match list', render: () => <List /> },
+]

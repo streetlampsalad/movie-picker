@@ -1,0 +1,88 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-5) var(--space-4);
+  overflow-y: auto;
+  text-align: center;
+}
+
+.page h1 {
+  font-size: var(--text-heading);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  border-radius: var(--radius-pill);
+  background: var(--colour-overlay);
+  color: var(--colour-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.title {
+  font-size: var(--text-title);
+}
+
+.detail {
+  color: var(--colour-detail);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--colour-text-muted);
+  font-size: var(--text-tiny);
+}
+
+.swatches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-tile);
+  background: linear-gradient(90deg, var(--colour-ground-top), var(--colour-ground-bottom));
+  font-weight: 700;
+}
+
+.swatch img {
+  width: 40px;
+  border-radius: var(--space-2);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.card {
+  height: 100%;
+  padding: var(--space-4) var(--space-6);
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+  height: 100%;
+  text-align: center;
+}

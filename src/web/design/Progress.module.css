@@ -1,0 +1,42 @@
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+}
+
+.count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--colour-track);
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  background: var(--colour-solid);
+  transition: width var(--motion-card) ease;
+}
+
+.undo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--colour-overlay);
+  font-weight: 600;
+}
+
+.undo:disabled {
+  opacity: 0.4;
+}
