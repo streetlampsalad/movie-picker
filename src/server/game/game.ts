@@ -60,6 +60,7 @@ export function createGame({ store, clock }: { store: Store; clock: Clock }): Ga
 
   function finish(session: SessionRow, reason: EndedReason) {
     store.updateSession(session.id, { status: 'ended', endedReason: reason })
+    store.clearSessionData(session.id)
   }
 
   /** Ends the open session if it has been idle too long. */
@@ -96,7 +97,12 @@ export function createGame({ store, clock }: { store: Store; clock: Clock }): Ga
   }
 
   /** What one action does. An action whose effect already holds changes nothing and is accepted. */
-  function apply(session: SessionRow, people: ParticipantRow[], action: Action) {
+  function apply(
+    session: SessionRow,
+    me: ParticipantRow,
+    people: ParticipantRow[],
+    action: Action,
+  ) {
     switch (action.type) {
       case 'setBatchSize':
         if (session.phase !== 'lobby') throw new Refused('batch_size_fixed')
@@ -106,6 +112,25 @@ export function createGame({ store, clock }: { store: Store; clock: Clock }): Ga
         if (session.phase !== 'lobby') return
         if (people.length < 2) throw new Refused('waiting_for_partner')
         store.updateSession(session.id, { phase: 'picking' })
+        return
+      case 'setPicks':
+        if (session.phase !== 'picking' || me.picksDone) throw new Refused('not_picking')
+        store.setPicks(me.id, { genres: action.genres, themes: action.themes })
+        return
+      case 'donePicking': {
+        if (me.picksDone) return
+        if (session.phase !== 'picking') throw new Refused('not_picking')
+        const picks = store.picks(me.id)
+        if (picks.genres.length + picks.themes.length === 0) throw new Refused('nothing_picked')
+        store.updateParticipant(me.id, { picksDone: true })
+        if (people.some((p) => p.id !== me.id && p.picksDone)) {
+          store.updateSession(session.id, { phase: 'preparing' })
+        }
+        return
+      }
+      case 'editPicks':
+        if (session.phase !== 'picking') throw new Refused('not_picking')
+        store.updateParticipant(me.id, { picksDone: false })
         return
     }
   }
@@ -171,7 +196,7 @@ export function createGame({ store, clock }: { store: Store; clock: Clock }): Ga
         if (!me) throw new Refused('not_joined')
         // Already handled: a phone sends again when it cannot tell whether the first got through.
         if (action.seq <= me.lastSeq) return false
-        apply(session, people, action)
+        apply(session, me, people, action)
         store.updateParticipant(me.id, { lastSeq: action.seq })
         store.updateSession(sessionId, { lastActivityAt: clock.now() })
         return true

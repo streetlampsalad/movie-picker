@@ -33,7 +33,8 @@ export function StartScreen({ view }: { view: View }) {
     },
     // Such as another phone starting first: the view says what there is now.
     onError: (error) => {
-      if (error instanceof Refused) acceptView((error.body as { view: View }).view)
+      const view = error instanceof Refused ? (error.body as { view?: View } | null)?.view : null
+      if (view) acceptView(view)
     },
   })
   const blocked = !name || enter.isPending
