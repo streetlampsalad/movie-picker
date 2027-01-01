@@ -18,3 +18,19 @@
   font-weight: 700;
   overflow-wrap: anywhere;
 }
+
+.count {
+  font-weight: 700;
+  text-align: center;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.section h2 {
+  font-size: var(--text-button);
+}

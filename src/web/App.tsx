@@ -6,7 +6,9 @@ import { Page } from './design/Page.tsx'
 import { Screen } from './design/Screen.tsx'
 import { LobbyScreen } from './screens/LobbyScreen.tsx'
 import { PickingScreen } from './screens/PickingScreen.tsx'
+import { PreparingScreen } from './screens/PreparingScreen.tsx'
 import { StartScreen } from './screens/StartScreen.tsx'
+import { WaitingPicksScreen } from './screens/WaitingPicksScreen.tsx'
 
 export function App() {
   const server = useView()
@@ -43,7 +45,11 @@ function Current({ view }: { view: Parameters<typeof screenFor>[0] }) {
   switch (screenFor(view)) {
     case 'lobby':
       return <LobbyScreen session={session} />
-    default:
+    case 'picking':
       return <PickingScreen session={session} />
+    case 'waitingPicks':
+      return <WaitingPicksScreen session={session} />
+    default:
+      return <PreparingScreen session={session} />
   }
 }

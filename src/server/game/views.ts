@@ -34,7 +34,7 @@ export function buildView(store: Store, device: string): View {
       lastSeq: me.lastSeq,
       picksDone: me.picksDone,
       nextReady: me.nextReady,
-      picks: { genres: [], themes: [] },
+      picks: store.picks(me.id),
       superYes: null,
     },
     partner: partner

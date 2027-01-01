@@ -1,7 +1,7 @@
 // SQLite, as in docs/technical-spec.md#data-model. It holds no game rules.
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite'
-import type { BatchSize, Phase } from '../../shared/view.ts'
+import type { BatchSize, Phase, Picks } from '../../shared/view.ts'
 
 const SCHEMA_VERSION = '1'
 
@@ -29,6 +29,12 @@ const SCHEMA = `
     last_seq INTEGER NOT NULL DEFAULT 0,
     UNIQUE (session_id, seat),
     UNIQUE (session_id, device_hash)
+  );
+  CREATE TABLE IF NOT EXISTS pick (
+    participant_id TEXT NOT NULL REFERENCES participant (id),
+    kind TEXT NOT NULL CHECK (kind IN ('genre', 'theme')),
+    ref INTEGER NOT NULL,
+    PRIMARY KEY (participant_id, kind, ref)
   );
 `
 
@@ -75,6 +81,10 @@ export interface Store {
   participants(sessionId: string): ParticipantRow[]
   insertParticipant(row: ParticipantRow): void
   updateParticipant(id: string, changes: Partial<ParticipantRow>): void
+  picks(participantId: string): Picks
+  setPicks(participantId: string, picks: Picks): void
+  /** Deletes everything a session held but who was in it, so that no TMDB data outlives it. */
+  clearSessionData(sessionId: string): void
   /** The newest session this device has been in. */
   latestSessionOf(deviceHash: string): SessionRow | null
 }
@@ -185,6 +195,24 @@ export function openStore(path: string): Store {
     },
     updateParticipant: (id, changes) => {
       update('participant', id, changes)
+    },
+    picks(participantId) {
+      const rows = db
+        .prepare('SELECT kind, ref FROM pick WHERE participant_id = ? ORDER BY rowid')
+        .all(participantId)
+      const of = (kind: string) => rows.filter((r) => r.kind === kind).map((r) => r.ref as number)
+      return { genres: of('genre'), themes: of('theme') }
+    },
+    setPicks(participantId, picks) {
+      db.prepare('DELETE FROM pick WHERE participant_id = ?').run(participantId)
+      const add = db.prepare('INSERT INTO pick (participant_id, kind, ref) VALUES (?, ?, ?)')
+      for (const id of picks.genres) add.run(participantId, 'genre', id)
+      for (const id of picks.themes) add.run(participantId, 'theme', id)
+    },
+    clearSessionData(sessionId) {
+      db.prepare(
+        'DELETE FROM pick WHERE participant_id IN (SELECT id FROM participant WHERE session_id = ?)',
+      ).run(sessionId)
     },
     latestSessionOf: (deviceHash) =>
       one(

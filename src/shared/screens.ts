@@ -3,13 +3,30 @@
 import type { Action } from './actions.ts'
 import type { SessionView, View } from './view.ts'
 
-export type ScreenName = 'start' | 'lobby' | 'picking'
+export type ScreenName = 'start' | 'lobby' | 'picking' | 'waitingPicks' | 'preparing'
 
 export function screenFor(view: View): ScreenName {
   const session = view.session
   if (!session) return 'start'
-  return session.phase === 'lobby' ? 'lobby' : 'picking'
+  switch (session.phase) {
+    case 'lobby':
+      return 'lobby'
+    case 'picking':
+      return session.me.picksDone ? 'waitingPicks' : 'picking'
+    default:
+      return 'preparing'
+  }
 }
+
+/** Whether this person's picks may change now. */
+function choosing(session: SessionView): boolean {
+  return session.phase === 'picking' && !session.me.picksDone
+}
+
+const withMe = (session: SessionView, me: Partial<SessionView['me']>): SessionView => ({
+  ...session,
+  me: { ...session.me, ...me },
+})
 
 export interface PendingAction {
   sessionId: string
@@ -24,6 +41,14 @@ function apply(session: SessionView, action: Action): SessionView {
     case 'start':
       // Starting waits for the server.
       return session
+    case 'setPicks':
+      return choosing(session)
+        ? withMe(session, { picks: { genres: action.genres, themes: action.themes } })
+        : session
+    case 'donePicking':
+      return session.phase === 'picking' ? withMe(session, { picksDone: true }) : session
+    case 'editPicks':
+      return session.phase === 'picking' ? withMe(session, { picksDone: false }) : session
   }
 }
 
