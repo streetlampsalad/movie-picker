@@ -4,7 +4,7 @@
 set -euo pipefail
 
 REPO=streetlampsalad/movie-picker
-REQUIRED=(docs workflows secrets claude-review spec static unit browser build)
+REQUIRED=(docs workflows secrets claude-review codeql spec static unit browser build)
 
 pr=${1:?usage: scripts/merge.sh <pull request number>}
 fail() {

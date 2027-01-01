@@ -15,7 +15,7 @@
     "check:colours": "node scripts/check-colours.ts",
     "check:static": "npm run check:format && npm run check:lint && npm run check:types && npm run check:colours",
     "check:spec": "openspec validate --all --strict --no-interactive && node scripts/check-scenarios.ts",
-    "check:unit": "vitest run --reporter=default --reporter=./test/support/no-skips-vitest.ts",
+    "check:unit": "vitest run --coverage --reporter=default --reporter=./test/support/no-skips-vitest.ts",
     "check:browser": "playwright test",
     "check:bundle": "node scripts/check-bundle.ts",
     "format": "prettier --write ."
@@ -35,6 +35,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.15.1",
