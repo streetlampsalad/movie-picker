@@ -1,6 +1,6 @@
 // What a session's sent batches add up to.
 import { describe, expect, test } from 'vitest'
-import { results, type SentBatch } from '../../src/server/game/results.ts'
+import { addedNothing, results, type SentBatch } from '../../src/server/game/results.ts'
 import type { Answer } from '../../src/shared/card.ts'
 
 const card = (movieId: number) => ({
@@ -85,5 +85,32 @@ describe('super-yes', () => {
     ]
     // Each person has one Super Yes a session, but the order does not depend on that.
     expect(listed(batches)).toEqual([200, 102, 101, 100, 103])
+  })
+})
+
+/** Each listed movie with whether it is marked new. */
+const marks = (batches: SentBatch[]) => results(batches).map((e) => [e.movie.card.movieId, e.isNew])
+
+describe('more-batches', () => {
+  test('more-batches: More matches', () => {
+    const batches = [batch(1, ['yes', 'no'], ['yes', 'no']), batch(2, ['yes'], ['yes'])]
+    expect(marks(batches)).toEqual([
+      [100, false],
+      [200, true],
+    ])
+    expect(addedNothing(batches)).toBe(false)
+  })
+
+  test('more-batches: No more matches', () => {
+    const batches = [batch(1, ['yes'], ['yes']), batch(2, ['yes'], ['no'])]
+    expect(marks(batches)).toEqual([[100, false]])
+    expect(addedNothing(batches)).toBe(true)
+  })
+
+  test('marks nothing new on the first list, however many batches it took', () => {
+    const batches = [batch(1, ['yes'], ['no']), batch(2, ['yes'], ['yes'])]
+    expect(marks(batches)).toEqual([[200, false]])
+    expect(addedNothing(batches)).toBe(false)
+    expect(addedNothing([])).toBe(false)
   })
 })

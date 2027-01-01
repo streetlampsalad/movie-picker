@@ -2,7 +2,7 @@
 
 How Movie Picker is built, for task S3 of the build plan.
 
-The [product spec](product-spec.md) and [`openspec/changes/`](../openspec/changes/) say what the app does. The [decision records](decisions/README.md) fix the stack. This page fills in the rest, and the [test plan](test-plan.md) says how each rule is tested. If this page and a product rule disagree, the product rule wins: fix this page.
+The [product spec](product-spec.md) and [`openspec/specs/`](../openspec/specs/) say what the app does. The [decision records](decisions/README.md) fix the stack. This page fills in the rest, and the [test plan](test-plan.md) says how each rule is tested. If this page and a product rule disagree, the product rule wins: fix this page.
 
 Contents: [shape](#shape), [state](#session-state), [data](#data-model), [API](#api), [sync](#keeping-the-phones-in-step), [optimistic updates](#optimistic-updates), [TMDB](#tmdb), [deck](#building-a-batch), [results](#results-and-the-shared-list), [phone](#on-the-phone), [settings](#settings), [slices](#what-each-slice-builds) and [choices made here](#choices-made-here).
 

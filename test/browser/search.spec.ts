@@ -178,3 +178,25 @@ test('app: Every control has a name and a 48 pixel target (search)', async ({ br
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   expect(await smallControls(page)).toEqual([])
 })
+
+test('movie-search: Remove an added movie', async ({ browser }) => {
+  night = await picking(browser)
+  const { page } = night.alex
+  await add(page, comedies[0]!.title)
+  await add(page, comedies[1]!.title)
+  await added(page).filter({ hasText: comedies[0]!.title }).getByRole('button').click()
+  await expect(added(page)).toHaveCount(1)
+  await expect(page.getByText('1 picked')).toBeVisible()
+})
+
+test('movie-search: One character is not searched', async ({ browser }) => {
+  night = await picking(browser)
+  const { page } = night.alex
+  let asked = 0
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/search') asked++
+  })
+  await field(page).fill('T')
+  await page.waitForTimeout(600)
+  expect(asked).toBe(0)
+})

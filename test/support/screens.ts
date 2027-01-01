@@ -81,6 +81,8 @@ export interface Night {
 export interface NightOptions {
   movies?: readonly FakeMovie[]
   env?: Record<string, string>
+  /** The made-up TMDB refuses more than this many requests in a second. */
+  maxPerSecond?: number
 }
 
 /** A server with the made-up TMDB behind it, and two phones on the picking screen. */
@@ -88,6 +90,7 @@ export async function picking(browser: Browser, options: NightOptions = {}): Pro
   const tmdb = await startFakeTmdb({
     publicHost: HOST,
     ...(options.movies && { movies: options.movies }),
+    ...(options.maxPerSecond && { maxPerSecond: options.maxPerSecond }),
   })
   const server = await startAppServer({
     TMDB_API_BASE: tmdb.apiBase,

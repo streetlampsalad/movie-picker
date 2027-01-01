@@ -2,7 +2,7 @@
 
 What Movie Picker does, for task S2 of the build plan. **Status: approved by Jack on 31 December 2026 (UTC), including choices C1 to C11.**
 
-The detailed rules, each with scenarios that become tests, are in [`openspec/changes/`](../openspec/changes/), one change for each prototype slice. This page covers how it fits together and the choices made.
+The detailed rules, each with scenarios that become tests, are in [`openspec/specs/`](../openspec/specs/). This page covers how it fits together and the choices made.
 
 ## Where each rule comes from
 

@@ -2,7 +2,7 @@
 import type { View } from '../../shared/view.ts'
 import type { Store } from '../store/store.ts'
 import type { PreparingStatus } from './preparer.ts'
-import { results, sentBatches } from './results.ts'
+import { addedNothing, results, sentBatches } from './results.ts'
 
 export function buildView(
   store: Store,
@@ -32,6 +32,8 @@ export function buildView(
 
   const partner = people.find((p) => p.id !== me.id)
   const chosen = store.superYes(me.id)
+  const sentSoFar = sentBatches(store, session.id)
+  const list = results(sentSoFar)
   const dealt = ['swiping', 'no_match', 'list'].includes(session.phase)
   const latest = dealt ? store.latestBatch(session.id) : null
   const votes = latest ? store.votes(latest.id) : []
@@ -72,19 +74,23 @@ export function buildView(
       answers: latest.movies.map((_, position) => answers.get(position) ?? null),
       sent: sent.includes(me.id),
     },
-    preparing: session.phase === 'preparing' ? { fromList: false, ...preparing(session.id) } : null,
-    askedMore: null,
-    stayNotice: false,
+    preparing:
+      session.phase === 'preparing'
+        ? { fromList: list.length > 0, ...preparing(session.id) }
+        : null,
+    askedMore:
+      session.moreAskedBy === null ? null : session.moreAskedBy === me.id ? 'me' : 'partner',
+    stayNotice: session.stayNoticeFor === me.id,
     noMoreMovies: session.noMoreMovies,
     list:
       session.phase === 'list'
         ? {
-            entries: results(sentBatches(store, session.id)).map(({ movie, superBy, isNew }) => ({
+            entries: list.map(({ movie, superBy, isNew }) => ({
               card: { ...movie.card, addedByMe: movie.addedBy.includes(me.id) },
               superBy: superBy.map((id) => (id === me.id ? 'me' : 'partner')),
               isNew,
             })),
-            nothingNew: false,
+            nothingNew: addedNothing(sentSoFar),
           }
         : null,
   }

@@ -118,12 +118,42 @@ export function createGame({ store, clock, preparing, retry, fixedSeed }: GameDe
 
   /** Both are ready for another batch. */
   function prepare(sessionId: string) {
-    store.updateSession(sessionId, { phase: 'preparing', noMoreMovies: false })
+    store.updateSession(sessionId, {
+      phase: 'preparing',
+      noMoreMovies: false,
+      moreAskedBy: null,
+      stayNoticeFor: null,
+    })
   }
+
+  const hasList = (sessionId: string) => results(sentBatches(store, sessionId)).length > 0
 
   /** Picks can be changed before the first batch, and between batches. */
   const choosing = (session: SessionRow) =>
     session.phase === 'picking' || session.phase === 'no_match'
+
+  /** Finding more takes both: one asks, and the other agrees or stays. */
+  function more(
+    session: SessionRow,
+    me: ParticipantRow,
+    action: Extract<Action, { type: 'askMore' | 'cancelMore' | 'stay' }>,
+  ) {
+    const latest = store.latestBatch(session.id)
+    if (latest?.number !== action.batch) throw new Refused('not_this_batch')
+    // The other phone has agreed already.
+    if (action.type === 'askMore' && session.phase === 'preparing') return
+    if (session.phase !== 'list') throw new Refused('no_list')
+    const asker = session.moreAskedBy
+    if (action.type === 'askMore') {
+      if (asker === null) {
+        store.updateSession(session.id, { moreAskedBy: me.id, stayNoticeFor: null })
+      } else if (asker !== me.id) prepare(session.id)
+    } else if (action.type === 'cancelMore') {
+      if (asker === me.id) store.updateSession(session.id, { moreAskedBy: null })
+    } else if (asker !== null && asker !== me.id) {
+      store.updateSession(session.id, { moreAskedBy: null, stayNoticeFor: asker })
+    }
+  }
 
   /** What one action does. An action whose effect already holds changes nothing and is accepted. */
   function apply(
@@ -183,6 +213,17 @@ export function createGame({ store, clock, preparing, retry, fixedSeed }: GameDe
         if (people.some((p) => p.id !== me.id && p.nextReady)) prepare(session.id)
         return
       }
+      case 'askMore':
+      case 'cancelMore':
+      case 'stay':
+        more(session, me, action)
+        return
+      case 'backToList':
+        // The other phone's tap has already done it.
+        if (session.phase === 'list') return
+        if (session.phase !== 'preparing' || !hasList(session.id)) throw new Refused('no_list')
+        store.updateSession(session.id, { phase: 'list' })
+        return
       case 'retry':
         if (session.phase !== 'preparing') return
         retry(session.id)
@@ -256,11 +297,14 @@ export function createGame({ store, clock, preparing, retry, fixedSeed }: GameDe
         const session = store.session(sessionId)
         if (session?.status !== 'open' || session.phase !== 'preparing') return false
         const people = store.participants(sessionId)
+        const again = movies.length === 0 && !hasList(sessionId)
         for (const person of people) {
-          store.updateParticipant(person.id, { picksDone: movies.length > 0, nextReady: false })
+          store.updateParticipant(person.id, { picksDone: !again, nextReady: false })
         }
         if (movies.length === 0) {
-          store.updateSession(sessionId, { phase: 'picking', noMoreMovies: true })
+          // After a list there is something to go back to.
+          const phase = hasList(sessionId) ? 'list' : 'picking'
+          store.updateSession(sessionId, { phase, noMoreMovies: true })
           return true
         }
         const wants = people.map((person) => ({
@@ -305,6 +349,8 @@ export function createGame({ store, clock, preparing, retry, fixedSeed }: GameDe
           lastActivityAt: clock.now(),
           endedReason: null,
           noMoreMovies: false,
+          moreAskedBy: null,
+          stayNoticeFor: null,
         })
         addPerson(id, device, name, 1)
         return true

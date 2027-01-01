@@ -15,6 +15,7 @@ export type ScreenName =
   | 'waitingBatch'
   | 'noMatch'
   | 'list'
+  | 'invitation'
 
 export function screenFor(view: View): ScreenName {
   const session = view.session
@@ -31,7 +32,7 @@ export function screenFor(view: View): ScreenName {
     case 'no_match':
       return session.me.picksDone ? 'noMatch' : 'picking'
     case 'list':
-      return 'list'
+      return session.askedMore === 'partner' ? 'invitation' : 'list'
     case 'preparing':
       return 'preparing'
   }
@@ -142,9 +143,19 @@ function apply(session: SessionView, action: Action): SessionView {
       return answered(session, action.batch, action.position, action.answer)
     case 'undo':
       return answered(session, action.batch, action.position, null)
+    case 'askMore':
+      // Agreeing to the other's request starts a batch, which waits for the server.
+      return session.phase === 'list' && session.askedMore === null
+        ? { ...session, askedMore: 'me', stayNotice: false }
+        : session
+    case 'cancelMore':
+      return session.askedMore === 'me' ? { ...session, askedMore: null } : session
+    case 'stay':
+      return session.askedMore === 'partner' ? { ...session, askedMore: null } : session
     case 'send':
     case 'retry':
-      // Sending and trying again wait for the server.
+    case 'backToList':
+      // Sending, trying again and going back wait for the server.
       return session
   }
 }
