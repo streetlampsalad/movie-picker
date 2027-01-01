@@ -31,4 +31,6 @@ Look at what you built: `scripts/check.sh browser` leaves screenshots of failure
 
 ## Merging
 
-`scripts/merge.sh <number>` merges only when every check has passed on the latest commit and the branch is up to date with `main`. Never merge a pull request from a fork without Jack's yes.
+Merge only with `scripts/merge.sh <number>`. It requires every check, including the `CodeQL` result, to pass on the latest commit, and the branch to be up to date with `main`. GitHub does not enforce the CodeQL result itself. Before merging, read that result and any code scanning comments on the pull request, and fix or explain each alert, minor ones included.
+
+Never merge a pull request from a fork without Jack's yes.

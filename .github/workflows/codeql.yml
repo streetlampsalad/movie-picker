@@ -1,6 +1,6 @@
 name: CodeQL
 
-# The "Protect main" ruleset blocks a merge on what this scan finds.
+# GitHub does not block a merge on this. scripts/merge.sh does, so merge with that.
 on:
   pull_request:
   push:
