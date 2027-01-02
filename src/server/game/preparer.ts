@@ -63,6 +63,7 @@ export function createPreparer(deps: Deps): Preparer {
         return await deck.build({
           people: [taste(a.id), taste(b.id)],
           size: session.batchSize,
+          years: { from: session.yearFrom, to: session.yearTo },
           shown: store.shownMovies(sessionId),
           seed: session.seed,
           batchNumber: store.batchCount(sessionId) + 1,

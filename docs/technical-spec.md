@@ -73,7 +73,7 @@ SQLite through `node:sqlite` ([0004](decisions/0004-storage.md)). Times are UTC 
 | Table | Columns | Enforces |
 | --- | --- | --- |
 | `meta` | `key`, `value`: schema version, `store_id`, `rev` | |
-| `session` | `id`, `status`, `phase`, `batch_size` (10 or 20), `seed`, `created_at`, `last_activity_at`, `ended_reason`, `more_asked_by`, `stay_notice_for`, `no_more_movies` | A unique index over open sessions: at most one |
+| `session` | `id`, `status`, `phase`, `batch_size` (10 or 20), `seed`, `created_at`, `last_activity_at`, `ended_reason`, `more_asked_by`, `stay_notice_for`, `no_more_movies`, `year_from`, `year_to` (either may be empty) | A unique index over open sessions: at most one |
 | `participant` | `id`, `session_id`, `device_hash`, `name`, `seat` (1 or 2), `picks_done`, `next_ready`, `last_seq` | Unique (`session_id`, `seat`): at most two. Unique (`session_id`, `device_hash`) |
 | `pick` | `participant_id`, `kind` (genre or theme), `ref` | Primary key over all three |
 | `added_movie` | `participant_id`, `movie_id`, `tag` (want or like), `title`, `year`, `poster_path`, `genre_ids` | One tag per person and movie |
@@ -121,6 +121,7 @@ Each action is `{seq, type, ...}`. `batch` names a batch number, so a late actio
 | `setBatchSize` | `size` | `lobby` |
 | `start` | | `lobby`, two present |
 | `setPicks` | `genres`, `themes` (the whole set) | Picking |
+| `setYear` | `end` (from or to), `year` (or null for any) | Picking. The other end moves if they would cross |
 | `setMovie` | `movieId`, `tag` (or null to remove), `title`, `year`, `posterPath`, `genreIds` | Picking. At most five tagged want |
 | `donePicking`, `editPicks` | | Picking or `no_match`. Done needs at least one pick |
 | `answer` | `batch`, `position`, `answer` | `swiping`, not sent, `position` is the next unanswered |
@@ -150,6 +151,7 @@ interface View {
     id: string
     phase: Phase
     batchSize: 10 | 20
+    years: { from: number | null; to: number | null } // release years, shared
     me: { name: string; lastSeq: number; picksDone: boolean; nextReady: boolean; picks: Picks; superYes: MovieRef | null; added: AddedMovie[] }
     partner: null | { name: string; picksDone: boolean; nextReady: boolean; answered: number; sent: boolean }
     batch: null | { number: number; movies: Card[]; answers: (Answer | null)[]; sent: boolean }
@@ -182,7 +184,7 @@ shown = applyPending(serverView, pendingActions)
 
 - The cached server view is written only by the stream and by action replies, both through the `rev` check.
 - `applyPending` draws the pending actions with `seq` above `me.lastSeq`, in order. So when a pushed view already includes an action whose reply is still on the way, it is not applied twice.
-- It may change only the person's own side: picks, added movies, own answers, own Super Yes, batch size and own readiness. It never changes `phase`, `partner`, `list` or `batch.movies`. An action that no longer fits the view does nothing.
+- It may change only the person's own side: picks, added movies, own answers, own Super Yes, batch size, the year range and own readiness. It never changes `phase`, `partner`, `list` or `batch.movies`. An action that no longer fits the view does nothing.
 - All actions go through one TanStack mutation key and one `scope`, so they are sent one at a time in order. Their functions are registered with `setMutationDefaults`.
 - Network errors, timeouts (8 seconds) and 5xx answers are retried for ever, waiting 1, 2, 4 and then 5 seconds. A 4xx answer drops the action, and the person is told unless the session has ended.
 - Pending actions are saved to `localStorage`, including ones between retries. On load **every** restored action is restarted, not only paused ones. The app keeps this list itself, and writes it as each action is made: TanStack's persister writes at most once a second, which can lose the last answer.
@@ -260,7 +262,7 @@ For each person:
 
 ### Candidates
 
-All discover queries sort by popularity and set the quality floor. In TMDB, `|` means any and `,` means all.
+All discover queries sort by popularity, set the quality floor and keep to the session's year range. In TMDB, `|` means any and `,` means all.
 
 - For each person: one query for any of their genres, one for any of their themes.
 - For each person: one for each pair of their own genres, up to four pairs picked at random.
@@ -269,13 +271,13 @@ All discover queries sort by popularity and set the quality floor. In TMDB, `|` 
 
 A movie matches a person when it has one of their genres, came from a query for one of their themes, or was recommended from their movie.
 
-Every candidate, recommendations included, must pass one filter: 200 or more votes, score 6.0 or higher, released 90 or more days ago, has a poster and a description, and is not adult (TMDB's `adult` or `softcore` flag). Then drop movies already shown in the session, and "something like this" movies the other person has not tagged "want".
+Every candidate, recommendations included, must pass one filter: 200 or more votes, score 6.0 or higher, released 90 or more days ago, has a poster and a description, and is not adult (TMDB's `adult` or `softcore` flag). Discover is asked for the year range by first release date. Recommendations are not asked for by date, and the dates TMDB lists are Australian ones, no earlier than the first release. So a recommendation listed before the range is dropped, and the movie's own page has the last word on any other: one outside the range is replaced. One listed after the range does not count towards having enough to fill a batch. Then drop movies already shown in the session, and "something like this" movies the other person has not tagged "want".
 
 ### Composition
 
 A person's score for a movie is 1 for each of their genres it has, up to 2, plus 2 for a theme match, plus 3 if recommended.
 
-1. **Wanted:** every "want to watch" movie not yet shown, once each. They skip the floor but not the adult check.
+1. **Wanted:** every "want to watch" movie not yet shown, once each. They skip the floor and the year range, but not the adult check.
 2. **Shared:** one place in five of the batch, rounded down, from movies that match both, ordered by the lower of the two scores and then the sum. A movie both asked to watch uses one of these places.
 3. **Turns:** fill the rest one at a time. Whoever has fewer movies of their own in the batch goes next, counting those they asked to watch; a tie is settled at random. A turn takes that person's best movie that matches only them. With none left, it takes a shared one.
 4. **Top up:** when one person has neither, the other's turns carry on.

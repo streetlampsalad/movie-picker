@@ -2,7 +2,7 @@
 // with no await in it, and views are published only after it commits.
 import { randomInt, randomUUID } from 'node:crypto'
 import type { Action } from '../../shared/actions.ts'
-import { withMovie } from '../../shared/screens.ts'
+import { withMovie, withYear } from '../../shared/screens.ts'
 import type { View } from '../../shared/view.ts'
 import type { Clock } from '../clock.ts'
 import type { BatchCard } from '../deck/builder.ts'
@@ -185,6 +185,13 @@ export function createGame({ store, clock, preparing, retry, fixedSeed }: GameDe
         store.setAdded(me.id, next)
         return
       }
+      case 'setYear': {
+        if (!choosing(session) || me.picksDone) throw new Refused('not_picking')
+        const years = { from: session.yearFrom, to: session.yearTo }
+        const { from, to } = withYear(years, action.end, action.year)
+        store.updateSession(session.id, { yearFrom: from, yearTo: to })
+        return
+      }
       case 'donePicking': {
         if (me.picksDone) return
         if (!choosing(session)) throw new Refused('not_picking')
@@ -351,6 +358,8 @@ export function createGame({ store, clock, preparing, retry, fixedSeed }: GameDe
           noMoreMovies: false,
           moreAskedBy: null,
           stayNoticeFor: null,
+          yearFrom: null,
+          yearTo: null,
         })
         addPerson(id, device, name, 1)
         return true

@@ -2,7 +2,14 @@
 // the server, and does no input or output.
 import type { Action } from './actions.ts'
 import type { Answer } from './card.ts'
-import { WANT_LIMIT, type AddedMovie, type Batch, type SessionView, type View } from './view.ts'
+import {
+  WANT_LIMIT,
+  type AddedMovie,
+  type Batch,
+  type SessionView,
+  type View,
+  type Years,
+} from './view.ts'
 
 export type ScreenName =
   | 'start'
@@ -112,6 +119,13 @@ export function withMovie(
     : [...added, entry]
 }
 
+/** The range with one end set. The other end moves too if it would be on the wrong side. */
+export function withYear(years: Years, end: keyof Years, year: number | null): Years {
+  const set: Years = { ...years, [end]: year }
+  const crossed = set.from !== null && set.to !== null && set.from > set.to
+  return crossed ? { from: year, to: year } : set
+}
+
 /** One action on the person's own side. One that no longer fits the view changes nothing. */
 function apply(session: SessionView, action: Action): SessionView {
   switch (action.type) {
@@ -127,6 +141,10 @@ function apply(session: SessionView, action: Action): SessionView {
     case 'setMovie':
       return choosing(session)
         ? withMe(session, { added: withMovie(session.me.added, action) })
+        : session
+    case 'setYear':
+      return choosing(session)
+        ? { ...session, years: withYear(session.years, action.end, action.year) }
         : session
     case 'donePicking':
       // Between batches this also says they are ready for the next one.

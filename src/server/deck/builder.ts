@@ -2,14 +2,15 @@
 // gateway, and fails rather than return less than there is.
 import type { Card } from '../../shared/card.ts'
 import { THEMES } from '../../shared/catalogue.ts'
-import type { Tag } from '../../shared/view.ts'
+import type { Tag, Years } from '../../shared/view.ts'
 import type { Detail, Listed, Movies, Page } from '../tmdb/movies.ts'
 import {
   composeBatch,
+  inYears,
   meetsFloor,
   MIN_SCORE,
   MIN_VOTES,
-  releaseCutoff,
+  releaseWindow,
   type Candidate,
   type Wanted,
 } from './compose.ts'
@@ -26,6 +27,8 @@ export interface Taste {
 export interface Request {
   people: [Taste, Taste]
   size: number
+  /** The release years asked for. Any year if left out. */
+  years?: Years
   /** Movies already shown in the session. */
   shown: ReadonlySet<number>
   seed: number
@@ -42,6 +45,7 @@ const PEOPLE = [0, 1] as const
 const PICK_FROM = 10
 const PICKED = 2
 const PAIRS_AT_ONCE = 4
+const ANY_YEAR: Years = { from: null, to: null }
 /** A movie with two of a person's genres matches better than one with one. More adds nothing. */
 const GENRES_THAT_COUNT = 2
 
@@ -136,6 +140,8 @@ export function createDeck(movies: Movies) {
       number,
       { movie: Listed; themes: Set<Person>; recommended: Set<Person> }
     >()
+    /** Those a query for the years asked for has turned up. */
+    const dated = new Set<number>()
     const examples = await examplesOf(request.people, signal)
     const ofPerson = (person: Person) =>
       (request.people[person].added ?? []).flatMap((m) => examples.details.get(m.movieId) ?? [])
@@ -149,12 +155,15 @@ export function createDeck(movies: Movies) {
       return detail && !detail.adult && !shown.has(id)
     })
 
+    const years = request.years ?? ANY_YEAR
+    const released = releaseWindow(now, years)
     const base = {
       include_adult: 'false',
       sort_by: 'popularity.desc',
       'vote_count.gte': String(MIN_VOTES),
       'vote_average.gte': String(MIN_SCORE),
-      'primary_release_date.lte': releaseCutoff(now),
+      'primary_release_date.lte': released.to,
+      ...(released.from && { 'primary_release_date.gte': released.from }),
     }
 
     /** Takes a movie as a candidate, if it may be suggested at all. */
@@ -173,6 +182,7 @@ export function createDeck(movies: Movies) {
     const keep = (q: Query, page: Page) => {
       for (const movie of page.movies) {
         const entry = consider(movie)
+        if (entry) dated.add(movie.id)
         for (const person of q.themeOf) entry?.themes.add(person)
       }
     }
@@ -225,7 +235,14 @@ export function createDeck(movies: Movies) {
       const lists = await Promise.all(
         ofPerson(person).map((movie) => movies.recommendations(movie.id, signal)),
       )
-      for (const movie of lists.flat()) consider(movie)?.recommended.add(person)
+      // Recommendations are not asked for by date. A listed date is the Australian one, which is
+      // no earlier than the first release: one before the years is out, and any other may be in.
+      // Each chosen movie's own page has the last word.
+      for (const movie of lists.flat()) {
+        if (inYears(movie.releaseDate, { ...years, to: null })) {
+          consider(movie)?.recommended.add(person)
+        }
+      }
     }
     // Movies with two of a person's genres are asked for by name, or few would turn up.
     const own = people.flatMap((p) => random.shuffle(ownPairQueries(p)).slice(0, PAIRS_AT_ONCE))
@@ -240,12 +257,18 @@ export function createDeck(movies: Movies) {
       queries.push(...group)
     }
 
+    /** A recommendation listed after the years may yet be replaced, so it is not counted on. */
+    const countedOn = () =>
+      matching().filter(
+        (c) => dated.has(c.id) || inYears(found.get(c.id)!.movie.releaseDate, years),
+      )
+
     // Too few to fill a batch: read on until there are enough or nothing is left.
     const unread = (q: Query) => {
       for (let n = 1; n <= q.totalPages; n++) if (!q.read.has(n)) return n
       return undefined
     }
-    while (matching().length < size - wanted.length) {
+    while (countedOn().length < size - wanted.length) {
       const next = queries.flatMap((q) => {
         const n = unread(q)
         return n === undefined ? [] : [{ q, n }]
@@ -261,18 +284,23 @@ export function createDeck(movies: Movies) {
       })
     }
 
-    return withDetails(matching(), wanted, examples.details, size, random, signal)
+    return withDetails(matching(), wanted, examples.details, years, size, random, signal)
   }
 
-  /** Runtime and rating need each movie's own page. One TMDB no longer has is replaced. */
+  /**
+   * Runtime and rating need each movie's own page. One TMDB no longer has, or that turns out to be
+   * from outside the years asked for, is replaced.
+   */
   async function withDetails(
     candidates: Candidate[],
     wanted: Wanted[],
     known: ReadonlyMap<number, Detail>,
+    years: Years,
     size: number,
     random: Random,
     signal: AbortSignal,
   ): Promise<BatchCard[]> {
+    const asked = new Set(wanted.map((w) => w.id))
     const gone = new Set<number>()
     const details = new Map(known)
     for (;;) {
@@ -289,7 +317,11 @@ export function createDeck(movies: Movies) {
         if (detail) details.set(id, detail)
         else gone.add(id)
       })
-      if (ids.every((id) => details.has(id))) return ids.map((id) => card(details.get(id)!))
+      for (const id of ids) {
+        const detail = details.get(id)
+        if (detail && !asked.has(id) && !inYears(detail.releaseDate, years)) gone.add(id)
+      }
+      if (ids.every((id) => !gone.has(id))) return ids.map((id) => card(details.get(id)!))
     }
   }
 

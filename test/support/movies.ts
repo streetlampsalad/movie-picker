@@ -8,6 +8,8 @@ export interface FakeMovie {
   genre_ids: number[]
   keyword_ids: number[]
   release_date: string
+  /** When it reached Australia, if that differs. TMDB's lists give this date, its own page the first. */
+  au_release_date?: string
   vote_average: number
   vote_count: number
   popularity: number

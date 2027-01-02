@@ -4,6 +4,7 @@ import { Button } from '../design/Button.tsx'
 import { Page } from '../design/Page.tsx'
 import { Screen } from '../design/Screen.tsx'
 import { SessionBar } from './SessionBar.tsx'
+import { yearsWords } from './years.ts'
 
 export function WaitingPicksScreen({ session }: { session: SessionView }) {
   const partner = session.partner?.name ?? 'The other person'
@@ -23,6 +24,7 @@ export function WaitingPicksScreen({ session }: { session: SessionView }) {
         }
       >
         <p role="status">{partner} is still choosing.</p>
+        <p aria-live="polite">{yearsWords(session.years)}</p>
       </Page>
     </Screen>
   )

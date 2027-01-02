@@ -57,7 +57,7 @@ export async function closeAll(...phones: Phone[]) {
 /** Accessibility scan aside: every control a thumb can reach is at least 48 pixels each way. */
 export async function smallControls(page: Page): Promise<string[]> {
   return page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('button, a[href], input')]
+    [...document.querySelectorAll<HTMLElement>('button, a[href], input, select')]
       .filter((el) => el.checkVisibility() && !el.closest('[inert]'))
       // A hidden radio button is pressed by its label.
       .map((el) => (el instanceof HTMLInputElement && el.type === 'radio' ? el.labels![0]! : el))
