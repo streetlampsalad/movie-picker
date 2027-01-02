@@ -2,15 +2,15 @@
 // gateway, and fails rather than return less than there is.
 import type { Card } from '../../shared/card.ts'
 import { THEMES } from '../../shared/catalogue.ts'
-import type { Tag, Years } from '../../shared/view.ts'
+import { inDecades, type Decade } from '../../shared/decades.ts'
+import type { Tag } from '../../shared/view.ts'
 import type { Detail, Listed, Movies, Page } from '../tmdb/movies.ts'
 import {
   composeBatch,
-  inYears,
   meetsFloor,
   MIN_SCORE,
   MIN_VOTES,
-  releaseWindow,
+  releaseWindows,
   type Candidate,
   type Wanted,
 } from './compose.ts'
@@ -27,8 +27,8 @@ export interface Taste {
 export interface Request {
   people: [Taste, Taste]
   size: number
-  /** The release years asked for. Any year if left out. */
-  years?: Years
+  /** The decades asked for. Any year if left out, or if none. */
+  decades?: Decade[]
   /** Movies already shown in the session. */
   shown: ReadonlySet<number>
   seed: number
@@ -45,7 +45,6 @@ const PEOPLE = [0, 1] as const
 const PICK_FROM = 10
 const PICKED = 2
 const PAIRS_AT_ONCE = 4
-const ANY_YEAR: Years = { from: null, to: null }
 /** A movie with two of a person's genres matches better than one with one. More adds nothing. */
 const GENRES_THAT_COUNT = 2
 
@@ -140,8 +139,8 @@ export function createDeck(movies: Movies) {
       number,
       { movie: Listed; themes: Set<Person>; recommended: Set<Person> }
     >()
-    /** Those a query for the years asked for has turned up. */
-    const dated = new Set<number>()
+    /** Those a query for the decades asked for has turned up. */
+    const turnedUp = new Set<number>()
     const examples = await examplesOf(request.people, signal)
     const ofPerson = (person: Person) =>
       (request.people[person].added ?? []).flatMap((m) => examples.details.get(m.movieId) ?? [])
@@ -155,15 +154,31 @@ export function createDeck(movies: Movies) {
       return detail && !detail.adult && !shown.has(id)
     })
 
-    const years = request.years ?? ANY_YEAR
-    const released = releaseWindow(now, years)
+    const decades = request.decades ?? []
+    const windows = releaseWindows(now, decades)
+    /** The year a movie is listed under, which is its Australian release. */
+    const listedYear = (movie: Listed) => Number(movie.releaseDate.slice(0, 4))
+    /** The first year of the earliest decade asked for, or nought. */
+    const earliest = Number(windows[0]?.from?.slice(0, 4) ?? 0)
+    /** TMDB takes one stretch of dates in a query, so each is asked about by itself. */
+    const dated = (queries: Query[]) =>
+      queries.flatMap((q) =>
+        windows.map(({ from, to }) =>
+          query(
+            {
+              ...q.params,
+              'primary_release_date.lte': to,
+              ...(from && { 'primary_release_date.gte': from }),
+            },
+            q.themeOf,
+          ),
+        ),
+      )
     const base = {
       include_adult: 'false',
       sort_by: 'popularity.desc',
       'vote_count.gte': String(MIN_VOTES),
       'vote_average.gte': String(MIN_SCORE),
-      'primary_release_date.lte': released.to,
-      ...(released.from && { 'primary_release_date.gte': released.from }),
     }
 
     /** Takes a movie as a candidate, if it may be suggested at all. */
@@ -182,7 +197,7 @@ export function createDeck(movies: Movies) {
     const keep = (q: Query, page: Page) => {
       for (const movie of page.movies) {
         const entry = consider(movie)
-        if (entry) dated.add(movie.id)
+        if (entry) turnedUp.add(movie.id)
         for (const person of q.themeOf) entry?.themes.add(person)
       }
     }
@@ -236,31 +251,29 @@ export function createDeck(movies: Movies) {
         ofPerson(person).map((movie) => movies.recommendations(movie.id, signal)),
       )
       // Recommendations are not asked for by date. A listed date is the Australian one, which is
-      // no earlier than the first release: one before the years is out, and any other may be in.
-      // Each chosen movie's own page has the last word.
+      // no earlier than the first release: one before every decade asked for is out, and any other
+      // may be in. Each chosen movie's own page has the last word.
       for (const movie of lists.flat()) {
-        if (inYears(movie.releaseDate, { ...years, to: null })) {
-          consider(movie)?.recommended.add(person)
-        }
+        if (listedYear(movie) >= earliest) consider(movie)?.recommended.add(person)
       }
     }
     // Movies with two of a person's genres are asked for by name, or few would turn up.
     const own = people.flatMap((p) => random.shuffle(ownPairQueries(p)).slice(0, PAIRS_AT_ONCE))
-    const queries = [...broadQueries(people), ...own]
+    const queries = dated([...broadQueries(people), ...own])
     await sample(queries)
 
     const pairs = random.shuffle(pairQueries(people))
     const enoughShared = 3 * Math.floor(size / 2)
     for (let i = 0; i < pairs.length && sharedCount() < enoughShared; i += PAIRS_AT_ONCE) {
-      const group = pairs.slice(i, i + PAIRS_AT_ONCE)
+      const group = dated(pairs.slice(i, i + PAIRS_AT_ONCE))
       await sample(group)
       queries.push(...group)
     }
 
-    /** A recommendation listed after the years may yet be replaced, so it is not counted on. */
+    /** A recommendation listed outside the decades may yet be replaced, so it is not counted on. */
     const countedOn = () =>
       matching().filter(
-        (c) => dated.has(c.id) || inYears(found.get(c.id)!.movie.releaseDate, years),
+        (c) => turnedUp.has(c.id) || inDecades(listedYear(found.get(c.id)!.movie), decades),
       )
 
     // Too few to fill a batch: read on until there are enough or nothing is left.
@@ -284,18 +297,18 @@ export function createDeck(movies: Movies) {
       })
     }
 
-    return withDetails(matching(), wanted, examples.details, years, size, random, signal)
+    return withDetails(matching(), wanted, examples.details, decades, size, random, signal)
   }
 
   /**
    * Runtime and rating need each movie's own page. One TMDB no longer has, or that turns out to be
-   * from outside the years asked for, is replaced.
+   * from outside the decades asked for, is replaced.
    */
   async function withDetails(
     candidates: Candidate[],
     wanted: Wanted[],
     known: ReadonlyMap<number, Detail>,
-    years: Years,
+    decades: Decade[],
     size: number,
     random: Random,
     signal: AbortSignal,
@@ -319,7 +332,8 @@ export function createDeck(movies: Movies) {
       })
       for (const id of ids) {
         const detail = details.get(id)
-        if (detail && !asked.has(id) && !inYears(detail.releaseDate, years)) gone.add(id)
+        if (detail && !asked.has(id) && !inDecades(Number(detail.releaseDate.slice(0, 4)), decades))
+          gone.add(id)
       }
       if (ids.every((id) => !gone.has(id))) return ids.map((id) => card(details.get(id)!))
     }

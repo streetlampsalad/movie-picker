@@ -1,4 +1,4 @@
-// The release years the two people want, and what that does to a batch.
+// The decades the two people want, and what that does to a batch.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -13,6 +13,7 @@ import {
   onTestFinished,
   test,
 } from 'vitest'
+import type { Decade } from '../../src/shared/decades.ts'
 import type { View } from '../../src/shared/view.ts'
 import { answerAndSend, choose, COMEDY, swiping } from '../support/api-night.ts'
 import { startFakeTmdb, type FakeTmdb } from '../support/fake-tmdb.ts'
@@ -44,6 +45,14 @@ const EARLY_ELSEWHERE: FakeMovie = {
   release_date: '1999-12-01',
   au_release_date: '2000-01-01',
 }
+/** Comedies from before 1950, which the made-up library otherwise lacks. */
+const ANCIENT: FakeMovie[] = Array.from({ length: 12 }, (_, i) => ({
+  ...OLD,
+  id: 960000 + i,
+  title: `Long Ago ${String(i)}`,
+  release_date: `${String(1930 + i)}-06-01`,
+  popularity: 1,
+}))
 const COMEDIES = MOVIES.filter((m) => m.genre_ids[0] === COMEDY && m.id < EDGE.noPoster)
 
 let tmdb: FakeTmdb
@@ -52,7 +61,7 @@ let alex: Phone
 let sam: Phone
 
 beforeAll(async () => {
-  tmdb = await startFakeTmdb({ movies: [...MOVIES, OLD, LATE_HERE, EARLY_ELSEWHERE] })
+  tmdb = await startFakeTmdb({ movies: [...MOVIES, OLD, LATE_HERE, EARLY_ELSEWHERE, ...ANCIENT] })
 })
 afterAll(() => tmdb.close())
 
@@ -69,12 +78,10 @@ afterEach(() => {
   server.close()
 })
 
-const years = async (phone: Phone) => (await phone.view()).session?.years
+const chosen = async (phone: Phone) => (await phone.view()).session?.decades
 
-async function range(phone: Phone, from: number | null, to: number | null) {
-  await phone.act({ type: 'setYear', end: 'from', year: from })
-  return phone.act({ type: 'setYear', end: 'to', year: to })
-}
+const turn = (phone: Phone, decade: Decade, on = true) =>
+  phone.act({ type: 'setDecade', decade, on })
 
 const like = (phone: Phone, movie: FakeMovie, tag: 'want' | 'like') =>
   phone.act({
@@ -96,40 +103,62 @@ async function comedyNight() {
   return swiping(alex)
 }
 
+const outside = (view: View, ...starts: number[]) =>
+  released(view).filter((year) => !starts.some((start) => year >= start && year < start + 10))
+
 describe('year-range', () => {
   test('year-range: Any year to start with', async () => {
-    for (const phone of [alex, sam]) expect(await years(phone)).toEqual({ from: null, to: null })
+    for (const phone of [alex, sam]) expect(await chosen(phone)).toEqual([])
   })
 
-  test('year-range: Ends that would cross', async () => {
-    await range(alex, 2000, 2010)
-    await sam.act({ type: 'setYear', end: 'from', year: 2015 })
-    expect(await years(alex)).toEqual({ from: 2015, to: 2015 })
-    await sam.act({ type: 'setYear', end: 'to', year: 1990 })
-    expect(await years(alex)).toEqual({ from: 1990, to: 1990 })
-  })
-
-  test('year-range: Both ends set', async () => {
-    await range(alex, 2000, 2010)
-    const batch = released(await comedyNight())
-    expect(batch).toHaveLength(10)
-    expect(batch.filter((year) => year < 2000 || year > 2010)).toEqual([])
+  test('year-range: Turned off again', async () => {
+    await turn(alex, 1990)
+    await turn(sam, 1990, false)
+    expect(await chosen(alex)).toEqual([])
+    const batch = await comedyNight()
+    expect(cards(batch)).toHaveLength(10)
     const asked = tmdb.requests().filter((r) => r.path === '/3/discover/movie')
-    expect(asked[0]?.query).toMatchObject({
-      'primary_release_date.gte': '2000-01-01',
-      'primary_release_date.lte': '2010-12-31',
-    })
+    expect(asked[0]?.query['primary_release_date.gte']).toBeUndefined()
   })
 
-  test('year-range: One end open', async () => {
-    await range(alex, 2000, null)
+  test('year-range: Both tap at once', async () => {
+    // Neither phone has looked since the other's tap.
+    await turn(alex, 1990)
+    await turn(sam, 2000)
+    for (const phone of [alex, sam]) expect(await chosen(phone)).toEqual([2000, 1990])
+  })
+
+  test('year-range: One decade', async () => {
+    await turn(alex, 1990)
+    const batch = await comedyNight()
+    expect(cards(batch)).toHaveLength(10)
+    expect(outside(batch, 1990)).toEqual([])
+  })
+
+  test('year-range: Decades apart', async () => {
+    await turn(alex, 2010)
+    await turn(alex, 1980)
+    const batch = await comedyNight()
+    expect(cards(batch)).toHaveLength(10)
+    expect(outside(batch, 1980, 2010)).toEqual([])
+    // One stretch of dates at a time, so nothing between them is asked for.
+    const asked = tmdb.requests().filter((r) => r.path === '/3/discover/movie')
+    const spans = asked.map(
+      (r) =>
+        `${r.query['primary_release_date.gte'] ?? ''} ${r.query['primary_release_date.lte'] ?? ''}`,
+    )
+    expect([...new Set(spans)].sort()).toEqual(['1980-01-01 1989-12-31', '2010-01-01 2019-12-31'])
+  })
+
+  test('year-range: Older movies', async () => {
+    await turn(alex, 'older')
     const batch = released(await comedyNight())
     expect(batch).toHaveLength(10)
-    expect(batch.filter((year) => year < 2000)).toEqual([])
+    expect(batch.filter((year) => year >= 1950)).toEqual([])
   })
 
   test('year-range: Recommended movie outside the range', async () => {
-    await range(alex, 2000, 2010)
+    await turn(alex, 2000)
     await like(alex, COMEDIES[0]!, 'like')
     await alex.act({ type: 'donePicking' })
     await choose(sam, { genres: [COMEDY] })
@@ -137,21 +166,22 @@ describe('year-range', () => {
   })
 
   test('year-range: Changed between batches', async () => {
-    await range(alex, 2000, 2010)
+    await turn(alex, 2000)
     await comedyNight()
     await answerAndSend(alex, [])
     await answerAndSend(sam, [])
     await alex.act({ type: 'editPicks' })
-    await range(alex, 1980, 1989)
+    await turn(alex, 2000, false)
+    await turn(alex, 1980)
     await alex.act({ type: 'donePicking' })
     await sam.act({ type: 'nextBatch', batch: 1 })
-    const batch = released(await swiping(alex, 2))
-    expect(batch.length).toBeGreaterThan(0)
-    expect(batch.filter((year) => year < 1980 || year > 1989)).toEqual([])
+    const batch = await swiping(alex, 2)
+    expect(cards(batch).length).toBeGreaterThan(0)
+    expect(outside(batch, 1980)).toEqual([])
   })
 
   test('year-range: Wanted movie outside the range', async () => {
-    await range(alex, 2000, 2010)
+    await turn(alex, 2000)
     await like(alex, OLD, 'want')
     await alex.act({ type: 'donePicking' })
     await choose(sam, { genres: [COMEDY] })
@@ -159,21 +189,21 @@ describe('year-range', () => {
   })
 
   test('year-range: Searching outside the range', async () => {
-    await range(alex, 2000, 2010)
+    await turn(alex, 2000)
     const response = await alex.request('GET', '/api/search?q=From%201965')
     expect(await response.json()).toMatchObject({ results: [{ movieId: OLD.id, year: 1965 }] })
   })
 
   // TMDB's lists give the Australian release date, which is not the year on the card.
   test('year-range: goes by the first release, not the Australian one', async () => {
-    await range(alex, 2000, 2010)
+    await turn(alex, 2000)
     // Wanting nothing and liking a comedy, so that both odd movies are recommended.
     await like(alex, COMEDIES[0]!, 'like')
     await alex.act({ type: 'donePicking' })
     await choose(sam, { genres: [COMEDY] })
     const batch = ids(await swiping(alex))
     expect(batch).not.toContain(EARLY_ELSEWHERE.id)
-    expect(released(await alex.view()).filter((year) => year < 2000 || year > 2010)).toEqual([])
+    expect(released(await alex.view()).filter((year) => year < 2000 || year > 2009)).toEqual([])
   })
 
   test('year-range: keeps a movie that reached Australia after the range', async () => {
@@ -189,33 +219,33 @@ describe('year-range', () => {
     await alex.start()
     await sam.join()
     await alex.act({ type: 'start' })
-    await range(alex, 2000, 2010)
+    await turn(alex, 2000)
     expect(ids(await comedyNight())).toContain(LATE_HERE.id)
   })
 
   test('year-range: changes only while that person is still picking', async () => {
     await choose(alex, { genres: [COMEDY] })
-    const refused = await range(alex, 2000, 2010)
+    const refused = await turn(alex, 2000)
     expect(refused).toMatchObject({ status: 409, error: 'not_picking' })
-    expect((await range(sam, 2000, 2010)).status).toBe(200)
-    expect(await years(alex)).toEqual({ from: 2000, to: 2010 })
+    expect((await turn(sam, 2000)).status).toBe(200)
+    expect(await chosen(alex)).toEqual([2000])
   })
 
-  test('year-range: refuses a year the app does not offer', async () => {
+  test('year-range: refuses a decade the app does not offer', async () => {
     const path = `/api/sessions/${(await alex.view()).session?.id ?? ''}/actions`
     for (const body of [
-      { end: 'from', year: 1919 },
-      { end: 'to', year: 2000.5 },
-      { end: 'middle', year: 2000 },
-      { end: 'from' },
+      { decade: 1940, on: true },
+      { decade: 1995, on: true },
+      { decade: '1990', on: true },
+      { decade: 1990 },
     ]) {
-      const response = await alex.request('POST', path, { type: 'setYear', seq: 9, ...body })
+      const response = await alex.request('POST', path, { type: 'setDecade', seq: 9, ...body })
       expect(response.status).toBe(400)
     }
   })
 })
 
-test('year-range: opens a database made before years could be chosen', async () => {
+test('year-range: opens a database made before decades could be chosen', async () => {
   const folder = mkdtempSync(join(tmpdir(), 'movie-picker-old-'))
   onTestFinished(() => {
     rmSync(folder, { recursive: true, force: true })
@@ -223,8 +253,10 @@ test('year-range: opens a database made before years could be chosen', async () 
   const path = join(folder, 'movie-picker.db')
   createTestServer({ database: path, tmdb: tmdb.apiBase }).close()
   const db = new DatabaseSync(path)
-  db.exec('ALTER TABLE session DROP COLUMN year_from')
-  db.exec('ALTER TABLE session DROP COLUMN year_to')
+  // As the version with a first and last year left it.
+  db.exec('ALTER TABLE session DROP COLUMN decades')
+  db.exec('ALTER TABLE session ADD COLUMN year_from INTEGER')
+  db.exec('ALTER TABLE session ADD COLUMN year_to INTEGER')
   db.close()
   server.close()
   server = createTestServer({ database: path, tmdb: tmdb.apiBase })
@@ -233,6 +265,6 @@ test('year-range: opens a database made before years could be chosen', async () 
   await alex.start()
   await sam.join()
   await alex.act({ type: 'start' })
-  expect((await range(alex, 2000, 2010)).status).toBe(200)
-  expect(await years(sam)).toEqual({ from: 2000, to: 2010 })
+  expect((await turn(alex, 2000)).status).toBe(200)
+  expect(await chosen(sam)).toEqual([2000])
 })

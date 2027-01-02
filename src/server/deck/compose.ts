@@ -1,5 +1,5 @@
 // The quality floor and the make-up of a batch (docs/technical-spec.md#building-a-batch). Pure.
-import type { Years } from '../../shared/view.ts'
+import { DECADES, yearsOf, type Decade } from '../../shared/decades.ts'
 import type { Listed } from '../tmdb/movies.ts'
 import type { Random } from './random.ts'
 
@@ -12,20 +12,33 @@ export function releaseCutoff(now: number): string {
   return new Date(now - MIN_AGE_DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
 }
 
-/** The release dates a suggestion may have, inside the quality floor and the years asked for. */
-export function releaseWindow(now: number, { from, to }: Years): { from?: string; to: string } {
-  const cutoff = releaseCutoff(now)
-  const end = to === null ? cutoff : `${String(to)}-12-31`
-  return {
-    ...(from !== null && { from: `${String(from)}-01-01` }),
-    to: end < cutoff ? end : cutoff,
-  }
+export interface Window {
+  from?: string
+  to: string
 }
 
-/** Whether a release date is in the years asked for. */
-export function inYears(releaseDate: string, { from, to }: Years): boolean {
-  const year = Number(releaseDate.slice(0, 4))
-  return (from === null || year >= from) && (to === null || year <= to)
+/**
+ * The stretches of release dates a suggestion may have, inside the quality floor and the decades
+ * asked for, oldest first. Decades next to each other make one stretch.
+ */
+export function releaseWindows(now: number, decades: readonly Decade[]): Window[] {
+  const cutoff = releaseCutoff(now)
+  if (decades.length === 0) return [{ to: cutoff }]
+  const stretches: { from?: number; to: number }[] = []
+  for (const decade of [...DECADES].reverse()) {
+    if (!decades.includes(decade)) continue
+    const years = yearsOf(decade)
+    const last = stretches.at(-1)
+    if (last && years.from === last.to + 1) last.to = years.to
+    else stretches.push(years)
+  }
+  return stretches.flatMap(({ from, to }) => {
+    const first = from === undefined ? undefined : `${String(from)}-01-01`
+    const end = `${String(to)}-12-31`
+    // A stretch wholly newer than the quality floor allows has nothing in it.
+    if (first !== undefined && first > cutoff) return []
+    return [{ ...(first !== undefined && { from: first }), to: end < cutoff ? end : cutoff }]
+  })
 }
 
 export function meetsFloor(movie: Listed, now: number): boolean {

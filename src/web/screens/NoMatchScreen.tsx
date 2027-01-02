@@ -45,7 +45,7 @@ export function NoMatchScreen({ session }: { session: SessionView }) {
         }
       >
         <p role="status">{words(session)}</p>
-        <p aria-live="polite">{yearsWords(session.years)}</p>
+        <p aria-live="polite">{yearsWords(session.decades)}</p>
       </Page>
     </Screen>
   )

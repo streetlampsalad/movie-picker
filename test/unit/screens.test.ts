@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'vitest'
 import { applyPending, isNewer, screenFor, type PendingAction } from '../../src/shared/screens.ts'
+import type { Decade } from '../../src/shared/decades.ts'
 import type { SessionView, View } from '../../src/shared/view.ts'
 
 const session: SessionView = {
   id: 's1',
   phase: 'lobby',
   batchSize: 10,
-  years: { from: null, to: null },
+  decades: [],
   me: {
     name: 'Alex',
     lastSeq: 2,
@@ -36,19 +37,16 @@ describe('optimistic', () => {
     expect(applyPending(view, [size(3, 20)]).session?.batchSize).toBe(20)
   })
 
-  test('draws one end of the year range, moving the other if they would cross', () => {
+  test('draws a decade turned on or off, newest first', () => {
     const picking: View = { ...view, session: { ...session, phase: 'picking' } }
-    const set = (seq: number, end: 'from' | 'to', year: number): PendingAction => ({
+    const turn = (seq: number, decade: Decade, on: boolean): PendingAction => ({
       sessionId: 's1',
-      action: { type: 'setYear', end, year, seq },
+      action: { type: 'setDecade', decade, on, seq },
     })
-    expect(applyPending(picking, [set(3, 'to', 2010)]).session?.years).toEqual({
-      from: null,
-      to: 2010,
-    })
-    expect(
-      applyPending(picking, [set(3, 'to', 2010), set(4, 'from', 2015)]).session?.years,
-    ).toEqual({ from: 2015, to: 2015 })
+    const shown = (...pending: PendingAction[]) => applyPending(picking, pending).session?.decades
+    expect(shown(turn(3, 'older', true), turn(4, 1990, true))).toEqual([1990, 'older'])
+    expect(shown(turn(3, 1990, true), turn(4, 1990, true))).toEqual([1990])
+    expect(shown(turn(3, 1990, true), turn(4, 1990, false))).toEqual([])
   })
 
   test('optimistic: Push before the reply', () => {

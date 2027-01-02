@@ -1,11 +1,11 @@
 import { GENRES, THEMES } from '../../shared/catalogue.ts'
+import { decadeName, DECADES } from '../../shared/decades.ts'
 import type { Picks, SessionView } from '../../shared/view.ts'
 import { send } from '../data/client.ts'
 import { Button } from '../design/Button.tsx'
 import { ChipGroup, GenreChip } from '../design/GenreChip.tsx'
 import { Page } from '../design/Page.tsx'
 import { Screen } from '../design/Screen.tsx'
-import { YearRange } from '../design/YearRange.tsx'
 import { MovieSearch } from './MovieSearch.tsx'
 import { SessionBar } from './SessionBar.tsx'
 import styles from './screens.module.css'
@@ -47,18 +47,25 @@ export function PickingScreen({ session }: { session: SessionView }) {
         }
       >
         {session.noMoreMovies && (
-          <p role="status">{noMoreWords(session.years)} Change them and try again.</p>
+          <p role="status">{noMoreWords(session.decades)} Change them and try again.</p>
         )}
         <section className={styles.section}>
           <h2>Years, for you both</h2>
-          <YearRange
-            label="Release years"
-            value={session.years}
-            latest={new Date().getFullYear()}
-            onChange={(end, year) => {
-              send({ type: 'setYear', end, year })
-            }}
-          />
+          <ChipGroup label="Decades">
+            {DECADES.map((decade) => {
+              const on = session.decades.includes(decade)
+              return (
+                <GenreChip
+                  key={decade}
+                  name={decadeName(decade)}
+                  selected={on}
+                  onToggle={() => {
+                    send({ type: 'setDecade', decade, on: !on })
+                  }}
+                />
+              )
+            })}
+          </ChipGroup>
         </section>
         <MovieSearch added={session.me.added} />
         {GROUPS.map(({ kind, label, options }) => (

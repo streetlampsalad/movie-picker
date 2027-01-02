@@ -1,15 +1,17 @@
-// The year range in words, for the screens that show it but cannot change it.
-import type { Years } from '../../shared/view.ts'
+// The chosen decades in words, for the screens that show them but cannot change them.
+import type { Decade } from '../../shared/decades.ts'
 
-export function yearsWords({ from, to }: Years): string {
-  if (from === null) return to === null ? 'Movies from any year.' : `Movies up to ${String(to)}.`
-  if (to === null) return `Movies from ${String(from)} onwards.`
-  return from === to
-    ? `Movies from ${String(from)} only.`
-    : `Movies from ${String(from)} to ${String(to)}.`
+const list = new Intl.ListFormat('en-AU', { type: 'conjunction' })
+
+export function yearsWords(decades: readonly Decade[]): string {
+  if (decades.length === 0) return 'Movies from any year.'
+  // Oldest first reads better in a sentence.
+  const names = [...decades]
+    .reverse()
+    .map((decade) => (decade === 'older' ? 'before 1950' : `the ${String(decade)}s`))
+  return `Movies from ${list.format(names)}.`
 }
 
-export function noMoreWords({ from, to }: Years): string {
-  const limited = from !== null || to !== null
-  return `There are no more movies for these picks${limited ? ' and years' : ''}.`
+export function noMoreWords(decades: readonly Decade[]): string {
+  return `There are no more movies for these picks${decades.length ? ' and years' : ''}.`
 }
