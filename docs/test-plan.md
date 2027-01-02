@@ -81,8 +81,11 @@ From the [`deck` spec](../openspec/specs/deck/spec.md).
 | Scenario | Level | What the test does |
 | --- | --- | --- |
 | Comparing phones | api, browser | Same ids in the same order in both views |
-| Different picks | unit | `composeBatch`: 5 both, then 3 and 2 |
+| Different picks | unit | `composeBatch`: 2 both and 4 each of 10; 4 and 8 each of 20 |
+| Two genres from one person | unit | Fake movies with one and two of Sam's genres; Sam's own have both |
+| Added movies use your own share | unit | Alex asks for 4: 2 both and 4 for Sam |
 | Nothing in common | unit | Empty shared bucket: 5 and 5 |
+| One person's movies run out | unit | Shared movies take their places, then the other person's |
 | Too new or too little known | unit | Filter table with each limit just inside and just outside |
 | Two sessions with the same picks | unit | Two seeds give different batches; one seed gives the same batch twice |
 | Second batch | api | Intersection of batch 1 and 2 is empty |
@@ -212,7 +215,6 @@ These are parts of requirements that the scenarios above do not exercise. They a
 | session: Batch size is fixed once started | api | `setBatchSize` after `start` refused |
 | picking: Theme list | unit | The constants are the 20 themes and 19 genres |
 | deck: Floor covers score, poster, description and adult titles | unit | The same filter table |
-| deck: One person runs out | unit | The other person's and shared movies fill the batch |
 | swiping: Card facts and details content | browser | Year, runtime, rating, genres; director, cast, score, trailer link |
 | movie-search: Remove an added movie | browser | Removed before finishing |
 | movie-search: Want to watch at random positions | unit | Positions differ between seeds |

@@ -1,6 +1,6 @@
 # Balance suggestions between the two people
 
-**Status: waiting for Jack's approval. Not built.**
+**Status: approved by Jack on 2 January 2027 and built.**
 
 ## Why
 
@@ -47,5 +47,5 @@ None.
 ## Impact
 
 Changes the deck builder, the composition section of
-[the technical spec](../../../docs/technical-spec.md) and rows in
-[the test plan](../../../docs/test-plan.md). No new screens or stored data.
+[the technical spec](../../../../docs/technical-spec.md) and rows in
+[the test plan](../../../../docs/test-plan.md). No new screens or stored data.

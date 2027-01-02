@@ -37,4 +37,4 @@ A movie matches a person when it has any of their genres or themes.
 #### Scenario: One person's movies run out
 
 - **WHEN** not enough movies match only Alex's picks
-- **THEN** movies for Sam and further shared ones fill the batch
+- **THEN** more movies that match both fill Alex's places, and Sam's fill any still empty

@@ -11,6 +11,7 @@ import {
   MIN_VOTES,
   releaseCutoff,
   type Candidate,
+  type Wanted,
 } from './compose.ts'
 import { seededRandom, type Random } from './random.ts'
 
@@ -41,6 +42,8 @@ const PEOPLE = [0, 1] as const
 const PICK_FROM = 10
 const PICKED = 2
 const PAIRS_AT_ONCE = 4
+/** A movie with two of a person's genres matches better than one with one. More adds nothing. */
+const GENRES_THAT_COUNT = 2
 
 interface Query {
   params: Record<string, string>
@@ -97,6 +100,10 @@ function broadQueries(people: [Taste, Taste]): Query[] {
   })
 }
 
+/** One query for each pair of one person's own genres. */
+const ownPairQueries = ({ genres }: Taste): Query[] =>
+  genres.flatMap((x, i) => genres.slice(i + 1).map((y) => query({ with_genres: both(x, y) })))
+
 /** One query for each pair of one person's pick with the other's. */
 function pairQueries([a, b]: [Taste, Taste]): Query[] {
   return [
@@ -115,7 +122,11 @@ export function createDeck(movies: Movies) {
     const wanted = new Set(all.filter((m) => m.tag === 'want').map((m) => m.movieId))
     // "Something like this" only guides, unless the other person wants to watch it.
     const onlyLiked = new Set(ids.filter((id) => !wanted.has(id)))
-    return { details, wanted: [...wanted], onlyLiked }
+    const askedBy = (id: number) =>
+      PEOPLE.filter((person) =>
+        people[person].added?.some((m) => m.movieId === id && m.tag === 'want'),
+      )
+    return { details, wanted: [...wanted].map((id) => ({ id, by: askedBy(id) })), onlyLiked }
   }
 
   async function build(request: Request): Promise<BatchCard[]> {
@@ -133,7 +144,7 @@ export function createDeck(movies: Movies) {
       profile(request.people[1], ofPerson(1)),
     ]
     // Wanted movies skip the quality floor, but never the adult check.
-    const wanted = examples.wanted.filter((id) => {
+    const wanted = examples.wanted.filter(({ id }) => {
       const detail = examples.details.get(id)
       return detail && !detail.adult && !shown.has(id)
     })
@@ -195,9 +206,9 @@ export function createDeck(movies: Movies) {
       entry: { movie: Listed; themes: Set<Person>; recommended: Set<Person> },
       person: Person,
     ) => {
-      const genre = entry.movie.genreIds.some((id) => people[person].genres.includes(id))
+      const genres = entry.movie.genreIds.filter((id) => people[person].genres.includes(id))
       return (
-        (genre ? 1 : 0) +
+        Math.min(genres.length, GENRES_THAT_COUNT) +
         (entry.themes.has(person) ? 2 : 0) +
         (entry.recommended.has(person) ? 3 : 0)
       )
@@ -216,7 +227,9 @@ export function createDeck(movies: Movies) {
       )
       for (const movie of lists.flat()) consider(movie)?.recommended.add(person)
     }
-    const queries = broadQueries(people)
+    // Movies with two of a person's genres are asked for by name, or few would turn up.
+    const own = people.flatMap((p) => random.shuffle(ownPairQueries(p)).slice(0, PAIRS_AT_ONCE))
+    const queries = [...broadQueries(people), ...own]
     await sample(queries)
 
     const pairs = random.shuffle(pairQueries(people))
@@ -254,7 +267,7 @@ export function createDeck(movies: Movies) {
   /** Runtime and rating need each movie's own page. One TMDB no longer has is replaced. */
   async function withDetails(
     candidates: Candidate[],
-    wanted: number[],
+    wanted: Wanted[],
     known: ReadonlyMap<number, Detail>,
     size: number,
     random: Random,
