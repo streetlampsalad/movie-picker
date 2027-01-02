@@ -22,6 +22,7 @@ import { SwipeDeck } from '../design/SwipeDeck.tsx'
 import { TextField } from '../design/TextField.tsx'
 import { MenuButton, TopBar } from '../design/TopBar.tsx'
 import { usePosterHue } from '../design/usePosterHue.ts'
+import { WhereToWatch } from '../design/WhereToWatch.tsx'
 import { YearRange } from '../design/YearRange.tsx'
 import { MISSING_FACTS, NO_POSTER, SAMPLES, type Sample } from './samples.ts'
 import styles from './gallery.module.css'
@@ -352,6 +353,32 @@ function List() {
   )
 }
 
+function Watching() {
+  // The drawn posters stand in for the services' logos.
+  const logo = (index: number) => at(index).poster.src
+  const service = (name: string, index: number) => ({ name, logoPath: logo(index) })
+  return (
+    <Screen poster={at(0).poster}>
+      <h1 className="visually-hidden">Where to watch</h1>
+      <DetailsSheet
+        card={at(0).card}
+        details={at(0).details}
+        onClose={() => undefined}
+        extra={
+          <WhereToWatch
+            options={{
+              stream: [service('Fakeflix', 1), service('Free Telly', 2)],
+              rentOrBuy: [service('Corner Video', 3), { name: 'A Service With No Logo' }],
+              link: 'https://www.themoviedb.org/',
+            }}
+            logoFor={(path) => path}
+          />
+        }
+      />
+    </Screen>
+  )
+}
+
 export const STORIES: { id: string; name: string; render: () => ReactNode }[] = [
   { id: 'colours-and-type', name: 'Colours and type', render: () => <ColoursAndType /> },
   { id: 'controls', name: 'Chips and buttons', render: () => <Controls /> },
@@ -388,4 +415,5 @@ export const STORIES: { id: string; name: string; render: () => ReactNode }[] = 
   { id: 'messages', name: 'Notices and panel', render: () => <Messages /> },
   { id: 'movie-rows', name: 'Search and movie rows', render: () => <Rows /> },
   { id: 'year-range', name: 'Year range', render: () => <YearLists /> },
+  { id: 'where-to-watch', name: 'Where to watch a movie', render: () => <Watching /> },
 ]

@@ -24,6 +24,8 @@ Every requirement ends with a `Source:` line.
 5. With none, another batch follows. With at least one, both phones show the list.
 6. From the list, the two can agree to find more.
 
+Opening a movie on the list also shows where to watch it in Australia, from JustWatch. It is there to help choose, and never changes what is suggested.
+
 ## When TMDB is busy or down
 
 The app stays under TMDB's rate limit and waits when told to. A short delay shows "still getting movies" and sorts itself out. After 30 seconds it says what is wrong and offers to try again, without losing anything. You can still finish the current batch and use the shared list.
@@ -50,7 +52,7 @@ C5 has no "Seen it" button because the first version remembers nothing between s
 
 - Accounts, or remembering movies between sessions.
 - More than two people, or use away from home.
-- Showing or filtering where to stream.
+- Suggesting only what can be streamed.
 - Choosing the final movie in the app. You pick from the list together.
 - Keeping the screen on, working offline, or a full home-screen install. Jack chose plain HTTP for now, to revisit after the movie night trial.
 

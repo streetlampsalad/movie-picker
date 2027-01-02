@@ -25,3 +25,16 @@ export interface Details {
   cast: string[]
   trailerUrl?: string
 }
+
+export interface Service {
+  name: string
+  logoPath?: string
+}
+
+/** Where a movie on the shared list can be watched in Australia. Both empty: nowhere. */
+export interface WatchOptions {
+  stream: Service[]
+  rentOrBuy: Service[]
+  /** TMDB's page of these options. */
+  link?: string
+}

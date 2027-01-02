@@ -1,12 +1,13 @@
 // The shared list, the same on both phones.
 import { useState } from 'react'
 import type { ListEntry, SessionView } from '../../shared/view.ts'
-import { send, useConfig, useDetails } from '../data/client.ts'
+import { send, useConfig, useDetails, useWatchOptions } from '../data/client.ts'
 import { Button } from '../design/Button.tsx'
 import { DetailsSheet } from '../design/DetailsSheet.tsx'
 import { MatchList } from '../design/MatchList.tsx'
 import { tmdbPoster } from '../design/poster.ts'
 import { Screen } from '../design/Screen.tsx'
+import { WhereToWatch } from '../design/WhereToWatch.tsx'
 import { SessionBar } from './SessionBar.tsx'
 import { noMoreWords } from './years.ts'
 
@@ -16,6 +17,7 @@ export function ListScreen({ session }: { session: SessionView }) {
   const [opened, setOpened] = useState<number>()
   const chosen = entries.find((e) => e.card.movieId === opened)?.card
   const details = useDetails(opened)
+  const watch = useWatchOptions(opened)
   const top = entries[0]?.card
   const partner = session.partner?.name ?? 'The other person'
   const { batch, askedMore } = session
@@ -72,6 +74,13 @@ export function ListScreen({ session }: { session: SessionView }) {
           card={chosen}
           {...(details.details && { details: details.details })}
           unavailable={details.failed}
+          extra={
+            <WhereToWatch
+              {...(watch.options && { options: watch.options })}
+              unavailable={watch.failed}
+              logoFor={(path) => `${imageBase}/w92${path}`}
+            />
+          }
           onClose={() => {
             setOpened(undefined)
           }}

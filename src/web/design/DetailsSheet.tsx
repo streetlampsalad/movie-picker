@@ -14,6 +14,7 @@ export function DetailsSheet({
   details,
   unavailable = false,
   onClose,
+  extra,
   children,
 }: {
   card: Card
@@ -21,6 +22,8 @@ export function DetailsSheet({
   /** The details could not be fetched. What the card shows stays. */
   unavailable?: boolean
   onClose: () => void
+  /** More about the movie, under its description. */
+  extra?: ReactNode
   /** Stays at the bottom, such as the buttons to answer with. */
   children?: ReactNode
 }) {
@@ -45,6 +48,7 @@ export function DetailsSheet({
           <p className={styles.facts}>{cardFacts({ ...card, genres: [] })}</p>
           <p>{card.overview}</p>
           {unavailable && <p role="status">More details are unavailable right now.</p>}
+          {extra}
           <dl>
             {rows.map(
               ([name, value]) =>

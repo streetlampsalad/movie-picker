@@ -1,6 +1,6 @@
 // The TMDB calls the app makes, and the parts of the answers it reads. Nothing here is trusted to
 // have the right shape: a field that is missing or odd is left out.
-import type { Details } from '../../shared/card.ts'
+import type { Details, Service, WatchOptions } from '../../shared/card.ts'
 import { TmdbError, type Gateway, type Kind } from './gateway.ts'
 
 /** A movie as TMDB lists it. */
@@ -37,11 +37,12 @@ const list = (value: unknown): Json[] => (Array.isArray(value) ? value.map(recor
 const text = (value: unknown) => (typeof value === 'string' ? value : '')
 const number = (value: unknown) => (typeof value === 'number' ? value : 0)
 
-/** A poster path is put into an address, so it may only be a plain file name. */
-const poster = (value: unknown) => (/^\/[\w-]+\.\w+$/.test(text(value)) ? text(value) : undefined)
+/** An image path is put into an address, so it may only be a plain file name. */
+const imagePath = (value: unknown) =>
+  /^\/[\w-]+\.\w+$/.test(text(value)) ? text(value) : undefined
 
 function listed(value: Json): Listed {
-  const posterPath = poster(value.poster_path)
+  const posterPath = imagePath(value.poster_path)
   return {
     id: number(value.id),
     title: text(value.title),
@@ -79,6 +80,34 @@ function certification(releases: unknown): string | undefined {
     .find(Boolean)
 }
 
+/** One service's name however TMDB writes it: "Paramount+" and "Paramount Plus" are the same. */
+const serviceKey = (name: string) => name.replace(/\+/g, 'plus').replace(/\s/g, '').toLowerCase()
+/** What marks a name as another way into a service that TMDB also lists by itself. */
+const COPY = / (amazon channel|apple tv channel|((standard|basic) )?with ads|premium)$/i
+
+/**
+ * The services in some of TMDB's kinds of offer, each once and in TMDB's order. A copy of a service,
+ * such as an add-on channel, is left out when the service itself is there.
+ */
+function services(offers: Json, kinds: string[]): Service[] {
+  const all = kinds
+    .flatMap((kind) => list(offers[kind]))
+    .sort((a, b) => number(a.display_priority) - number(b.display_priority))
+    .map((offer) => ({ name: text(offer.provider_name), logoPath: imagePath(offer.logo_path) }))
+    .filter((service) => service.name)
+  const names = new Set(all.map((s) => serviceKey(s.name)))
+  const seen = new Set<string>()
+  return all
+    .filter(({ name }) => {
+      const key = serviceKey(name)
+      const copy = COPY.test(name) && names.has(serviceKey(name.replace(COPY, '')))
+      if (copy || seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+    .map(({ name, logoPath }) => ({ name, ...(logoPath && { logoPath }) }))
+}
+
 const LOCALE = { language: 'en-AU', region: 'AU' }
 
 export interface Movies {
@@ -91,10 +120,32 @@ export interface Movies {
   search(text: string, signal?: AbortSignal): Promise<Listed[]>
   /** Director, main cast and trailer, for a card someone has opened. */
   extras(id: number, kind: Kind): Promise<Details>
+  /** Where it can be watched in Australia. Someone is waiting for this. */
+  watch(id: number): Promise<WatchOptions>
 }
 
 export function createMovies(gateway: Gateway): Movies {
   return {
+    async watch(id) {
+      const body = record(
+        await gateway.get(`/movie/${String(id)}/watch/providers`, {}, { kind: 'interactive' }),
+      )
+      // An answer of the wrong shape must not read as "nowhere".
+      if (typeof body.results !== 'object' || body.results === null)
+        throw new TmdbError('unreachable')
+      const here = record(record(body.results).AU)
+      const stream = services(here, ['flatrate', 'free', 'ads'])
+      const rentOrBuy = services(here, ['rent', 'buy'])
+      return {
+        stream,
+        rentOrBuy,
+        // Made here, not taken from TMDB, because it goes into a link.
+        ...((stream.length || rentOrBuy.length) && {
+          link: `https://www.themoviedb.org/movie/${String(id)}/watch?locale=AU`,
+        }),
+      }
+    },
+
     async discover(query, pageNumber, signal) {
       return page(
         await gateway.get(

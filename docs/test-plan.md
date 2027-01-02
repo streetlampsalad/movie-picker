@@ -220,6 +220,19 @@ From the [`year-range` spec](../openspec/specs/year-range/spec.md).
 | Wanted movie outside the range | api | Want a 1965 movie with 2000 to 2010; it is in the batch |
 | Searching outside the range | api | Search with a range set; the 1965 movie is returned |
 
+### where-to-watch
+
+From the [`where-to-watch` spec](../openspec/specs/where-to-watch/spec.md).
+
+| Scenario | Level | What the test does |
+| --- | --- | --- |
+| Streaming and rental | api, browser | Open a listed movie; each service is named under its kind, copies left out |
+| Listed nowhere | api, browser | A movie no Australian service offers says so |
+| Could not be fetched | api, browser | TMDB fails the request; the details say unavailable, and reopening tries again |
+| Credit shown | browser | "Data from JustWatch" is in the section |
+| Preparing a batch | api | Prepare a batch; no request asks where to watch |
+| Looking at a card while swiping | browser | The details have no such section and nothing is asked |
+
 ## Rules with no scenario of their own
 
 These are parts of requirements that the scenarios above do not exercise. They are named `<capability>: <what is checked>`.
@@ -239,6 +252,7 @@ These are parts of requirements that the scenarios above do not exercise. They a
 | movie-service: The list stays usable while more are fetched | api, browser | With the fake TMDB down, `backToList` returns both to the list |
 | A year is that of the first release, not the Australian one | api, unit | Movies whose two dates fall on different sides of the range |
 | Recommendations that will be replaced do not cut a batch short | unit | The popular pages are seen and the recommendations are too new |
+| where-to-watch: only someone in the session can ask, and only about a movie | api | Another phone, a bad id and a movie TMDB does not have are refused |
 | Years change only while that person is picking, and only to years offered | api | Change after done; send a year, end or type the app does not offer |
 | A database made before years could be chosen still opens | api | Drop the two columns, start again and set a range |
 

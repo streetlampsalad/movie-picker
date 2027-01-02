@@ -1,0 +1,66 @@
+.watch {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-tile);
+  background: var(--colour-overlay-soft);
+}
+
+.watch h3 {
+  font-size: var(--text-button);
+}
+
+.group h4 {
+  margin-bottom: var(--space-1);
+  color: var(--colour-text-faint);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+}
+
+.group ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.group li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--colour-badge);
+  font-weight: 700;
+}
+
+/* A logo's own colours, on a rounded square. */
+.group img {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--space-2);
+}
+
+.group li:not(:has(img)) {
+  min-height: 36px;
+  padding-left: var(--space-3);
+}
+
+.all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  border-radius: var(--radius-pill);
+  background: var(--colour-overlay);
+  color: var(--colour-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.credit {
+  color: var(--colour-text-faint);
+  font-size: var(--text-tiny);
+  text-align: center;
+}
