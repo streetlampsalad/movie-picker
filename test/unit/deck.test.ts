@@ -3,6 +3,7 @@ import { createDeck } from '../../src/server/deck/builder.ts'
 import { composeBatch, meetsFloor, type Candidate } from '../../src/server/deck/compose.ts'
 import { seededRandom } from '../../src/server/deck/random.ts'
 import { GENRES } from '../../src/shared/catalogue.ts'
+import type { Decade } from '../../src/shared/decades.ts'
 import type { Listed } from '../../src/server/tmdb/movies.ts'
 import { memoryMovies } from '../support/memory-movies.ts'
 import type { FakeMovie } from '../support/movies.ts'
@@ -153,14 +154,14 @@ async function deal(
     size = 10,
     seed = 1,
     recommended = [RECOMMENDED],
-    years = { from: null as number | null, to: null as number | null },
+    decades = [] as Decade[],
   } = {},
 ) {
   const deck = createDeck(memoryMovies(movies, { [HEIST_THRILLER]: recommended }))
   const batch = await deck.build({
     people: [a, b],
     size,
-    years,
+    decades,
     shown,
     seed,
     batchNumber: shown.size ? 2 : 1,
@@ -195,9 +196,9 @@ describe('deck picks', () => {
   })
 })
 
-describe('deck years', () => {
+describe('deck decades', () => {
   // TMDB lists a movie by its Australian release, which may be long after its first.
-  test('year-range: keeps a recommended movie that reached Australia after the years asked for', async () => {
+  test('year-range: keeps a recommended movie that reached Australia after the decades asked for', async () => {
     const movies = shelf.map((m) =>
       m.id === RECOMMENDED
         ? { ...m, release_date: '2005-06-01', au_release_date: '2021-06-01' }
@@ -206,7 +207,7 @@ describe('deck years', () => {
     const ids = await deal(taste([], [HEIST_THRILLER, 'like']), taste([COMEDY]), {
       movies,
       size: 20,
-      years: { from: 2000, to: 2016 },
+      decades: [2010, 2000],
     })
     expect(ids).toContain(RECOMMENDED)
   })
@@ -226,7 +227,7 @@ describe('deck years', () => {
         shown,
         seed,
         recommended: newer.map((m) => m.id),
-        years: { from: null, to: 2010 },
+        decades: [2000],
       })
       expect(ids).toHaveLength(10)
       expect(ids.filter((id) => id >= 800)).toEqual([])

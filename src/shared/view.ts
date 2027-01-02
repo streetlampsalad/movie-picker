@@ -1,17 +1,9 @@
 // What a phone is told: docs/technical-spec.md#the-view.
 import type { Answer, Card } from './card.ts'
+import type { Decade } from './decades.ts'
 
 export type Phase = 'lobby' | 'picking' | 'preparing' | 'swiping' | 'no_match' | 'list'
 export type BatchSize = 10 | 20
-
-/** The release years suggestions come from, both ends included. Null is any year. */
-export interface Years {
-  from: number | null
-  to: number | null
-}
-
-/** The earliest year a person can choose. */
-export const OLDEST_YEAR = 1920
 
 export interface Picks {
   genres: number[]
@@ -83,7 +75,8 @@ export interface SessionView {
   id: string
   phase: Phase
   batchSize: BatchSize
-  years: Years
+  /** The decades suggestions come from, shared. None is any year. */
+  decades: Decade[]
   me: Me
   partner: Partner | null
   batch: Batch | null

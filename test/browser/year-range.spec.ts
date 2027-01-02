@@ -1,4 +1,4 @@
-// Choosing release years, on two phones.
+// Choosing decades, on two phones.
 import { expect, test, type Page } from '@playwright/test'
 import { button, choose, picking, type Night } from '../support/screens.ts'
 
@@ -9,40 +9,43 @@ test.afterEach(async () => {
   night = undefined
 })
 
-const from = (page: Page) => page.getByRole('combobox', { name: 'From' })
-const to = (page: Page) => page.getByRole('combobox', { name: 'To' })
-/** What each list shows. An empty value is "Any". */
-async function expectRange(page: Page, first: string, last: string) {
-  await expect(from(page)).toHaveValue(first)
-  await expect(to(page)).toHaveValue(last)
-}
+const pills = (page: Page) => page.getByRole('group', { name: 'Decades' }).getByRole('button')
+const on = (page: Page) =>
+  page.getByRole('group', { name: 'Decades' }).getByRole('button', { pressed: true })
 
 test('year-range: Any year to start with', async ({ browser }) => {
   night = await picking(browser)
   for (const { page } of [night.alex, night.sam]) {
-    await expectRange(page, '', '')
-    await expect(from(page).locator('option:checked')).toHaveText('Any')
-    await expect(to(page).locator('option:checked')).toHaveText('Any')
+    await expect(pills(page)).toHaveText([
+      '2020s',
+      '2010s',
+      '2000s',
+      '1990s',
+      '1980s',
+      '1970s',
+      '1960s',
+      '1950s',
+      'Older',
+    ])
+    await expect(on(page)).toHaveCount(0)
   }
 })
 
 test('year-range: Set on one phone', async ({ browser }) => {
   night = await picking(browser)
   const { alex, sam } = night
-  await from(alex.page).selectOption('2000')
-  await to(alex.page).selectOption('2010')
-  await expectRange(sam.page, '2000', '2010')
+  await button(alex.page, '1990s').click()
+  await expect(on(sam.page)).toHaveText(['1990s'])
 })
 
-test('year-range: Ends that would cross', async ({ browser }) => {
+test('year-range: Turned off again', async ({ browser }) => {
   night = await picking(browser)
   const { alex, sam } = night
-  await from(alex.page).selectOption('2000')
-  await to(alex.page).selectOption('2010')
-  await expectRange(sam.page, '2000', '2010')
-  await from(sam.page).selectOption('2015')
-  await expectRange(sam.page, '2015', '2015')
-  await expectRange(alex.page, '2015', '2015')
+  await button(alex.page, '1990s').click()
+  await expect(on(sam.page)).toHaveText(['1990s'])
+  await button(sam.page, '1990s').click()
+  await expect(on(sam.page)).toHaveCount(0)
+  await expect(on(alex.page)).toHaveCount(0)
 })
 
 test('year-range: Changed after one person has finished', async ({ browser }) => {
@@ -50,10 +53,13 @@ test('year-range: Changed after one person has finished', async ({ browser }) =>
   const { alex, sam } = night
   await choose(alex.page, 'Comedy')
   await expect(alex.page.getByText('Movies from any year.')).toBeVisible()
-  await from(sam.page).selectOption('2000')
-  await expect(alex.page.getByText('Movies from 2000 onwards.')).toBeVisible()
-  await to(sam.page).selectOption('2010')
-  await expect(alex.page.getByText('Movies from 2000 to 2010.')).toBeVisible()
+  await button(sam.page, '2000s').click()
+  await expect(alex.page.getByText('Movies from the 2000s.')).toBeVisible()
+  await button(sam.page, 'Older').click()
+  await button(sam.page, '1990s').click()
+  await expect(
+    alex.page.getByText('Movies from before 1950, the 1990s and the 2000s.'),
+  ).toBeVisible()
   await button(alex.page, 'Change picks').click()
-  await expectRange(alex.page, '2000', '2010')
+  await expect(on(alex.page)).toHaveText(['2000s', '1990s', 'Older'])
 })

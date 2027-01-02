@@ -24,7 +24,7 @@ export function WaitingPicksScreen({ session }: { session: SessionView }) {
         }
       >
         <p role="status">{partner} is still choosing.</p>
-        <p aria-live="polite">{yearsWords(session.years)}</p>
+        <p aria-live="polite">{yearsWords(session.decades)}</p>
       </Page>
     </Screen>
   )

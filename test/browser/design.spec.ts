@@ -30,7 +30,6 @@ const STORIES = [
   'page-and-fields',
   'messages',
   'movie-rows',
-  'year-range',
   'where-to-watch',
   'loading',
 ]
