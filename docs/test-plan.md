@@ -200,6 +200,23 @@ From the [`more-batches` spec](../openspec/specs/more-batches/spec.md).
 | No more matches | unit, browser | Unchanged list with the message |
 | Deck runs out | api | Back on the list with "no more movies" |
 
+### year-range
+
+From the [`add-year-range` change](../openspec/changes/add-year-range/specs/year-range/spec.md).
+
+| Scenario | Level | What the test does |
+| --- | --- | --- |
+| Any year to start with | api, browser | Start a session; both phones show "Any" at both ends |
+| Set on one phone | browser | Alex picks 2000 and 2010; Sam's lists show them without a reload |
+| Ends that would cross | api, browser | Set the earliest past the latest; both ends match |
+| Changed after one person has finished | browser | Alex is done, Sam changes the range; Alex's screen shows it |
+| Both ends set | api | Build with 2000 to 2010; check every card's year |
+| One end open | api | Build from 2000; no card is older |
+| Recommended movie outside the range | api | Recommendations hold a 1965 movie; no batch has it |
+| Changed between batches | api | No match, change the range, next batch follows it |
+| Wanted movie outside the range | api | Want a 1965 movie with 2000 to 2010; it is in the batch |
+| Searching outside the range | api | Search with a range set; the 1965 movie is returned |
+
 ## Rules with no scenario of their own
 
 These are parts of requirements that the scenarios above do not exercise. They are named `<capability>: <what is checked>`.
