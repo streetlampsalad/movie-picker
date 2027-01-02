@@ -265,6 +265,7 @@ For each person:
 All discover queries sort by popularity, set the quality floor and keep to the session's year range. In TMDB, `|` means any and `,` means all.
 
 - For each person: one query for any of their genres, one for any of their themes.
+- For each person: one for each pair of their own genres, up to four pairs picked at random.
 - For movies that match both: one query for A's genres with B's themes, and one the other way round. Then one for each pair of an A genre with a B genre, and of an A theme with a B theme, in random order, until there are three times as many shared candidates as needed or no pairs are left.
 - From each query, page 1 gives the page count, and two pages are picked at random from the first ten. If that leaves too few unshown movies, further pages are read until there are enough or none are left.
 
@@ -274,12 +275,12 @@ Every candidate, recommendations included, must pass one filter: 200 or more vot
 
 ### Composition
 
-A person's score for a movie is 1 for a genre match, plus 2 for a theme match, plus 3 if recommended.
+A person's score for a movie is 1 for each of their genres it has, up to 2, plus 2 for a theme match, plus 3 if recommended.
 
 1. **Wanted:** every "want to watch" movie not yet shown, once each. They skip the floor and the year range, but not the adult check.
-2. **Shared:** up to half the batch size, from movies that match both, ordered by the lower of the two scores and then the sum.
-3. **Turns:** fill the rest one at a time, alternating between movies that match only A and only B, each by score. Who goes first is random. A person with none left is skipped.
-4. **Top up:** any places still empty take more shared movies.
+2. **Shared:** one place in five of the batch, rounded down, from movies that match both, ordered by the lower of the two scores and then the sum. A movie both asked to watch uses one of these places.
+3. **Turns:** fill the rest one at a time. Whoever has fewer movies of their own in the batch goes next, counting those they asked to watch; a tie is settled at random. A turn takes that person's best movie that matches only them. With none left, it takes a shared one.
+4. **Top up:** when one person has neither, the other's turns carry on.
 5. Shuffle the whole batch.
 
 Equal scores are ordered at random. Popularity decides nothing after the candidates are fetched. All randomness comes from one generator seeded by the session's `seed` and the batch number, so a test with a fixed seed and fixed movies gets the same batch every time.
