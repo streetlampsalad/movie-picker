@@ -9,7 +9,6 @@ import { ListScreen } from './screens/ListScreen.tsx'
 import { LobbyScreen } from './screens/LobbyScreen.tsx'
 import { NoMatchScreen } from './screens/NoMatchScreen.tsx'
 import { PickingScreen } from './screens/PickingScreen.tsx'
-import { PreparingScreen } from './screens/PreparingScreen.tsx'
 import { SendScreen } from './screens/SendScreen.tsx'
 import { StartScreen } from './screens/StartScreen.tsx'
 import { SwipeScreen } from './screens/SwipeScreen.tsx'
@@ -64,12 +63,12 @@ function Current({ view }: { view: Parameters<typeof screenFor>[0] }) {
     default: {
       const { batch } = session
       const name = screenFor(view)
-      if (batch && name === 'swiping') return <SwipeScreen session={session} batch={batch} />
       if (batch && name === 'send') return <SendScreen session={session} batch={batch} />
       if (batch && name === 'waitingBatch') {
         return <WaitingBatchScreen session={session} batch={batch} />
       }
-      return <PreparingScreen session={session} />
+      // Preparing and swiping share a screen, so that loading carries on without a break.
+      return <SwipeScreen session={session} />
     }
   }
 }

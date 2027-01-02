@@ -10,6 +10,9 @@ const GIVE_UP_MS = 8000
 /** Held on to, so that the browser keeps the decoded pictures of the current batch. */
 let held: HTMLImageElement[] = []
 
+/** The batch last waited for. Coming back to its cards, as after an undo, does not wait again. */
+let waitedFor = ''
+
 function load(poster: Poster): Promise<unknown> {
   if (!poster.src) return Promise.resolve()
   const image = new Image()
@@ -30,14 +33,16 @@ function load(poster: Poster): Promise<unknown> {
 
 /** False until the batch named `batch` has its posters. Give no posters until they are known. */
 export function usePostersReady(batch: string, posters: Poster[] | undefined): boolean {
-  const [ready, setReady] = useState('')
+  const [ready, setReady] = useState(waitedFor)
   const wanted = posters && JSON.stringify(posters)
 
   useEffect(() => {
     if (!wanted) return
     let current = true
     const done = () => {
-      if (current) setReady(batch)
+      if (!current) return
+      waitedFor = batch
+      setReady(batch)
     }
     held = []
     const timer = window.setTimeout(done, GIVE_UP_MS)

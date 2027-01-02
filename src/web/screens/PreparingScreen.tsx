@@ -24,18 +24,27 @@ function words(preparing: Preparing | null) {
   }
 }
 
-/** Shown while the server finds a batch, and while the phone loads its posters. */
-export function PreparingScreen({ session }: { session: SessionView }) {
-  const { heading, text } = words(session.preparing)
+/**
+ * Shown while the server finds a batch, and while the phone loads its posters. `preparing` is what
+ * to say, and `session.preparing` is null once the batch has arrived.
+ */
+export function PreparingScreen({
+  session,
+  preparing,
+}: {
+  session: SessionView
+  preparing: Preparing | null
+}) {
+  const { heading, text } = words(preparing)
   return (
     <Screen>
       <Page
         heading={heading}
         top={<SessionBar sessionId={session.id} />}
         footer={
-          (session.preparing?.problem || session.preparing?.fromList) && (
+          (preparing?.problem || preparing?.fromList) && (
             <>
-              {session.preparing.problem && (
+              {preparing.problem && (
                 <Button
                   variant="primary"
                   onClick={() => {
@@ -45,9 +54,11 @@ export function PreparingScreen({ session }: { session: SessionView }) {
                   Try again
                 </Button>
               )}
-              {/* The list stays usable while more are fetched. */}
-              {session.preparing.fromList && (
+              {/* The list stays usable while more are fetched. Once they are here it is too late,
+                  and the button stays put so that nothing on the screen moves. */}
+              {preparing.fromList && (
                 <Button
+                  disabled={!session.preparing}
                   onClick={() => {
                     send({ type: 'backToList' })
                   }}
