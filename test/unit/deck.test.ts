@@ -197,7 +197,7 @@ describe('deck picks', () => {
 
 describe('deck years', () => {
   // TMDB lists a movie by its Australian release, which may be long after its first.
-  test('keeps a recommended movie that reached Australia after the years asked for', async () => {
+  test('year-range: keeps a recommended movie that reached Australia after the years asked for', async () => {
     const movies = shelf.map((m) =>
       m.id === RECOMMENDED
         ? { ...m, release_date: '2005-06-01', au_release_date: '2021-06-01' }
@@ -211,7 +211,7 @@ describe('deck years', () => {
     expect(ids).toContain(RECOMMENDED)
   })
 
-  test('reads on when recommendations turn out to be too new', async () => {
+  test('year-range: reads on when recommendations turn out to be too new', async () => {
     const newer = many(800, 10, { genre_ids: [37], release_date: '2015-06-01' })
     const movies = [
       ...many(100, 60, { genre_ids: [COMEDY], release_date: '2005-06-01' }),

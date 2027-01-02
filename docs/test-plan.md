@@ -237,6 +237,10 @@ These are parts of requirements that the scenarios above do not exercise. They a
 | movie-search: Want to watch at random positions | unit | Positions differ between seeds |
 | movie-search: One character is not searched | browser | No request is sent |
 | movie-service: The list stays usable while more are fetched | api, browser | With the fake TMDB down, `backToList` returns both to the list |
+| A year is that of the first release, not the Australian one | api, unit | Movies whose two dates fall on different sides of the range |
+| Recommendations that will be replaced do not cut a batch short | unit | The popular pages are seen and the recommendations are too new |
+| Years change only while that person is picking, and only to years offered | api | Change after done; send a year, end or type the app does not offer |
+| A database made before years could be chosen still opens | api | Drop the two columns, start again and set a range |
 
 ## Design system (D2)
 

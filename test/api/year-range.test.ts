@@ -165,7 +165,7 @@ describe('year-range', () => {
   })
 
   // TMDB's lists give the Australian release date, which is not the year on the card.
-  test('goes by the first release, not the Australian one', async () => {
+  test('year-range: goes by the first release, not the Australian one', async () => {
     await range(alex, 2000, 2010)
     // Wanting nothing and liking a comedy, so that both odd movies are recommended.
     await like(alex, COMEDIES[0]!, 'like')
@@ -176,7 +176,7 @@ describe('year-range', () => {
     expect(released(await alex.view()).filter((year) => year < 2000 || year > 2010)).toEqual([])
   })
 
-  test('keeps a movie that reached Australia after the range', async () => {
+  test('year-range: keeps a movie that reached Australia after the range', async () => {
     // A library of nine comedies and this one, so that all ten are in the batch.
     const few = await startFakeTmdb({
       movies: [...COMEDIES.filter((m) => m.release_date.startsWith('200')).slice(0, 9), LATE_HERE],
@@ -193,7 +193,7 @@ describe('year-range', () => {
     expect(ids(await comedyNight())).toContain(LATE_HERE.id)
   })
 
-  test('changes only while that person is still picking', async () => {
+  test('year-range: changes only while that person is still picking', async () => {
     await choose(alex, { genres: [COMEDY] })
     const refused = await range(alex, 2000, 2010)
     expect(refused).toMatchObject({ status: 409, error: 'not_picking' })
@@ -201,7 +201,7 @@ describe('year-range', () => {
     expect(await years(alex)).toEqual({ from: 2000, to: 2010 })
   })
 
-  test('refuses a year the app does not offer', async () => {
+  test('year-range: refuses a year the app does not offer', async () => {
     const path = `/api/sessions/${(await alex.view()).session?.id ?? ''}/actions`
     for (const body of [
       { end: 'from', year: 1919 },
@@ -215,7 +215,7 @@ describe('year-range', () => {
   })
 })
 
-test('opens a database made before years could be chosen', async () => {
+test('year-range: opens a database made before years could be chosen', async () => {
   const folder = mkdtempSync(join(tmpdir(), 'movie-picker-old-'))
   onTestFinished(() => {
     rmSync(folder, { recursive: true, force: true })
