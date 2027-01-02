@@ -220,6 +220,23 @@ From the [`year-range` spec](../openspec/specs/year-range/spec.md).
 | Wanted movie outside the range | api | Want a 1965 movie with 2000 to 2010; it is in the batch |
 | Searching outside the range | api | Search with a range set; the 1965 movie is returned |
 
+From the [`add-decade-pills` change](../openspec/changes/add-decade-pills/specs/year-range/spec.md), which replaces the rows above when built.
+
+| Scenario | Level | What the test does |
+| --- | --- | --- |
+| Any year to start with | api, browser | Start a session; no pill is on, on both phones |
+| Set on one phone | browser | Alex turns on the 1990s; Sam's pill shows it without a reload |
+| Turned off again | api, browser | Turn a decade on and off; the choice is empty |
+| Both tap at once | api | Each phone turns on a decade without seeing the other's; both are kept |
+| Changed after one person has finished | browser | Alex is done, Sam changes the decades; Alex's screen shows it |
+| One decade | api | Build with the 1990s; check every card's year |
+| Decades apart | api | Build with the 1980s and 2010s; no card is from between them |
+| Older movies | api | Build with "Older"; every card is from before 1950 |
+| Recommended movie outside the range | api | Recommendations hold a 1965 movie; no batch has it |
+| Changed between batches | api | No match, change the decades, next batch follows them |
+| Wanted movie outside the range | api | Want a 1965 movie with the 2000s on; it is in the batch |
+| Searching outside the range | api | Search with the 2000s on; the 1965 movie is returned |
+
 ### where-to-watch
 
 From the [`where-to-watch` spec](../openspec/specs/where-to-watch/spec.md).
