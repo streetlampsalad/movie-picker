@@ -272,6 +272,9 @@ describe('movie-service', () => {
   test('movie-service: Limited for a few seconds', async () => {
     tmdb.addFault({ path: '/3/', status: 429, retryAfter: '5', times: 1 })
     await pick()
+    // The refusal must be in before time moves on, or TMDB's five seconds start late.
+    await expect.poll(() => tmdb.requests().map((r) => r.status)).toContain(429)
+    await new Promise((done) => setTimeout(done, 100))
     await pass(2500)
     expect((await alex.view()).session?.preparing).toEqual({
       fromList: false,
