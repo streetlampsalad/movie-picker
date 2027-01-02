@@ -1,0 +1,192 @@
+.popcorn {
+  position: relative;
+  flex: none;
+  width: 240px;
+  height: 232px;
+  contain: layout style;
+}
+
+/* Everything is placed from one point, near the mouth of the bucket. */
+.origin {
+  position: absolute;
+  top: 118px;
+  left: 50%;
+}
+
+.popcorn span,
+.popcorn i {
+  position: absolute;
+  display: block;
+}
+
+.popcorn .kernel {
+  width: 26px;
+  height: 24px;
+}
+
+.kernel i {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--colour-popcorn);
+}
+
+.kernel i:nth-child(1) {
+  top: 6px;
+  left: 0;
+}
+
+.kernel i:nth-child(2) {
+  top: 0;
+  left: 9px;
+}
+
+.kernel i:nth-child(3) {
+  top: 9px;
+  left: 10px;
+  background: var(--colour-popcorn-butter);
+}
+
+/*
+ * A flying kernel moves sideways at a steady speed while it rises and falls. Where each one stands
+ * when nothing is animating is its place in the air, so a still picture looks right.
+ */
+.fly {
+  top: 0;
+  left: 0;
+  transform: translateX(var(--across));
+  animation: across 1.6s linear var(--start) infinite;
+}
+
+.rise {
+  transform: translateY(var(--up));
+  animation: rise 1.6s var(--start) infinite;
+}
+
+.popcorn .spin {
+  top: -12px;
+  left: -13px;
+  animation: spin 1.6s linear var(--start) infinite;
+}
+
+.bucket {
+  top: 6px;
+  left: -62px;
+  width: 124px;
+  height: 108px;
+  transform-origin: 50% 100%;
+  animation: bounce 0.4s ease-in-out infinite;
+}
+
+.bucket .body {
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--colour-popcorn-stripe) 0 17.7px,
+    var(--colour-solid) 17.7px 35.4px
+  );
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
+}
+
+.bucket .rim {
+  top: -7px;
+  left: -6px;
+  width: 136px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--colour-solid);
+}
+
+.bucket .badge {
+  top: 32px;
+  left: 37px;
+  width: 50px;
+  height: 50px;
+  border: 4px solid var(--colour-solid);
+  border-radius: 50%;
+  background: var(--colour-detail);
+}
+
+/* The play mark on the badge. */
+.badge::after {
+  position: absolute;
+  top: 11px;
+  left: 13px;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-left: 20px solid var(--colour-popcorn-mark);
+  content: '';
+}
+
+@keyframes across {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(var(--across));
+  }
+}
+
+@keyframes rise {
+  0% {
+    transform: translateY(8px);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+
+  45% {
+    transform: translateY(var(--up));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+
+  90%,
+  100% {
+    transform: translateY(20px);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(var(--turn));
+  }
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.025, 0.975);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Reduced motion: nothing moves, and the picture fades gently so that it still looks busy. */
+@media (prefers-reduced-motion: reduce) {
+  .popcorn {
+    animation: breathe 2s ease-in-out infinite;
+  }
+
+  .popcorn .fly,
+  .popcorn .rise,
+  .popcorn .spin,
+  .popcorn .bucket {
+    animation: none;
+  }
+}

@@ -14,6 +14,7 @@ import { MovieList, MovieRow } from '../design/MovieRow.tsx'
 import { Notice, Notices } from '../design/Notice.tsx'
 import { Page } from '../design/Page.tsx'
 import { Panel, PanelRow } from '../design/Panel.tsx'
+import { Popcorn } from '../design/Popcorn.tsx'
 import { Progress } from '../design/Progress.tsx'
 import { QrCode } from '../design/QrCode.tsx'
 import { Screen, themeStyle } from '../design/Screen.tsx'
@@ -416,4 +417,15 @@ export const STORIES: { id: string; name: string; render: () => ReactNode }[] = 
   { id: 'movie-rows', name: 'Search and movie rows', render: () => <Rows /> },
   { id: 'year-range', name: 'Year range', render: () => <YearLists /> },
   { id: 'where-to-watch', name: 'Where to watch a movie', render: () => <Watching /> },
+  {
+    id: 'loading',
+    name: 'Loading',
+    render: () => (
+      <Screen>
+        <Page heading="Getting movies" art={<Popcorn />}>
+          <p>This usually takes a few seconds.</p>
+        </Page>
+      </Screen>
+    ),
+  },
 ]

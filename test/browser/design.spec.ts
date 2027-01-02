@@ -32,6 +32,7 @@ const STORIES = [
   'movie-rows',
   'year-range',
   'where-to-watch',
+  'loading',
 ]
 
 const address = (story = '') => `http://${HOST}:${String(server.port)}/gallery.html#${story}`
