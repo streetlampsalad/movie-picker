@@ -46,6 +46,9 @@ test('session: Returning on another night', async ({ browser }) => {
   const alex = await openPhone(browser, server)
   await start(alex.page, 'Alex')
   await startOver(alex.page, 'Start over')
+  // The dialog steps back in history as it closes, which would cancel a reload made too soon.
+  await expect(button(alex.page, 'Start a session')).toBeVisible()
+  await expect.poll(() => alex.page.evaluate(() => history.state as unknown)).toBeNull()
   await alex.page.reload()
   await expect(button(alex.page, 'Start a session')).toBeVisible()
   await expect(alex.page.getByRole('textbox', { name: 'Your name' })).toHaveCount(0)
