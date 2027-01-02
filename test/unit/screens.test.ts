@@ -90,6 +90,18 @@ describe('screens', () => {
     expect(screenFor(view)).toBe('lobby')
     expect(screenFor({ ...view, session: { ...session, phase: 'picking' } })).toBe('picking')
   })
+
+  test('go straight to preparing for the last to finish picking', () => {
+    const done = { type: 'donePicking', seq: 3 } as const
+    const picking: SessionView = { ...session, phase: 'picking' }
+    const last: View = {
+      ...view,
+      session: { ...picking, partner: { ...session.partner!, picksDone: true } },
+    }
+    expect(screenFor(applyPending(last, [{ sessionId: 's1', action: done }]))).toBe('preparing')
+    const first: View = { ...view, session: picking }
+    expect(screenFor(applyPending(first, [{ sessionId: 's1', action: done }]))).toBe('waitingPicks')
+  })
 })
 
 describe('answering', () => {
@@ -177,6 +189,12 @@ describe('between batches', () => {
     const done = act(picked, { type: 'donePicking', seq: 3 })
     expect(done.session?.me).toMatchObject({ picksDone: true, nextReady: true })
     expect(done.session?.phase).toBe('no_match')
+  })
+
+  test('go straight to preparing for the last to be ready', () => {
+    const last = between()
+    last.session!.partner = { ...session.partner!, picksDone: true, nextReady: true }
+    expect(screenFor(act(last, { type: 'nextBatch', batch: 1, seq: 3 }))).toBe('preparing')
   })
 
   test('does not make a person ready by a late second tap on Done', () => {

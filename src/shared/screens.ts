@@ -24,6 +24,10 @@ export type ScreenName =
   | 'list'
   | 'invitation'
 
+/**
+ * With both people done, the server is already fetching. A view that says so before the phase has
+ * changed is this phone's own last tap, drawn ahead of the server's answer.
+ */
 export function screenFor(view: View): ScreenName {
   const session = view.session
   if (!session) return 'start'
@@ -31,13 +35,15 @@ export function screenFor(view: View): ScreenName {
     case 'lobby':
       return 'lobby'
     case 'picking':
-      return session.me.picksDone ? 'waitingPicks' : 'picking'
+      if (!session.me.picksDone) return 'picking'
+      return session.partner?.picksDone ? 'preparing' : 'waitingPicks'
     case 'swiping':
       if (!session.batch) return 'preparing'
       if (session.batch.sent) return 'waitingBatch'
       return nextUnanswered(session.batch) < session.batch.movies.length ? 'swiping' : 'send'
     case 'no_match':
-      return session.me.picksDone ? 'noMatch' : 'picking'
+      if (!session.me.picksDone) return 'picking'
+      return session.me.nextReady && session.partner?.nextReady ? 'preparing' : 'noMatch'
     case 'list':
       return session.askedMore === 'partner' ? 'invitation' : 'list'
     case 'preparing':

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Answer, Card } from '../../shared/card.ts'
 import { nextUnanswered } from '../../shared/screens.ts'
-import type { Batch, SessionView } from '../../shared/view.ts'
+import type { Batch, Preparing, SessionView } from '../../shared/view.ts'
 import { prefetchDetails, send, useConfig, useDetails } from '../data/client.ts'
 import { usePostersReady } from '../data/preload.ts'
 import { load, save } from '../data/storage.ts'
@@ -16,16 +16,31 @@ import { PreparingScreen } from './PreparingScreen.tsx'
 import { SessionMenu } from './SessionMenu.tsx'
 import styles from './screens.module.css'
 
-export function SwipeScreen({ session, batch }: { session: SessionView; batch: Batch }) {
+/** The wait for a batch and its posters, and then its cards. */
+export function SwipeScreen({ session }: { session: SessionView }) {
+  // Until the phase is swiping, a batch in the view is the last one, and the next is on its way.
+  const batch = session.phase === 'swiping' ? session.batch : null
   const imageBase = useConfig()?.imageBase
   const posterOf = (card: Card) => tmdbPoster(imageBase ?? '', card.posterPath, 'card')
   const ready = usePostersReady(
-    `${session.id}:${String(batch.number)}`,
-    imageBase === undefined ? undefined : batch.movies.map(posterOf),
+    `${session.id}:${String(batch?.number ?? 0)}`,
+    batch && imageBase !== undefined ? batch.movies.map(posterOf) : undefined,
   )
-  if (!ready) return <PreparingScreen session={session} />
+  // What the server last said about the wait. It stops saying once it has the batch, and the
+  // posters are still to come, so the screen carries on from here.
+  const [waited, setWaited] = useState(session.preparing)
+  if (session.preparing && session.preparing !== waited) setWaited(session.preparing)
+  if (!batch || !ready) {
+    const preparing = session.preparing ?? (waited && arrived(waited))
+    return <PreparingScreen session={session} preparing={preparing} />
+  }
   // A new batch starts afresh, even if this phone missed everything between the two.
   return <Deck key={batch.number} session={session} batch={batch} posterOf={posterOf} />
+}
+
+/** The wait once the movies are here: a problem is over, and a long wait still says so. */
+function arrived(waited: Preparing): Preparing {
+  return { ...waited, delayed: waited.delayed || waited.problem !== null, problem: null }
 }
 
 function Deck({
