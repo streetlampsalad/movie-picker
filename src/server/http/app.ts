@@ -151,16 +151,19 @@ export function createApp({ store, clock, webRoot, config, tmdb, notices, fixedS
     }
   })
 
-  app.get('/api/movies/:id', async (c) => {
+  /** Something about one movie, for a person in the session who is waiting for it. */
+  const aboutMovie = async (c: Context<DeviceEnv>, fetch: (id: number) => Promise<object>) => {
     if (!game.isParticipant(c.get('device'))) return c.json({ error: 'not_joined' }, 409)
     const id = Number(c.req.param('id'))
     if (!Number.isSafeInteger(id) || id <= 0) return badRequest(c)
     try {
-      return c.json(await movies.extras(id, 'interactive'))
+      return c.json(await fetch(id))
     } catch (error) {
       return tmdbFailed(c, error)
     }
-  })
+  }
+  app.get('/api/movies/:id', (c) => aboutMovie(c, (id) => movies.extras(id, 'interactive')))
+  app.get('/api/movies/:id/watch', (c) => aboutMovie(c, (id) => movies.watch(id)))
 
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404))
 

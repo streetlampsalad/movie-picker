@@ -60,5 +60,6 @@ export function memoryMovies(
     },
     search: () => Promise.resolve([]),
     extras: () => Promise.resolve({ cast: [] }),
+    watch: () => Promise.resolve({ stream: [], rentOrBuy: [] }),
   }
 }

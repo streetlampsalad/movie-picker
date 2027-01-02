@@ -3,7 +3,7 @@
 import { QueryClient, skipToken, useMutationState, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import type { ActionBody } from '../../shared/actions.ts'
-import type { Details } from '../../shared/card.ts'
+import type { Details, WatchOptions } from '../../shared/card.ts'
 import { isNewer, type PendingAction } from '../../shared/screens.ts'
 import type { AppConfig, Found, View } from '../../shared/view.ts'
 import { api, Refused, Unreachable } from './api.ts'
@@ -103,6 +103,21 @@ export function useDetails(movieId: number | undefined): { details?: Details; fa
     enabled: movieId !== undefined,
   })
   return { ...(data && { details: data }), failed: isError }
+}
+
+/** Where to watch a listed movie someone has opened. A failure is tried again on reopening. */
+export function useWatchOptions(movieId: number | undefined): {
+  options?: WatchOptions
+  failed: boolean
+} {
+  const { data, isError, isFetching } = useQuery({
+    queryKey: ['watch', movieId],
+    queryFn: () => api<WatchOptions>('GET', `/api/movies/${String(movieId)}/watch`),
+    enabled: movieId !== undefined,
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+  })
+  return { ...(data && { options: data }), failed: isError && !isFetching }
 }
 
 /** Fetches ahead for the next card, so that opening it does not wait. */

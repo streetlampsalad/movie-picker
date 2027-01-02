@@ -5,7 +5,7 @@ import { serve, type HttpBindings } from '@hono/node-server'
 import { Hono } from 'hono'
 import { systemClock, type Clock } from '../../src/server/clock.ts'
 import { GENRES } from '../../src/shared/catalogue.ts'
-import { MOVIES, type FakeMovie } from './movies.ts'
+import { MOVIES, USUAL_WATCH, type FakeMovie, type FakeWatch } from './movies.ts'
 
 const PAGE_SIZE = 20
 
@@ -160,6 +160,26 @@ function detail(movies: readonly FakeMovie[], movie: FakeMovie, append: string[]
   }
 }
 
+/** TMDB's answer for where a movie can be watched. It has no `AU` entry when nowhere here does. */
+function providers(movie: FakeMovie) {
+  const offers = Object.entries(movie.watch ?? USUAL_WATCH) as [keyof FakeWatch, string[]][]
+  const names = [...new Set(offers.flatMap(([, services]) => services))]
+  const entry = (name: string) => {
+    const id = names.indexOf(name) + 1
+    return {
+      logo_path: `/logo-${String(id)}.jpg`,
+      provider_id: id,
+      provider_name: name,
+      display_priority: id,
+    }
+  }
+  const au = {
+    link: `https://www.themoviedb.org/movie/${String(movie.id)}/watch?locale=AU`,
+    ...Object.fromEntries(offers.map(([kind, services]) => [kind, services.map(entry)])),
+  }
+  return { id: movie.id, results: offers.length ? { AU: au } : {} }
+}
+
 const escapeXml = (text: string) => text.replace(/[<>&'"]/g, (c) => `&#${String(c.charCodeAt(0))};`)
 
 /** A 2:3 poster drawn from the movie's id and title. */
@@ -269,7 +289,17 @@ export async function startFakeTmdb(options: FakeTmdbOptions = {}): Promise<Fake
     if (!movie) return c.json(refused(34, 'The resource you requested could not be found.'), 404)
     return c.json(page(recommended(movies, movie), Number(c.req.query('page') ?? 1)))
   })
+  app.get('/3/movie/:id/watch/providers', (c) => {
+    const movie = byId.get(Number(c.req.param('id')))
+    if (!movie) return c.json(refused(34, 'The resource you requested could not be found.'), 404)
+    return c.json(providers(movie))
+  })
   app.get('/t/p/:size/:file', (c) => {
+    if (c.req.param('file').startsWith('logo-')) {
+      const square =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="92" height="92"><rect width="92" height="92" fill="#567"/></svg>'
+      return c.body(square, 200, { 'Content-Type': 'image/svg+xml' })
+    }
     const id = /^poster-(\d+)\.jpg$/.exec(c.req.param('file'))?.[1]
     const movie = byId.get(Number(id))
     if (!movie) return c.notFound()
