@@ -32,7 +32,7 @@ export function ListScreen({ session }: { session: SessionView }) {
 
   /** What the last search for more came to, if that needs saying. */
   const note = () => {
-    if (session.noMoreMovies) return noMoreWords(session.years)
+    if (session.noMoreMovies) return noMoreWords(session.decades)
     if (session.list?.nothingNew) return 'No new matches that time.'
     return undefined
   }

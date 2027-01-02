@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite'
 import type { Answer } from '../../shared/card.ts'
+import type { Decade } from '../../shared/decades.ts'
 import type { AddedMovie, BatchSize, Phase, Picks } from '../../shared/view.ts'
 import type { BatchCard } from '../deck/builder.ts'
 
@@ -21,8 +22,7 @@ const SCHEMA = `
     no_more_movies INTEGER NOT NULL DEFAULT 0,
     more_asked_by TEXT,
     stay_notice_for TEXT,
-    year_from INTEGER,
-    year_to INTEGER
+    decades TEXT
   );
   CREATE UNIQUE INDEX IF NOT EXISTS one_open_session ON session (status) WHERE status = 'open';
   CREATE TABLE IF NOT EXISTS participant (
@@ -102,9 +102,8 @@ export interface SessionRow {
   moreAskedBy: string | null
   /** The participant to tell that the other chose to stay on the list. */
   stayNoticeFor: string | null
-  /** The release years suggestions come from. Null is any year. */
-  yearFrom: number | null
-  yearTo: number | null
+  /** The decades suggestions come from. None is any year. */
+  decades: Decade[]
 }
 
 export interface ParticipantRow {
@@ -189,16 +188,18 @@ export interface Store {
 const LATER_COLUMNS = [
   ['session', 'more_asked_by', 'TEXT'],
   ['session', 'stay_notice_for', 'TEXT'],
-  ['session', 'year_from', 'INTEGER'],
-  ['session', 'year_to', 'INTEGER'],
+  ['session', 'decades', 'TEXT'],
 ] as const
 
 type Row = Record<string, unknown>
 
 const column = (key: string) => key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
 
-const toSql = (value: unknown): SQLInputValue =>
-  typeof value === 'boolean' ? Number(value) : (value as SQLInputValue)
+/** A list is kept as JSON. */
+const toSql = (value: unknown): SQLInputValue => {
+  if (Array.isArray(value)) return JSON.stringify(value)
+  return typeof value === 'boolean' ? Number(value) : (value as SQLInputValue)
+}
 
 function sessionRow(row: Row): SessionRow {
   return {
@@ -213,8 +214,7 @@ function sessionRow(row: Row): SessionRow {
     noMoreMovies: row.no_more_movies === 1,
     moreAskedBy: row.more_asked_by as string | null,
     stayNoticeFor: row.stay_notice_for as string | null,
-    yearFrom: row.year_from as number | null,
-    yearTo: row.year_to as number | null,
+    decades: row.decades === null ? [] : (JSON.parse(row.decades as string) as Decade[]),
   }
 }
 

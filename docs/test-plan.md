@@ -209,16 +209,18 @@ From the [`year-range` spec](../openspec/specs/year-range/spec.md).
 
 | Scenario | Level | What the test does |
 | --- | --- | --- |
-| Any year to start with | api, browser | Start a session; both phones show "Any" at both ends |
-| Set on one phone | browser | Alex picks 2000 and 2010; Sam's lists show them without a reload |
-| Ends that would cross | api, browser | Set the earliest past the latest; both ends match |
-| Changed after one person has finished | browser | Alex is done, Sam changes the range; Alex's screen shows it |
-| Both ends set | api | Build with 2000 to 2010; check every card's year |
-| One end open | api | Build from 2000; no card is older |
+| Any year to start with | api, browser | Start a session; no pill is on, on both phones |
+| Set on one phone | browser | Alex turns on the 1990s; Sam's pill shows it without a reload |
+| Turned off again | api, browser | Turn a decade on and off; the choice is empty |
+| Both tap at once | api | Each phone turns on a decade without seeing the other's; both are kept |
+| Changed after one person has finished | browser | Alex is done, Sam changes the decades; Alex's screen shows it |
+| One decade | api | Build with the 1990s; check every card's year |
+| Decades apart | api | Build with the 1980s and 2010s; no card is from between them |
+| Older movies | api | Build with "Older"; every card is from before 1950 |
 | Recommended movie outside the range | api | Recommendations hold a 1965 movie; no batch has it |
-| Changed between batches | api | No match, change the range, next batch follows it |
-| Wanted movie outside the range | api | Want a 1965 movie with 2000 to 2010; it is in the batch |
-| Searching outside the range | api | Search with a range set; the 1965 movie is returned |
+| Changed between batches | api | No match, change the decades, next batch follows them |
+| Wanted movie outside the range | api | Want a 1965 movie with the 2000s on; it is in the batch |
+| Searching outside the range | api | Search with the 2000s on; the 1965 movie is returned |
 
 ### where-to-watch
 
@@ -250,11 +252,11 @@ These are parts of requirements that the scenarios above do not exercise. They a
 | movie-search: Want to watch at random positions | unit | Positions differ between seeds |
 | movie-search: One character is not searched | browser | No request is sent |
 | movie-service: The list stays usable while more are fetched | api, browser | With the fake TMDB down, `backToList` returns both to the list |
-| A year is that of the first release, not the Australian one | api, unit | Movies whose two dates fall on different sides of the range |
+| A year is that of the first release, not the Australian one | api, unit | Movies whose two dates fall in different decades |
 | Recommendations that will be replaced do not cut a batch short | unit | The popular pages are seen and the recommendations are too new |
 | where-to-watch: only someone in the session can ask, and only about a movie | api | Another phone, a bad id and a movie TMDB does not have are refused |
-| Years change only while that person is picking, and only to years offered | api | Change after done; send a year, end or type the app does not offer |
-| A database made before years could be chosen still opens | api | Drop the two columns, start again and set a range |
+| Decades change only while that person is picking, and only to those offered | api | Change after done; send a decade or type the app does not offer |
+| A database made before decades could be chosen still opens | api | Put back the old columns in place of the new, start again and turn one on |
 
 ## Design system (D2)
 

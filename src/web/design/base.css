@@ -33,8 +33,7 @@ h2 {
 }
 
 button,
-input,
-select {
+input {
   font: inherit;
   color: inherit;
 }

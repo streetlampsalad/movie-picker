@@ -46,7 +46,7 @@ export function buildView(
     id: session.id,
     phase: session.phase,
     batchSize: session.batchSize,
-    years: { from: session.yearFrom, to: session.yearTo },
+    decades: session.decades,
     me: {
       name: me.name,
       lastSeq: me.lastSeq,
