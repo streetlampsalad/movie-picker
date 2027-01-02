@@ -1,17 +1,18 @@
-# Choosing release years
+# year-range Specification
 
 ## Purpose
 
 Limiting what is suggested to the release years the two people are in the mood for.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: One year range for both people
 
 The system SHALL let either person set the earliest and latest release year while picking, SHALL show
 the same range on both phones, and SHALL start each session with any year.
 
-Source: Jack's first test feedback. One shared range, set while picking, is a small default.
+Source: Jack's first test feedback. One shared range, set while picking, was approved
+by Jack.
 
 Each end is "Any" or a year from 1920 to the current one. Setting one end past the other moves the
 other to match.
@@ -42,7 +43,8 @@ The system SHALL suggest only movies released within the range, both end years i
 
 Source: Jack's first test feedback.
 
-This covers movies TMDB recommends from added movies too.
+This covers movies TMDB recommends from added movies too. A movie's year is that of its first
+release, as its card shows, even if it reached Australia later.
 
 #### Scenario: Both ends set
 

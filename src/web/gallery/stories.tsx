@@ -2,6 +2,7 @@
 // scan every one, so a new story needs its id adding to test/browser/design.spec.ts.
 import { useState, type ReactNode } from 'react'
 import type { Answer } from '../../shared/card.ts'
+import type { Years } from '../../shared/view.ts'
 import { Button } from '../design/Button.tsx'
 import { Choice } from '../design/Choice.tsx'
 import { DecisionButtons } from '../design/DecisionButtons.tsx'
@@ -21,6 +22,7 @@ import { SwipeDeck } from '../design/SwipeDeck.tsx'
 import { TextField } from '../design/TextField.tsx'
 import { MenuButton, TopBar } from '../design/TopBar.tsx'
 import { usePosterHue } from '../design/usePosterHue.ts'
+import { YearRange } from '../design/YearRange.tsx'
 import { MISSING_FACTS, NO_POSTER, SAMPLES, type Sample } from './samples.ts'
 import styles from './gallery.module.css'
 
@@ -137,6 +139,24 @@ function PageAndFields() {
           options={[10, 20] as const}
           value={size}
           onChange={setSize}
+        />
+      </Page>
+    </Screen>
+  )
+}
+
+function YearLists() {
+  const [years, setYears] = useState<Years>({ from: 2000, to: null })
+  return (
+    <Screen>
+      <Page heading="Year range">
+        <YearRange
+          label="Release years"
+          value={years}
+          latest={2027}
+          onChange={(end, year) => {
+            setYears((all) => ({ ...all, [end]: year }))
+          }}
         />
       </Page>
     </Screen>
@@ -367,4 +387,5 @@ export const STORIES: { id: string; name: string; render: () => ReactNode }[] = 
   { id: 'page-and-fields', name: 'Page and fields', render: () => <PageAndFields /> },
   { id: 'messages', name: 'Notices and panel', render: () => <Messages /> },
   { id: 'movie-rows', name: 'Search and movie rows', render: () => <Rows /> },
+  { id: 'year-range', name: 'Year range', render: () => <YearLists /> },
 ]

@@ -2,7 +2,7 @@
 
 What Movie Picker does, for task S2 of the build plan. **Status: approved by Jack on 31 December 2026 (UTC), including choices C1 to C11.**
 
-The detailed rules, each with scenarios that become tests, are in [`openspec/specs/`](../openspec/specs/). This page covers how it fits together and the choices made.
+The choice of release years was added after the first test night. The detailed rules, each with scenarios that become tests, are in [`openspec/specs/`](../openspec/specs/). This page covers how it fits together and the choices made.
 
 ## Where each rule comes from
 
@@ -18,7 +18,7 @@ Every requirement ends with a `Source:` line.
 ## How a session goes
 
 1. Alex starts a session. Sam joins it from the second phone.
-2. Each picks genres and themes, or names movies.
+2. Each picks genres and themes, or names movies. Either can limit the release years, for both.
 3. Both phones get the same batch of 10 or 20 movies. Each person says yes or no, and has one Super Yes for the session.
 4. When both have sent their answers, the app looks for a shared yes: a movie both said yes or Super Yes to.
 5. With none, another batch follows. With at least one, both phones show the list.

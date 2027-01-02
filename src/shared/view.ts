@@ -4,6 +4,15 @@ import type { Answer, Card } from './card.ts'
 export type Phase = 'lobby' | 'picking' | 'preparing' | 'swiping' | 'no_match' | 'list'
 export type BatchSize = 10 | 20
 
+/** The release years suggestions come from, both ends included. Null is any year. */
+export interface Years {
+  from: number | null
+  to: number | null
+}
+
+/** The earliest year a person can choose. */
+export const OLDEST_YEAR = 1920
+
 export interface Picks {
   genres: number[]
   themes: number[]
@@ -75,6 +84,7 @@ export interface SessionView {
   id: string
   phase: Phase
   batchSize: BatchSize
+  years: Years
   me: Me
   partner: Partner | null
   batch: Batch | null

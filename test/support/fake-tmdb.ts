@@ -62,7 +62,7 @@ const listed = (movie: FakeMovie) => ({
   overview: movie.overview,
   popularity: movie.popularity,
   poster_path: movie.poster_path,
-  release_date: movie.release_date,
+  release_date: movie.au_release_date ?? movie.release_date,
   softcore: false,
   video: false,
   vote_average: movie.vote_average,
@@ -97,6 +97,7 @@ function discover(
         matches(query.with_keywords, m.keyword_ids) &&
         m.vote_count >= Number(query['vote_count.gte'] ?? 0) &&
         m.vote_average >= Number(query['vote_average.gte'] ?? 0) &&
+        m.release_date >= (query['primary_release_date.gte'] ?? '') &&
         m.release_date <= (query['primary_release_date.lte'] ?? '9999-12-31'),
     )
     .sort((a, b) => b.popularity - a.popularity || a.id - b.id)
@@ -117,7 +118,7 @@ function recommended(movies: readonly FakeMovie[], movie: FakeMovie): FakeMovie[
 }
 
 function detail(movies: readonly FakeMovie[], movie: FakeMovie, append: string[]) {
-  const { genre_ids, ...fields } = listed(movie)
+  const { genre_ids, ...fields } = { ...listed(movie), release_date: movie.release_date }
   const extras: Record<string, unknown> = {
     keywords: { keywords: movie.keyword_ids.map((id) => ({ id, name: `keyword ${String(id)}` })) },
     credits: {

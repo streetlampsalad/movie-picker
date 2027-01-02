@@ -2,7 +2,7 @@
 import { z } from 'zod'
 import type { Action } from '../../shared/actions.ts'
 import { GENRES, THEMES } from '../../shared/catalogue.ts'
-import { NAME_LENGTH } from '../../shared/view.ts'
+import { NAME_LENGTH, OLDEST_YEAR } from '../../shared/view.ts'
 
 const name = z.string().trim().min(1).max(NAME_LENGTH)
 const seq = z.int().positive()
@@ -38,6 +38,12 @@ export const actionBody: z.ZodType<Action> = z.discriminatedUnion('type', [
       .regex(/^\/[\w-]+\.\w+$/)
       .optional(),
     genreIds: z.array(z.int().positive()).max(30),
+  }),
+  z.object({
+    type: z.literal('setYear'),
+    seq,
+    end: z.literal(['from', 'to']),
+    year: z.int().min(OLDEST_YEAR).max(3000).nullable(),
   }),
   z.object({ type: z.literal('donePicking'), seq }),
   z.object({ type: z.literal('editPicks'), seq }),

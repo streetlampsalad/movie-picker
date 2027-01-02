@@ -6,6 +6,7 @@ const session: SessionView = {
   id: 's1',
   phase: 'lobby',
   batchSize: 10,
+  years: { from: null, to: null },
   me: {
     name: 'Alex',
     lastSeq: 2,
@@ -33,6 +34,21 @@ const size = (seq: number, value: 10 | 20, sessionId = 's1'): PendingAction => (
 describe('optimistic', () => {
   test('draws a pending action on the server view', () => {
     expect(applyPending(view, [size(3, 20)]).session?.batchSize).toBe(20)
+  })
+
+  test('draws one end of the year range, moving the other if they would cross', () => {
+    const picking: View = { ...view, session: { ...session, phase: 'picking' } }
+    const set = (seq: number, end: 'from' | 'to', year: number): PendingAction => ({
+      sessionId: 's1',
+      action: { type: 'setYear', end, year, seq },
+    })
+    expect(applyPending(picking, [set(3, 'to', 2010)]).session?.years).toEqual({
+      from: null,
+      to: 2010,
+    })
+    expect(
+      applyPending(picking, [set(3, 'to', 2010), set(4, 'from', 2015)]).session?.years,
+    ).toEqual({ from: 2015, to: 2015 })
   })
 
   test('optimistic: Push before the reply', () => {

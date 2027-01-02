@@ -8,6 +8,7 @@ import { MatchList } from '../design/MatchList.tsx'
 import { tmdbPoster } from '../design/poster.ts'
 import { Screen } from '../design/Screen.tsx'
 import { SessionBar } from './SessionBar.tsx'
+import { noMoreWords } from './years.ts'
 
 export function ListScreen({ session }: { session: SessionView }) {
   const imageBase = useConfig()?.imageBase ?? ''
@@ -29,7 +30,7 @@ export function ListScreen({ session }: { session: SessionView }) {
 
   /** What the last search for more came to, if that needs saying. */
   const note = () => {
-    if (session.noMoreMovies) return 'There are no more movies for these picks.'
+    if (session.noMoreMovies) return noMoreWords(session.years)
     if (session.list?.nothingNew) return 'No new matches that time.'
     return undefined
   }

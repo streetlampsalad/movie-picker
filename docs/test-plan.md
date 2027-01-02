@@ -202,7 +202,7 @@ From the [`more-batches` spec](../openspec/specs/more-batches/spec.md).
 
 ### year-range
 
-From the [`add-year-range` change](../openspec/changes/add-year-range/specs/year-range/spec.md).
+From the [`year-range` spec](../openspec/specs/year-range/spec.md).
 
 | Scenario | Level | What the test does |
 | --- | --- | --- |

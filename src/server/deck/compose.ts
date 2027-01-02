@@ -1,4 +1,5 @@
 // The quality floor and the make-up of a batch (docs/technical-spec.md#building-a-batch). Pure.
+import type { Years } from '../../shared/view.ts'
 import type { Listed } from '../tmdb/movies.ts'
 import type { Random } from './random.ts'
 
@@ -9,6 +10,22 @@ export const MIN_AGE_DAYS = 90
 /** The newest release date a suggestion may have, as YYYY-MM-DD. */
 export function releaseCutoff(now: number): string {
   return new Date(now - MIN_AGE_DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+}
+
+/** The release dates a suggestion may have, inside the quality floor and the years asked for. */
+export function releaseWindow(now: number, { from, to }: Years): { from?: string; to: string } {
+  const cutoff = releaseCutoff(now)
+  const end = to === null ? cutoff : `${String(to)}-12-31`
+  return {
+    ...(from !== null && { from: `${String(from)}-01-01` }),
+    to: end < cutoff ? end : cutoff,
+  }
+}
+
+/** Whether a release date is in the years asked for. */
+export function inYears(releaseDate: string, { from, to }: Years): boolean {
+  const year = Number(releaseDate.slice(0, 4))
+  return (from === null || year >= from) && (to === null || year <= to)
 }
 
 export function meetsFloor(movie: Listed, now: number): boolean {

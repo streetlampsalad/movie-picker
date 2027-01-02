@@ -2,14 +2,15 @@
 // gateway, and fails rather than return less than there is.
 import type { Card } from '../../shared/card.ts'
 import { THEMES } from '../../shared/catalogue.ts'
-import type { Tag } from '../../shared/view.ts'
+import type { Tag, Years } from '../../shared/view.ts'
 import type { Detail, Listed, Movies, Page } from '../tmdb/movies.ts'
 import {
   composeBatch,
+  inYears,
   meetsFloor,
   MIN_SCORE,
   MIN_VOTES,
-  releaseCutoff,
+  releaseWindow,
   type Candidate,
 } from './compose.ts'
 import { seededRandom, type Random } from './random.ts'
@@ -25,6 +26,8 @@ export interface Taste {
 export interface Request {
   people: [Taste, Taste]
   size: number
+  /** The release years asked for. Any year if left out. */
+  years?: Years
   /** Movies already shown in the session. */
   shown: ReadonlySet<number>
   seed: number
@@ -41,6 +44,7 @@ const PEOPLE = [0, 1] as const
 const PICK_FROM = 10
 const PICKED = 2
 const PAIRS_AT_ONCE = 4
+const ANY_YEAR: Years = { from: null, to: null }
 
 interface Query {
   params: Record<string, string>
@@ -138,12 +142,15 @@ export function createDeck(movies: Movies) {
       return detail && !detail.adult && !shown.has(id)
     })
 
+    const years = request.years ?? ANY_YEAR
+    const released = releaseWindow(now, years)
     const base = {
       include_adult: 'false',
       sort_by: 'popularity.desc',
       'vote_count.gte': String(MIN_VOTES),
       'vote_average.gte': String(MIN_SCORE),
-      'primary_release_date.lte': releaseCutoff(now),
+      'primary_release_date.lte': released.to,
+      ...(released.from && { 'primary_release_date.gte': released.from }),
     }
 
     /** Takes a movie as a candidate, if it may be suggested at all. */
@@ -214,7 +221,11 @@ export function createDeck(movies: Movies) {
       const lists = await Promise.all(
         ofPerson(person).map((movie) => movies.recommendations(movie.id, signal)),
       )
-      for (const movie of lists.flat()) consider(movie)?.recommended.add(person)
+      // Recommendations are not asked for by date. A listed date is the Australian one, so this
+      // only thins them out: each chosen movie's own page has the last word on its year.
+      for (const movie of lists.flat()) {
+        if (inYears(movie.releaseDate, years)) consider(movie)?.recommended.add(person)
+      }
     }
     const queries = broadQueries(people)
     await sample(queries)
@@ -248,14 +259,18 @@ export function createDeck(movies: Movies) {
       })
     }
 
-    return withDetails(matching(), wanted, examples.details, size, random, signal)
+    return withDetails(matching(), wanted, examples.details, years, size, random, signal)
   }
 
-  /** Runtime and rating need each movie's own page. One TMDB no longer has is replaced. */
+  /**
+   * Runtime and rating need each movie's own page. One TMDB no longer has, or that turns out to be
+   * from outside the years asked for, is replaced.
+   */
   async function withDetails(
     candidates: Candidate[],
     wanted: number[],
     known: ReadonlyMap<number, Detail>,
+    years: Years,
     size: number,
     random: Random,
     signal: AbortSignal,
@@ -276,7 +291,11 @@ export function createDeck(movies: Movies) {
         if (detail) details.set(id, detail)
         else gone.add(id)
       })
-      if (ids.every((id) => details.has(id))) return ids.map((id) => card(details.get(id)!))
+      for (const id of ids) {
+        const detail = details.get(id)
+        if (detail && !wanted.includes(id) && !inYears(detail.releaseDate, years)) gone.add(id)
+      }
+      if (ids.every((id) => !gone.has(id))) return ids.map((id) => card(details.get(id)!))
     }
   }
 

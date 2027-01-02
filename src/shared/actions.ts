@@ -1,6 +1,6 @@
 // Everything a person does inside a session: docs/technical-spec.md#actions.
 import type { Answer } from './card.ts'
-import type { BatchSize, Found, Picks, Tag, View } from './view.ts'
+import type { BatchSize, Found, Picks, Tag, View, Years } from './view.ts'
 
 export type ActionBody =
   | { type: 'setBatchSize'; size: BatchSize }
@@ -8,6 +8,8 @@ export type ActionBody =
   | ({ type: 'setPicks' } & Picks)
   // One added movie with its tag, or removed when the tag is null.
   | ({ type: 'setMovie'; tag: Tag | null } & Found)
+  // One end of the shared year range. One at a time, so two phones cannot undo each other.
+  | { type: 'setYear'; end: keyof Years; year: number | null }
   | { type: 'donePicking' }
   | { type: 'editPicks' }
   // `batch` is a batch number, so that a late action for an old batch is refused.

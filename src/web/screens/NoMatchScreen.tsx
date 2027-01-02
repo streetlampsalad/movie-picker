@@ -5,6 +5,7 @@ import { Button } from '../design/Button.tsx'
 import { Page } from '../design/Page.tsx'
 import { Screen } from '../design/Screen.tsx'
 import { SessionBar } from './SessionBar.tsx'
+import { yearsWords } from './years.ts'
 
 function words({ me, partner }: SessionView): string {
   const name = partner?.name ?? 'The other person'
@@ -44,6 +45,7 @@ export function NoMatchScreen({ session }: { session: SessionView }) {
         }
       >
         <p role="status">{words(session)}</p>
+        <p aria-live="polite">{yearsWords(session.years)}</p>
       </Page>
     </Screen>
   )

@@ -20,7 +20,9 @@ const SCHEMA = `
     ended_reason TEXT,
     no_more_movies INTEGER NOT NULL DEFAULT 0,
     more_asked_by TEXT,
-    stay_notice_for TEXT
+    stay_notice_for TEXT,
+    year_from INTEGER,
+    year_to INTEGER
   );
   CREATE UNIQUE INDEX IF NOT EXISTS one_open_session ON session (status) WHERE status = 'open';
   CREATE TABLE IF NOT EXISTS participant (
@@ -100,6 +102,9 @@ export interface SessionRow {
   moreAskedBy: string | null
   /** The participant to tell that the other chose to stay on the list. */
   stayNoticeFor: string | null
+  /** The release years suggestions come from. Null is any year. */
+  yearFrom: number | null
+  yearTo: number | null
 }
 
 export interface ParticipantRow {
@@ -184,6 +189,8 @@ export interface Store {
 const LATER_COLUMNS = [
   ['session', 'more_asked_by', 'TEXT'],
   ['session', 'stay_notice_for', 'TEXT'],
+  ['session', 'year_from', 'INTEGER'],
+  ['session', 'year_to', 'INTEGER'],
 ] as const
 
 type Row = Record<string, unknown>
@@ -206,6 +213,8 @@ function sessionRow(row: Row): SessionRow {
     noMoreMovies: row.no_more_movies === 1,
     moreAskedBy: row.more_asked_by as string | null,
     stayNoticeFor: row.stay_notice_for as string | null,
+    yearFrom: row.year_from as number | null,
+    yearTo: row.year_to as number | null,
   }
 }
 
