@@ -126,7 +126,7 @@ From the [`movie-service` spec](../openspec/specs/movie-service/spec.md).
 | No wait time given | unit | Fake timers: gaps of about 1, 2, 4, 8, 8 s |
 | Both phones ask at once | api | Two final `donePicking` or `nextBatch` together; each TMDB path asked once |
 | Tapping try again repeatedly | api | Five `retry` actions during a slow fetch; no extra calls |
-| Limited for a few seconds | api, browser | 5 s of 429; "still getting movies" after 2 s, then the batch with no tap |
+| Limited for a few seconds | api, browser | 5 s of 429; the same loading words, then the batch with no tap |
 | Unreachable, then back | api, browser | Down for a minute, then `retry`; same picks and Super Yes |
 | Still limited | api | `Retry-After: 120`, then `retry`; log stays empty |
 | Half the movies fetched | api | Fail after half the detail calls; no batch row, no "no more movies" |

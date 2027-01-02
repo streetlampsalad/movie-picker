@@ -37,8 +37,7 @@ async function watch(page: Page) {
       if (now !== seen.headings.at(-1)) seen.headings.push(now)
       // The swipe screen's heading is for screen readers, and is not a loading screen.
       const screen = document.querySelector('main')
-      if (screen && now.startsWith('Still getting')) seen.screens.add(screen)
-      if (screen && now === 'Getting movies') seen.screens.add(screen)
+      if (screen && now.includes('etting movies')) seen.screens.add(screen)
     }
     look()
     new MutationObserver(look).observe(document.body, {
@@ -57,11 +56,11 @@ const seen = (page: Page) =>
     return { headings: seen.headings, loadingScreens: seen.screens.size }
   })
 
-test('movie-service: Still getting movies stays until the first card', async ({ browser }) => {
-  night = await picking(browser, { env: { DELAY_NOTICE_MS: '300' } })
+test('movie-service: The loading words stay the same until the first card', async ({ browser }) => {
+  night = await picking(browser)
   const { alex, sam, tmdb } = night
-  // The movies take longer than the notice, and so then do the posters.
-  tmdb.addFault({ path: '/3/', delayMs: 800, times: 1 })
+  // A slow fetch and then slow posters, well over a few seconds together.
+  tmdb.addFault({ path: '/3/', delayMs: 2500, times: 1 })
   await alex.page.route(POSTERS, async (route) => {
     await wait(1000)
     await route.continue()
@@ -71,10 +70,7 @@ test('movie-service: Still getting movies stays until the first card', async ({ 
   await choose(alex.page, COMEDY)
   await expect(card(alex.page)).toBeVisible()
   const { headings, loadingScreens } = await seen(alex.page)
-  expect(headings.filter((h) => h.includes('etting'))).toEqual([
-    'Getting movies',
-    'Still getting movies',
-  ])
+  expect(headings.filter((h) => h.includes('etting'))).toEqual(['Getting movies'])
   expect(loadingScreens).toBe(1)
 })
 

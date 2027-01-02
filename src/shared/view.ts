@@ -70,7 +70,6 @@ export interface Batch {
 
 export interface Preparing {
   fromList: boolean
-  delayed: boolean
   problem: 'busy' | 'unreachable' | null
 }
 

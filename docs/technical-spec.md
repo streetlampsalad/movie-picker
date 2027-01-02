@@ -156,7 +156,7 @@ interface View {
     me: { name: string; lastSeq: number; picksDone: boolean; nextReady: boolean; picks: Picks; superYes: MovieRef | null; added: AddedMovie[] }
     partner: null | { name: string; picksDone: boolean; nextReady: boolean; answered: number; sent: boolean }
     batch: null | { number: number; movies: Card[]; answers: (Answer | null)[]; sent: boolean }
-    preparing: null | { fromList: boolean; delayed: boolean; problem: 'busy' | 'unreachable' | null }
+    preparing: null | { fromList: boolean; problem: 'busy' | 'unreachable' | null }
     askedMore: 'me' | 'partner' | null
     stayNotice: boolean
     noMoreMovies: boolean
@@ -228,8 +228,7 @@ One job per session, held in memory, so two people finishing together cause one 
 
 | Time without a batch | What both phones see |
 | --- | --- |
-| Under 2 s | Getting movies |
-| Over 2 s | "Still getting movies" |
+| Under 30 s | Getting movies |
 | Over 30 s | TMDB is busy (last refusal was 429) or cannot be reached, with "Try again" |
 | 10 minutes | The job stops. "Try again" starts a new one |
 
@@ -330,7 +329,7 @@ Read from the environment, with a git-ignored `.env` and a committed `.env.examp
 | `TMDB_MAX_PER_SECOND`, `TMDB_MAX_IN_FLIGHT` | 20, 4 | The gateway |
 | `PORT`, `DATA_DIR` | 3000, `/data` | The server |
 | `PUBLIC_URL` | none | The QR code, when the app is opened as `localhost` |
-| `DELAY_NOTICE_MS`, `GIVE_UP_NOTICE_MS` | 2000, 30000 | Shortened in browser tests |
+| `GIVE_UP_NOTICE_MS` | 30000 | Shortened in browser tests |
 | `FIXED_SEED` | none | Honoured only when `NODE_ENV=test` |
 
 ## What each slice builds

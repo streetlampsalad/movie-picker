@@ -20,7 +20,7 @@ const PROBLEMS = {
 function words(preparing: Preparing | null) {
   if (preparing?.problem) return PROBLEMS[preparing.problem]
   return {
-    heading: preparing?.delayed ? 'Still getting movies' : 'Getting movies',
+    heading: 'Getting movies',
     text: 'This usually takes a few seconds.',
   }
 }
