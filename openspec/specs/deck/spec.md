@@ -19,21 +19,40 @@ Source: brief.
 
 ### Requirement: A batch reflects both people's picks
 
-The system SHALL fill up to half of a batch with movies that match both people's picks, and SHALL fill the rest by taking turns between movies that match only one person's picks.
+The system SHALL give one place in five of a batch, rounded down, to movies matching both people,
+and SHALL share the rest equally between movies matching only one of them. A movie with two of a
+person's genres SHALL rank above a movie with one. A "Want to watch" movie SHALL count toward its
+adder's share.
 
-Source: the brief bases suggestions on both people's picks. The split is a small default.
+Source: Jack's first movie night.
 
-A movie matches a person's picks when it has any of their genres or themes. If one person's own movies run out, the other person's and further shared ones fill the batch.
+A movie matches a person when it has any of their genres or themes.
 
 #### Scenario: Different picks
 
 - **WHEN** Alex picks only Comedy, Sam picks only Thriller and plenty of movies are available
-- **THEN** a batch of 10 has 5 comedy thrillers, and the other 5 are split 3 and 2 between movies that are only comedies and only thrillers
+- **THEN** a batch of 10 has 2 comedy thrillers, 4 movies that are only comedies and 4 that are only
+  thrillers
+
+#### Scenario: Two genres from one person
+
+- **WHEN** Sam picks Romance and Comedy and plenty of movies have both
+- **THEN** the movies that match only Sam's picks are both romances and comedies
+
+#### Scenario: Added movies use your own share
+
+- **WHEN** Alex adds 4 "Want to watch" movies, Sam adds none and plenty of movies are available
+- **THEN** a batch of 10 has Alex's 4, 2 that match both people and 4 that match only Sam
 
 #### Scenario: Nothing in common
 
 - **WHEN** no movie matches both people's picks
 - **THEN** the batch is split evenly between the two people
+
+#### Scenario: One person's movies run out
+
+- **WHEN** not enough movies match only Alex's picks
+- **THEN** more movies that match both fill Alex's places, and Sam's fill any still empty
 
 ### Requirement: Suggestions meet a quality floor
 

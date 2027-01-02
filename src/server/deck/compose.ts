@@ -29,17 +29,26 @@ export interface Candidate {
   scores: [number, number]
 }
 
+type Person = 0 | 1
+
+/** A movie someone asked to watch, and who asked. */
+export interface Wanted {
+  id: number
+  by: readonly Person[]
+}
+
 /**
- * The ids of a batch: everything wanted, then up to half from movies that match both people, then
- * turns between those that match only one, then more shared ones. Shuffled.
+ * The ids of a batch: everything wanted, then one place in five for movies that match both people,
+ * then the rest shared equally between the two, from movies that match only one. Shuffled.
  */
 export function composeBatch(
   candidates: readonly Candidate[],
-  wanted: readonly number[],
+  wanted: readonly Wanted[],
   size: number,
   random: Random,
 ): number[] {
-  const chosen = wanted.slice(0, size)
+  const asked = wanted.slice(0, size)
+  const chosen = asked.map((w) => w.id)
   const rest = random.shuffle(candidates.filter((c) => !chosen.includes(c.id)))
   const room = () => size - chosen.length
 
@@ -59,13 +68,22 @@ export function composeBatch(
       .map((c) => c.id),
   )
 
-  chosen.push(...shared.splice(0, Math.min(Math.floor(size / 2), room())))
-  let turn = Math.floor(random.next() * 2)
-  while (room() > 0 && only.some((ids) => ids.length > 0)) {
-    const id = only[turn]?.shift()
-    if (id !== undefined) chosen.push(id)
-    turn = 1 - turn
+  // What one person asked for counts toward their share. What both asked for is a place for both.
+  const askedByBoth = asked.filter((w) => w.by.length > 1).length
+  const forBoth = Math.max(0, Math.floor(size / 5) - askedByBoth)
+  chosen.push(...shared.splice(0, Math.min(forBoth, room())))
+
+  const has = ([0, 1] as const).map(
+    (person) => asked.filter((w) => w.by.length === 1 && w.by[0] === person).length,
+  )
+  const first = Math.floor(random.next() * 2)
+  const left = (person: number) => shared.length > 0 || (only[person]?.length ?? 0) > 0
+  while (room() > 0 && (left(0) || left(1))) {
+    // Whoever has fewer goes next. With none of their own left, a shared movie takes the place.
+    const fewer = has[0] === has[1] ? first : has[0]! < has[1]! ? 0 : 1
+    const turn = left(fewer) ? fewer : 1 - fewer
+    chosen.push(only[turn]!.shift() ?? shared.shift()!)
+    has[turn]!++
   }
-  chosen.push(...shared.splice(0, room()))
   return random.shuffle(chosen)
 }
