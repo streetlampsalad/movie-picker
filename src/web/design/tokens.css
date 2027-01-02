@@ -31,6 +31,12 @@
   --colour-track: rgb(255 255 255 / 22%);
   --colour-scrim: rgb(0 0 0 / 62%);
 
+  /* The popcorn shown while waiting */
+  --colour-popcorn: #fff4d2;
+  --colour-popcorn-butter: #ffe6a1;
+  --colour-popcorn-stripe: #e2453c;
+  --colour-popcorn-mark: #16121f;
+
   /* Swipe stamps */
   --colour-stamp-yes: #6ee7a0;
   --colour-stamp-no: #ff9a8d;

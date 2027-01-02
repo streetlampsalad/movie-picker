@@ -279,6 +279,9 @@ The components and their [gallery](development.md#component-gallery) have no sce
 | design: Super Yes asks first and is then used up | browser | Cancel changes nothing; confirming disables the button and names the movie |
 | design: Details open and close without answering | browser | Same card afterwards |
 | design: Reduced motion fades the card without moving it | browser | The leaving card does not move |
+| app: Waiting for movies | browser | The popcorn animates, and changes only `transform` and `opacity` |
+| app: Waiting for posters | browser | The same animation is still there once the movies have arrived |
+| app: Waiting with reduced motion | browser | One animation runs, and it changes only `opacity` |
 
 ## Staying under TMDB's limits
 

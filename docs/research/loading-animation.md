@@ -1,16 +1,16 @@
 # Loading animation
 
-Date: 2027-01-02. How to show a looping movie themed animation while movies are fetched. Research only:
-nothing is built into the app yet.
+Date: 2027-01-02. How to show a looping movie themed animation while movies are fetched. Jack chose
+popcorn the same day, and it is `src/web/design/Popcorn.tsx`.
 
 ## Summary
 
 1. Draw it for the app and animate it with CSS, moving only `transform` and `opacity`.
 2. Do not add a Lottie or Rive player. Both cost download size, and the usual Lottie player froze in our
    test when the page was busy.
-3. Three options are drawn: popcorn, film reel and clapperboard. Jack picks one
+3. Three options were drawn: popcorn, film reel and clapperboard
    ([comparison page](https://claude.ai/artifact/J56ai86yiDdSwFnj5DG5S5), private to Jack).
-4. Popcorn is the suggestion: it reads as "movie night" at a glance and moves the most.
+4. Jack chose popcorn.
 
 ## Why performance matters on this screen
 
@@ -62,7 +62,7 @@ fall under the Lottie Simple License: credit is not required, and a shared copy 
 before adding it. The three drawn options need no licence. A starting point for ready-made ones is
 [LottieFiles popcorn](https://lottiefiles.com/free-animations/pop-corn).
 
-## If it is built
+## What building it needs
 
 - A component in `src/web/design/` with a gallery story, used by `PreparingScreen`. New colours (popcorn
   red and cream) become tokens.
@@ -73,5 +73,6 @@ before adding it. The three drawn options need no licence. A starting point for 
   needs one `PreparingScreen` to stay mounted across both, which is part of the separate fix for the
   flickering loading screen. Without it the animation restarts part way.
 - Do not hold the screen longer so that the animation can be seen.
-- Screenshot tests hold an endless CSS animation at its first frame, so that frame should look right.
+- Screenshot tests stop an endless CSS animation and show the unanimated styles, so those should look
+  right.
 - Check it on both Android phones. The numbers above are from a cloud machine.
