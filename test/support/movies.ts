@@ -18,6 +18,19 @@ export interface FakeMovie {
   certification: string
   poster_path: string | null
   adult: boolean
+  /** Where it can be watched in Australia, if not the usual made-up services. `{}` is nowhere. */
+  watch?: FakeWatch
+}
+
+/** Service names under TMDB's kinds of offer. */
+export type FakeWatch = Partial<Record<'flatrate' | 'free' | 'ads' | 'rent' | 'buy', string[]>>
+
+/** What a movie offers unless it says otherwise, with the copies TMDB lists beside a service. */
+export const USUAL_WATCH: FakeWatch = {
+  flatrate: ['Fakeflix', 'Fakeflix Amazon Channel', 'Fakeflix Standard with Ads'],
+  free: ['Free Telly'],
+  rent: ['Corner Video'],
+  buy: ['Corner Video', 'Film Shop'],
 }
 
 /** Movies that sit on an edge of a rule. Tests refer to them by name. */

@@ -103,8 +103,9 @@ JSON over HTTP, same origin only. Every body is checked against a schema.
 | `POST /api/sessions/{id}/actions` | Everything a person does inside a session |
 | `GET /api/search?q=` | Movie search: up to 10 of `{movieId, title, year, posterPath, genreIds}` |
 | `GET /api/movies/{id}` | Details: director, top cast and trailer link |
+| `GET /api/movies/{id}/watch` | Where to watch in Australia: services to stream from, places to rent or buy, and TMDB's page |
 
-Search and details need a participant. When TMDB cannot serve them they answer 503 with `{error: 'busy' | 'unreachable', retryAfterMs?}`.
+Search, details and where to watch need a participant. When TMDB cannot serve them they answer 503 with `{error: 'busy' | 'unreachable', retryAfterMs?}`.
 
 ### Identity
 
@@ -204,7 +205,7 @@ As decided in [0006](decisions/0006-movie-data.md). The server alone calls the A
 
 ### The gateway
 
-One function, `tmdbGet(path, query, {kind, signal})`, where `kind` is `background` (preparing a batch) or `interactive` (search and details).
+One function, `tmdbGet(path, query, {kind, signal})`, where `kind` is `background` (preparing a batch) or `interactive` (search, details and where to watch).
 
 In order, a request:
 
@@ -245,10 +246,11 @@ One job per session, held in memory, so two people finishing together cause one 
 | Typing in movie search | `/search/movie` after a 300 ms pause, for 2 or more characters, with `include_adult=false` |
 | Preparing a batch | For each added movie, `/movie/{id}?append_to_response=keywords` and `/movie/{id}/recommendations`. The `/discover/movie` queries below. For each movie chosen, `/movie/{id}?append_to_response=release_dates` for runtime and Australian rating |
 | Opening details | `/movie/{id}?append_to_response=credits,videos` for that card and the next one |
+| Opening a movie on the shared list | Also `/movie/{id}/watch/providers`, for where to watch. Nothing else asks for it |
 
 The theme constants start from [`capture.py`](research/tmdb/capture.py). The Australian rating is the first non-empty certification for `AU`, theatrical release first. A movie TMDB no longer has is dropped and another chosen.
 
-Phones load posters from `TMDB_IMAGE_BASE`: `w500` and `w780` through `srcset` on cards and the list's top pick, `w342` in the rest of the list, and `w92` to take the screen's colour from.
+Phones load posters from `TMDB_IMAGE_BASE`: `w500` and `w780` through `srcset` on cards and the list's top pick, `w342` in the rest of the list, and `w92` to take the screen's colour from, and for the logos of streaming services.
 
 ## Building a batch
 
