@@ -12,11 +12,10 @@ const AGAIN_MS = 8000
 const STOP_MS = 10 * 60 * 1000
 
 export interface Notices {
-  delayMs: number
   giveUpMs: number
 }
 
-export type PreparingStatus = Pick<Preparing, 'delayed' | 'problem'>
+export type PreparingStatus = Pick<Preparing, 'problem'>
 
 interface Job extends PreparingStatus {
   controller: AbortController
@@ -91,16 +90,11 @@ export function createPreparer(deps: Deps): Preparer {
     const job: Job = {
       controller: new AbortController(),
       timers: [],
-      delayed: false,
       problem: null,
       stopped: false,
     }
     jobs.set(sessionId, job)
     const after = (ms: number, fn: () => void) => job.timers.push(clock.setTimeout(fn, ms))
-    after(notices.delayMs, () => {
-      job.delayed = true
-      changed()
-    })
     after(notices.giveUpMs, () => {
       job.problem = gateway.problem() ?? 'unreachable'
       changed()
@@ -133,7 +127,7 @@ export function createPreparer(deps: Deps): Preparer {
     },
     status(sessionId) {
       const job = jobs.get(sessionId)
-      return { delayed: job?.delayed ?? false, problem: job?.problem ?? null }
+      return { problem: job?.problem ?? null }
     },
     retry(sessionId) {
       const job = jobs.get(sessionId)

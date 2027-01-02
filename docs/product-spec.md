@@ -28,7 +28,7 @@ Opening a movie on the list also shows where to watch it in Australia, from Just
 
 ## When TMDB is busy or down
 
-The app stays under TMDB's rate limit and waits when told to. A short delay shows "still getting movies" and sorts itself out. After 30 seconds it says what is wrong and offers to try again, without losing anything. You can still finish the current batch and use the shared list.
+The app stays under TMDB's rate limit and waits when told to. A short delay keeps showing "getting movies" and sorts itself out. After 30 seconds it says what is wrong and offers to try again, without losing anything. You can still finish the current batch and use the shared list.
 
 ## Approved choices
 

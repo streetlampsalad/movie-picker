@@ -34,14 +34,16 @@ Source: Jack's request.
 
 ### Requirement: A short delay is a wait, not an error
 
-The system SHALL retry a delayed batch by itself, and SHALL tell both people it is still getting movies once the delay passes 2 seconds.
+The system SHALL retry a delayed batch by itself, and SHALL keep saying it is getting movies, in the
+same words, while it does.
 
-Source: Jack's request. The 2 seconds is a small default.
+Source: Jack's request.
 
 #### Scenario: Limited for a few seconds
 
 - **WHEN** TMDB limits the app for 5 seconds while a batch is being prepared
-- **THEN** both phones say they are still getting movies, and the batch then appears without anyone tapping
+- **THEN** both phones keep saying they are getting movies, and the batch then appears without anyone
+  tapping
 
 ### Requirement: A long delay says what is wrong and loses nothing
 

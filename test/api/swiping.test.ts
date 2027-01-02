@@ -278,7 +278,6 @@ describe('movie-service', () => {
     await pass(2500)
     expect((await alex.view()).session?.preparing).toEqual({
       fromList: false,
-      delayed: true,
       problem: null,
     })
     await pass(3000)

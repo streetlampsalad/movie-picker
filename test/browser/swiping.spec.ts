@@ -277,13 +277,15 @@ test('movie-service: Details not available', async ({ browser }) => {
 })
 
 test('movie-service: Limited for a few seconds', async ({ browser }) => {
-  night = await picking(browser, { env: { DELAY_NOTICE_MS: '300' } })
+  night = await picking(browser)
   const { alex, sam, tmdb } = night
-  tmdb.addFault({ path: '/3/', status: 429, retryAfter: '2', times: 1 })
+  tmdb.addFault({ path: '/3/', status: 429, retryAfter: '5', times: 1 })
   await choose(alex.page, COMEDY)
   await choose(sam.page, THRILLER)
+  // Part way through the wait, the words have not changed.
+  await alex.page.waitForTimeout(3000)
   for (const phone of [alex, sam]) {
-    await expect(heading(phone.page, 'Still getting movies')).toBeVisible()
+    await expect(heading(phone.page, 'Getting movies')).toBeVisible()
   }
   for (const phone of [alex, sam]) await expect(card(phone.page)).toBeVisible({ timeout: 10_000 })
 })

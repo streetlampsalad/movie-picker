@@ -9,7 +9,7 @@ export interface Config {
   publicUrl?: string
   tmdb: { apiBase: string; token?: string; maxPerSecond: number; maxInFlight: number }
   /** How long a batch may take before the phones say so. */
-  notices: { delayMs: number; giveUpMs: number }
+  notices: { giveUpMs: number }
   /** Makes every batch repeatable. Only honoured in tests. */
   fixedSeed?: number
 }
@@ -36,10 +36,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       maxPerSecond: whole(env, 'TMDB_MAX_PER_SECOND', 20),
       maxInFlight: whole(env, 'TMDB_MAX_IN_FLIGHT', 4),
     },
-    notices: {
-      delayMs: whole(env, 'DELAY_NOTICE_MS', 2000),
-      giveUpMs: whole(env, 'GIVE_UP_NOTICE_MS', 30_000),
-    },
+    notices: { giveUpMs: whole(env, 'GIVE_UP_NOTICE_MS', 30_000) },
     ...(env.NODE_ENV === 'test' && env.FIXED_SEED && { fixedSeed: Number(env.FIXED_SEED) }),
     port,
     dataDir: env.DATA_DIR || '/data',

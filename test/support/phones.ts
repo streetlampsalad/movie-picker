@@ -125,7 +125,7 @@ export function createTestServer(options: TestOptions = {}): TestServer {
       maxPerSecond: 10_000,
       random: () => 0,
     },
-    notices: { delayMs: 2000, giveUpMs: 30_000 },
+    notices: { giveUpMs: 30_000 },
     fixedSeed: 2027,
   })
   return {

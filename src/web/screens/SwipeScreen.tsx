@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Answer, Card } from '../../shared/card.ts'
 import { nextUnanswered } from '../../shared/screens.ts'
-import type { Batch, Preparing, SessionView } from '../../shared/view.ts'
+import type { Batch, SessionView } from '../../shared/view.ts'
 import { prefetchDetails, send, useConfig, useDetails } from '../data/client.ts'
 import { usePostersReady } from '../data/preload.ts'
 import { load, save } from '../data/storage.ts'
@@ -31,16 +31,12 @@ export function SwipeScreen({ session }: { session: SessionView }) {
   const [waited, setWaited] = useState(session.preparing)
   if (session.preparing && session.preparing !== waited) setWaited(session.preparing)
   if (!batch || !ready) {
-    const preparing = session.preparing ?? (waited && arrived(waited))
+    // Once the movies are here, whatever was wrong with TMDB is over.
+    const preparing = session.preparing ?? (waited && { ...waited, problem: null })
     return <PreparingScreen session={session} preparing={preparing} />
   }
   // A new batch starts afresh, even if this phone missed everything between the two.
   return <Deck key={batch.number} session={session} batch={batch} posterOf={posterOf} />
-}
-
-/** The wait once the movies are here: a problem is over, and a long wait still says so. */
-function arrived(waited: Preparing): Preparing {
-  return { ...waited, delayed: waited.delayed || waited.problem !== null, problem: null }
 }
 
 function Deck({

@@ -23,7 +23,7 @@ const deps = {
   clock: systemClock,
   config: { imageBase: '' },
   tmdb: { apiBase: 'http://tmdb.test/3' },
-  notices: { delayMs: 2000, giveUpMs: 30_000 },
+  notices: { giveUpMs: 30_000 },
 }
 const create = (store = openStore(':memory:')) =>
   createApp({ ...deps, store, webRoot: join(folder, 'web') }).app
@@ -74,7 +74,7 @@ describe('server', () => {
       dataDir: '/data',
       imageBase: 'https://image.tmdb.org/t/p',
       tmdb: { apiBase: 'https://api.themoviedb.org/3', maxPerSecond: 20, maxInFlight: 4 },
-      notices: { delayMs: 2000, giveUpMs: 30_000 },
+      notices: { giveUpMs: 30_000 },
     })
     expect(
       loadConfig({ PORT: '0', DATA_DIR: '/tmp/x', PUBLIC_URL: 'http://home:3000' }),
