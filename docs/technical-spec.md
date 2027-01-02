@@ -271,7 +271,7 @@ All discover queries sort by popularity, set the quality floor and keep to the s
 
 A movie matches a person when it has one of their genres, came from a query for one of their themes, or was recommended from their movie.
 
-Every candidate, recommendations included, must pass one filter: 200 or more votes, score 6.0 or higher, released 90 or more days ago, has a poster and a description, and is not adult (TMDB's `adult` or `softcore` flag). Discover is asked for the year range by first release date. Recommendations are not asked for by date, and the dates TMDB lists are Australian ones, so the movie's own page has the last word on its year: one outside the range is replaced. Then drop movies already shown in the session, and "something like this" movies the other person has not tagged "want".
+Every candidate, recommendations included, must pass one filter: 200 or more votes, score 6.0 or higher, released 90 or more days ago, has a poster and a description, and is not adult (TMDB's `adult` or `softcore` flag). Discover is asked for the year range by first release date. Recommendations are not asked for by date, and the dates TMDB lists are Australian ones, no earlier than the first release. So a recommendation listed before the range is dropped, and the movie's own page has the last word on any other: one outside the range is replaced. One listed after the range does not count towards having enough to fill a batch. Then drop movies already shown in the session, and "something like this" movies the other person has not tagged "want".
 
 ### Composition
 

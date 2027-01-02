@@ -8,7 +8,7 @@ const listed = (movie: FakeMovie): Listed => ({
   title: movie.title,
   overview: movie.overview,
   genreIds: movie.genre_ids,
-  releaseDate: movie.release_date,
+  releaseDate: movie.au_release_date ?? movie.release_date,
   voteAverage: movie.vote_average,
   voteCount: movie.vote_count,
   ...(movie.poster_path && { posterPath: movie.poster_path }),
@@ -17,6 +17,7 @@ const listed = (movie: FakeMovie): Listed => ({
 
 const detail = (movie: FakeMovie): Detail => ({
   ...listed(movie),
+  releaseDate: movie.release_date,
   genres: GENRES.filter((g) => movie.genre_ids.includes(g.id)).map((g) => g.name),
   keywordIds: movie.keyword_ids,
   runtime: movie.runtime,
@@ -42,7 +43,10 @@ export function memoryMovies(
     discover(query, number) {
       const found = movies.filter(
         (m) =>
-          matches(query.with_genres, m.genre_ids) && matches(query.with_keywords, m.keyword_ids),
+          matches(query.with_genres, m.genre_ids) &&
+          matches(query.with_keywords, m.keyword_ids) &&
+          m.release_date >= (query['primary_release_date.gte'] ?? '') &&
+          m.release_date <= (query['primary_release_date.lte'] ?? '9999-12-31'),
       )
       return Promise.resolve(page(found, number))
     },

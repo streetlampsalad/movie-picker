@@ -147,12 +147,20 @@ const taste = (genres: number[] = [], ...added: [number, Tag][]) => ({
 async function deal(
   a: ReturnType<typeof taste>,
   b: ReturnType<typeof taste>,
-  { movies = shelf, shown = new Set<number>(), size = 10, seed = 1 } = {},
+  {
+    movies = shelf,
+    shown = new Set<number>(),
+    size = 10,
+    seed = 1,
+    recommended = [RECOMMENDED],
+    years = { from: null as number | null, to: null as number | null },
+  } = {},
 ) {
-  const deck = createDeck(memoryMovies(movies, { [HEIST_THRILLER]: [RECOMMENDED] }))
+  const deck = createDeck(memoryMovies(movies, { [HEIST_THRILLER]: recommended }))
   const batch = await deck.build({
     people: [a, b],
     size,
+    years,
     shown,
     seed,
     batchNumber: shown.size ? 2 : 1,
@@ -184,6 +192,45 @@ describe('deck picks', () => {
     const all = GENRES.map((g) => g.id)
     const ids = await deal(taste(all), taste([COMEDY, ACTION]))
     expect(ids).toHaveLength(10)
+  })
+})
+
+describe('deck years', () => {
+  // TMDB lists a movie by its Australian release, which may be long after its first.
+  test('keeps a recommended movie that reached Australia after the years asked for', async () => {
+    const movies = shelf.map((m) =>
+      m.id === RECOMMENDED
+        ? { ...m, release_date: '2005-06-01', au_release_date: '2021-06-01' }
+        : m,
+    )
+    const ids = await deal(taste([], [HEIST_THRILLER, 'like']), taste([COMEDY]), {
+      movies,
+      size: 20,
+      years: { from: 2000, to: 2016 },
+    })
+    expect(ids).toContain(RECOMMENDED)
+  })
+
+  test('reads on when recommendations turn out to be too new', async () => {
+    const newer = many(800, 10, { genre_ids: [37], release_date: '2015-06-01' })
+    const movies = [
+      ...many(100, 60, { genre_ids: [COMEDY], release_date: '2005-06-01' }),
+      ...newer,
+      made(HEIST_THRILLER, { genre_ids: [THRILLER] }),
+    ]
+    // The two most popular pages have been seen, so a sample of pages can find nothing new.
+    const shown = new Set(Array.from({ length: 40 }, (_, i) => 100 + i))
+    for (let seed = 1; seed <= 8; seed++) {
+      const ids = await deal(taste([], [HEIST_THRILLER, 'like']), taste([COMEDY]), {
+        movies,
+        shown,
+        seed,
+        recommended: newer.map((m) => m.id),
+        years: { from: null, to: 2010 },
+      })
+      expect(ids).toHaveLength(10)
+      expect(ids.filter((id) => id >= 800)).toEqual([])
+    }
   })
 })
 

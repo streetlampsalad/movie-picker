@@ -140,6 +140,8 @@ export function createDeck(movies: Movies) {
       number,
       { movie: Listed; themes: Set<Person>; recommended: Set<Person> }
     >()
+    /** Those a query for the years asked for has turned up. */
+    const dated = new Set<number>()
     const examples = await examplesOf(request.people, signal)
     const ofPerson = (person: Person) =>
       (request.people[person].added ?? []).flatMap((m) => examples.details.get(m.movieId) ?? [])
@@ -180,6 +182,7 @@ export function createDeck(movies: Movies) {
     const keep = (q: Query, page: Page) => {
       for (const movie of page.movies) {
         const entry = consider(movie)
+        if (entry) dated.add(movie.id)
         for (const person of q.themeOf) entry?.themes.add(person)
       }
     }
@@ -232,10 +235,13 @@ export function createDeck(movies: Movies) {
       const lists = await Promise.all(
         ofPerson(person).map((movie) => movies.recommendations(movie.id, signal)),
       )
-      // Recommendations are not asked for by date. A listed date is the Australian one, so this
-      // only thins them out: each chosen movie's own page has the last word on its year.
+      // Recommendations are not asked for by date. A listed date is the Australian one, which is
+      // no earlier than the first release: one before the years is out, and any other may be in.
+      // Each chosen movie's own page has the last word.
       for (const movie of lists.flat()) {
-        if (inYears(movie.releaseDate, years)) consider(movie)?.recommended.add(person)
+        if (inYears(movie.releaseDate, { ...years, to: null })) {
+          consider(movie)?.recommended.add(person)
+        }
       }
     }
     // Movies with two of a person's genres are asked for by name, or few would turn up.
@@ -251,12 +257,18 @@ export function createDeck(movies: Movies) {
       queries.push(...group)
     }
 
+    /** A recommendation listed after the years may yet be replaced, so it is not counted on. */
+    const countedOn = () =>
+      matching().filter(
+        (c) => dated.has(c.id) || inYears(found.get(c.id)!.movie.releaseDate, years),
+      )
+
     // Too few to fill a batch: read on until there are enough or nothing is left.
     const unread = (q: Query) => {
       for (let n = 1; n <= q.totalPages; n++) if (!q.read.has(n)) return n
       return undefined
     }
-    while (matching().length < size - wanted.length) {
+    while (countedOn().length < size - wanted.length) {
       const next = queries.flatMap((q) => {
         const n = unread(q)
         return n === undefined ? [] : [{ q, n }]
