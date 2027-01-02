@@ -1,3 +1,5 @@
+# Rules for every screen
+
 ## ADDED Requirements
 
 ### Requirement: Loading is animated

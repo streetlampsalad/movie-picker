@@ -5,7 +5,7 @@
 ## Why
 
 The screen shown while movies are fetched has only words. Jack asked for a movie themed animation that
-keeps the loading state showing. [The research](../../../docs/research/loading-animation.md) compares
+keeps the loading state showing. [The research](../../../../docs/research/loading-animation.md) compares
 ways to draw it.
 
 ## What Changes
