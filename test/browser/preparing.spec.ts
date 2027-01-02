@@ -10,6 +10,7 @@ import {
   count,
   heading,
   picking,
+  send,
   serverView,
   swiping,
   THRILLER,
@@ -95,6 +96,34 @@ test('picking: The last to finish goes straight to loading', async ({ browser })
   await expect(card(alex.page)).toBeVisible()
   expect((await seen(alex.page)).headings).toEqual([
     'What are you in the mood for?',
+    'Getting movies',
+    'Choose movies',
+  ])
+})
+
+test('results: The last to be ready goes straight to loading, not the old batch', async ({
+  browser,
+}) => {
+  night = await swiping(browser)
+  const { alex, sam } = night
+  for (const phone of [alex, sam]) {
+    await answerAll(phone.page, 'No')
+    await send(phone.page)
+  }
+  await button(sam.page, 'Next batch').click()
+  await expect
+    .poll(async () => (await serverView(alex.page)).session?.partner?.nextReady)
+    .toBe(true)
+  await expect(alex.page.getByText('Sam is ready for the next batch.')).toBeVisible()
+  await alex.page.route('**/api/sessions/*/actions', async (route) => {
+    await wait(500)
+    await route.continue()
+  })
+  await watch(alex.page)
+  await button(alex.page, 'Next batch').click()
+  await expect(count(alex.page)).toHaveText('1 of 10')
+  expect((await seen(alex.page)).headings).toEqual([
+    'No match yet',
     'Getting movies',
     'Choose movies',
   ])

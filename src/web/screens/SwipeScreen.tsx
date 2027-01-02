@@ -18,7 +18,8 @@ import styles from './screens.module.css'
 
 /** The wait for a batch and its posters, and then its cards. */
 export function SwipeScreen({ session }: { session: SessionView }) {
-  const { batch } = session
+  // Until the phase is swiping, a batch in the view is the last one, and the next is on its way.
+  const batch = session.phase === 'swiping' ? session.batch : null
   const imageBase = useConfig()?.imageBase
   const posterOf = (card: Card) => tmdbPoster(imageBase ?? '', card.posterPath, 'card')
   const ready = usePostersReady(
